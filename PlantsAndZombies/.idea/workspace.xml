@@ -5,17 +5,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="a1a4694d-fff7-40cc-b446-2b07e0dbd327" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Controller/SunController.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Plant.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/module-info.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/module-info.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/HelloController.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Main.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/View/Main.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/MainMenuController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Controller/MainMenuController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/User.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/User.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/hello-view.fxml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/View/Main.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/View/Main.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/blah/logo.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/blah/logo.jpg" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/menu.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/menu.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plants/photo_2025-07-04_09-43-57.jpg" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -67,6 +60,7 @@
   "keyToString": {
     "Application.Main.executor": "Run",
     "Application.org.example.plantsandzombies.Main.executor": "Run",
+    "Application.org.example.plantsandzombies.View.Main.executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "SHARE_PROJECT_CONFIGURATION_FILES": "true",
     "git-widget-placeholder": "main",
@@ -80,6 +74,11 @@
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
+  <component name="RecentsManager">
+    <key name="MoveClassesOrPackagesDialog.RECENTS_KEY">
+      <recent name="org.example.plantsandzombies" />
+    </key>
+  </component>
   <component name="RunManager">
     <configuration name="Main" type="Application" factoryName="Application" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="org.example.plantsvszombies.Main" />
@@ -128,7 +127,7 @@
       <workItem from="1751613785459" duration="475000" />
       <workItem from="1751614550266" duration="402000" />
       <workItem from="1751622110287" duration="101000" />
-      <workItem from="1751622334516" duration="2796000" />
+      <workItem from="1751622334516" duration="4784000" />
     </task>
     <servers />
   </component>

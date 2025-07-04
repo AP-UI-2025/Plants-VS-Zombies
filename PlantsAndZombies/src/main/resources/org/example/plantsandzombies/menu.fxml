@@ -2,15 +2,15 @@
 
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.VBox?>
 
-<?import javafx.scene.image.ImageView?>
-<VBox alignment="CENTER" prefHeight="353.0" prefWidth="519.0" spacing="30.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.plantsandzombies.Controller.MainMenuController">
-    <Label style="-fx-font-size: 24;" text="Welcome to the Game!❤" />
-    <Button onAction="#handleSignUp" text="Sign Up" />
-    <Button onAction="#handleLogin" text="Login" />
-    <Button text="Exit" onAction="#handleExit" />
+<VBox alignment="CENTER" prefHeight="600.0" prefWidth="800.0" spacing="30.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.plantsandzombies.Controller.MainMenuController">
+    <ImageView fx:id="logoImage" fitHeight="290.0" fitWidth="498.0" />
+    <Label prefHeight="102.0" prefWidth="269.0" style="-fx-font-size: 24;" text="Welcome to the Game!❤" />
+    <Button onAction="#handleSignUp" prefHeight="37.0" prefWidth="118.0" text="Sign Up" />
+    <Button onAction="#handleLogin" prefHeight="37.0" prefWidth="118.0" text="Login" />
+    <Button onAction="#handleExit" prefHeight="37.0" prefWidth="118.0" text="Exit" />
     <Label fx:id="messageLabel" />
-    <ImageView fx:id="logoImage" fitWidth="200" fitHeight="100" />
 
 </VBox>
