@@ -1,9 +1,13 @@
-package org.example.plantsandzombies;
+package org.example.plantsandzombies.Controller;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextInputDialog;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.stage.Stage;
+import org.example.plantsandzombies.Model.User;
 
 import java.util.*;
 
@@ -13,6 +17,13 @@ public class MainMenuController {
 
     @FXML
     private Label messageLabel;
+
+    @FXML
+    private ImageView logoImage;
+
+    public void initialize() {
+        logoImage.setImage(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/blah/logo.jpg")));
+    }
 
     public void handleSignUp(ActionEvent event) {
         TextInputDialog usernameDialog = new TextInputDialog();
@@ -47,7 +58,7 @@ public class MainMenuController {
         String username = usernameOpt.get();
 
         if (!users.containsKey(username)) {
-            messageLabel.setText("User not found. Please sign up.");
+            messageLabel.setText("User not found. Please sign up first.");
             return;
         }
 
@@ -66,7 +77,11 @@ public class MainMenuController {
         }
     }
 
-    public void handleLeaderboard(ActionEvent event) {
-        messageLabel.setText("Leaderboard feature coming soon...");
+    public void handleExit(ActionEvent event) {
+        Stage stage = (Stage) messageLabel.getScene().getWindow();
+        stage.close();
     }
+
 }
+
+

@@ -1,4 +1,4 @@
-package org.example.plantsandzombies;
+package org.example.plantsandzombies.Model;
 
 public class User {
     private String username;

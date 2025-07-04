@@ -4,10 +4,13 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox alignment="CENTER" prefHeight="353.0" prefWidth="519.0" spacing="30.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.plantsandzombies.MainMenuController">
+<?import javafx.scene.image.ImageView?>
+<VBox alignment="CENTER" prefHeight="353.0" prefWidth="519.0" spacing="30.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.plantsandzombies.Controller.MainMenuController">
     <Label style="-fx-font-size: 24;" text="Welcome to the Game!❤" />
-    <Button onAction="#handleLogin" text="Login" />
     <Button onAction="#handleSignUp" text="Sign Up" />
-    <Button onAction="#handleLeaderboard" text="View Leaderboard" />
+    <Button onAction="#handleLogin" text="Login" />
+    <Button text="Exit" onAction="#handleExit" />
     <Label fx:id="messageLabel" />
+    <ImageView fx:id="logoImage" fitWidth="200" fitHeight="100" />
+
 </VBox>
