@@ -5,12 +5,13 @@
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox alignment="CENTER" prefHeight="600.0" prefWidth="800.0" spacing="30.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.plantsandzombies.Controller.MainMenuController">
+<VBox alignment="BOTTOM_CENTER" prefHeight="500.0" prefWidth="800.0" spacing="25.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.plantsandzombies.Controller.MainMenuController">
     <ImageView fx:id="logoImage" fitHeight="290.0" fitWidth="498.0" />
-    <Label prefHeight="102.0" prefWidth="269.0" style="-fx-font-size: 24;" text="Welcome to the Game!❤" />
+    <Label prefHeight="114.0" prefWidth="270.0" style="-fx-font-size: 24;" text="Welcome to the Game!❤" />
     <Button onAction="#handleSignUp" prefHeight="37.0" prefWidth="118.0" text="Sign Up" />
     <Button onAction="#handleLogin" prefHeight="37.0" prefWidth="118.0" text="Login" />
     <Button onAction="#handleExit" prefHeight="37.0" prefWidth="118.0" text="Exit" />
-    <Label fx:id="messageLabel" />
+    <Label fx:id="messageLabel" textFill="RED" />
+   <Label fx:id="messageLabel1" layoutX="410.0" layoutY="536.0" textFill="RED" />
 
 </VBox>
