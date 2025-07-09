@@ -16,8 +16,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-import static org.example.plantsandzombies.Controller.SignUpController.users;
-
 
 public class LoginController {
     @FXML
