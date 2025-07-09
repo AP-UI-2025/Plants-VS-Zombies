@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.geometry.Insets?>
+
+<AnchorPane xmlns:fx="http://javafx.com/fxml" fx:controller="org.example.plantsandzombies.Controller.HomeController" prefWidth="800" prefHeight="600">
+    <children>
+        <Label fx:id="welcomeLabel" layoutX="20" layoutY="20" style="-fx-font-size: 18;"/>
+
+        <Button fx:id="btnDayMode" layoutX="100" layoutY="100" text="Day🌞" onAction="#handleDayMode"/>
+        <Button fx:id="btnNightMode" layoutX="300" layoutY="100" text="Night🌙" onAction="#handleNightMode"/>
+
+        <Button fx:id="btnScores" layoutX="100" layoutY="500" text="Scoreboard📊" onAction="#handleScoreTable"/>
+        <Button fx:id="btnSettings" layoutX="700" layoutY="20" text="⚙" onAction="#handleSettings"/>
+
+        <VBox fx:id="levelsBox" layoutX="100" layoutY="200" spacing="10" visible="false"/>
+    </children>
+</AnchorPane>

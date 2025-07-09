@@ -1,11 +1,10 @@
 package org.example.plantsandzombies.Model;
 
 public class User {
-    private String username;
-    private String password;
-    private int id;
-    int age;
-    String email;
+    private String username, password, email;
+    private int age, id, score;
+    private int dayLevel = 1;
+    private int nightLevel = 1;
 
     public User(String username, String password, int id, int age, String email) {
         this.username = username;
@@ -25,5 +24,22 @@ public class User {
 
     public int getId() {
         return id;
+    }
+
+    public int getHighestLevel(String mode) {
+        return mode.equals("Day") ? dayLevel : nightLevel;
+    }
+
+    public void unlockNextLevel(String mode, int level) {
+        if (mode.equals("Day") && level > dayLevel) dayLevel = level;
+        if (mode.equals("Night") && level > nightLevel) nightLevel = level;
+    }
+
+    public void addScore(int points) {
+        score += points;
+    }
+
+    public int getScore() {
+        return score;
     }
 }
