@@ -9,6 +9,7 @@ import javafx.scene.control.*;
 import javafx.stage.Stage;
 import org.example.plantsandzombies.Model.Database;
 import org.example.plantsandzombies.Model.User;
+
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -16,7 +17,6 @@ import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Pattern;
-import org.example.plantsandzombies.Controller.HomeController;
 
 
 public class SignUpController {
@@ -46,6 +46,7 @@ public class SignUpController {
         String ageText = ageField.getText().trim();
         String email = emailField.getText().trim();
 
+
         if (username.isEmpty() || password.isEmpty() || ageText.isEmpty() || email.isEmpty()) {
             messageLabel.setText("Please fill in all fields.");
             return;
@@ -69,18 +70,21 @@ public class SignUpController {
             return;
         }
 
-        User user = new User(username, password, idCounter++, age, email);
+        User user = new User(username, password, idCounter++, age, email, 0);
         try (Connection conn = Database.connect()) {
-            String sql = "INSERT INTO users (username, password, age, email) VALUES (?, ?, ?, ?)";
+            String sql = "INSERT INTO users (username, password, age, email, score) VALUES (?, ?, ?, ?, ?)";
+
             PreparedStatement stmt = conn.prepareStatement(sql);
             stmt.setString(1, username);
             stmt.setString(2, password);
             stmt.setInt(3, age);
             stmt.setString(4, email);
+            stmt.setInt(5, 0);
             stmt.executeUpdate();
 
-            messageLabel.setText("Sign up successful!");try {
-                FXMLLoader loader = new FXMLLoader(getClass().getResource("/resources/org/example/plantsandzombies/home.fxml"));
+            messageLabel.setText("Sign up successful!");
+            try {
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/plantsandzombies/Home.fxml"));
                 Parent root = loader.load();
 
                 // فرستادن اطلاعات کاربر به کنترلر Home
@@ -92,7 +96,6 @@ public class SignUpController {
                 stage.setScene(new Scene(root));
                 stage.show();
 
-                // بستن پنجره لاگین
                 ((Stage) messageLabel.getScene().getWindow()).close();
             } catch (IOException e) {
                 e.printStackTrace();

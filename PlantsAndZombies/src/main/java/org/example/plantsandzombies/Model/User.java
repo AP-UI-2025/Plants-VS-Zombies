@@ -6,12 +6,13 @@ public class User {
     private int dayLevel = 1;
     private int nightLevel = 1;
 
-    public User(String username, String password, int id, int age, String email) {
+    public User(String username, String password, int id, int age, String email, int score) {
         this.username = username;
         this.password = password;
         this.id = id;
         this.age = age;
         this.email = email;
+        this.score = score;
     }
 
     public String getUsername() {

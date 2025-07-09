@@ -1,23 +1,23 @@
+package org.example.plantsandzombies.Controller;
+
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
-import javafx.scene.control.TextField;
-import javafx.scene.control.PasswordField;
+import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
-import org.example.plantsandzombies.Model.User;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
+import org.example.plantsandzombies.Model.User;
 
 public class HomeController {
-    @FXML private Label welcomeLabel;
-    @FXML private VBox levelsBox;
-
+    @FXML
+    private Label welcomeLabel;
+    @FXML
+    private VBox levelsBox;
     private User currentUser;
 
     public void initialize() {
-        Media sound = new Media(getClass().getResource("/resources/org/example/plantsandzombies/music/musiccc.mp3").toExternalForm());
-        mediaPlayer = new MediaPlayer(sound);
+        Media sound = new Media(getClass().getResource("/org/example/plantsandzombies/music/musiccc.mp3").toExternalForm());
+        MediaPlayer mediaPlayer = new MediaPlayer(sound);
         mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE);
         mediaPlayer.play();
     }
@@ -28,7 +28,8 @@ public class HomeController {
     }
 
     private MediaPlayer mediaPlayer;
-    @FXML private Button btnToggleMusic;
+    @FXML
+    private Button btnToggleMusic;
 
     @FXML
     public void handleDayMode() {
@@ -45,11 +46,13 @@ public class HomeController {
         levelsBox.setVisible(true);
         int unlockedLevel = currentUser.getHighestLevel(mode);
         for (int i = 1; i <= 6; i++) {
-            Button levelBtn = new Button(mode + "- Stage " + i);
-            levelBtn.setDisable(i > unlockedLevel);
-            int finalI = i;
-            levelBtn.setOnAction(e -> startLevel(mode, finalI));
-            levelsBox.getChildren().add(levelBtn);
+            {
+                Button levelBtn = new Button(mode + "- Stage " + i);
+                levelBtn.setDisable(i > unlockedLevel);
+                int finalI = i;
+                levelBtn.setOnAction(e -> startLevel(mode, finalI));
+                levelsBox.getChildren().add(levelBtn);
+            }
         }
     }
 
@@ -80,9 +83,7 @@ public class HomeController {
         }
     }
 
+    public void main() {
+
+    }
 }
-
-public void main() {
-}
-
-

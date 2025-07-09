@@ -1,6 +1,5 @@
 package org.example.plantsandzombies.Controller;
 
-import javafx.application.Application;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -10,14 +9,15 @@ import javafx.scene.control.*;
 import javafx.stage.Stage;
 import org.example.plantsandzombies.Model.Database;
 import org.example.plantsandzombies.Model.User;
-import org.example.plantsandzombies.Controller.HomeController;
-
 
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+
+import static org.example.plantsandzombies.Controller.SignUpController.users;
+
 
 public class LoginController {
     @FXML
@@ -38,7 +38,7 @@ public class LoginController {
             return;
         }
 
-        String sql = "SELECT id, password FROM users WHERE username = ?";
+        String sql = "SELECT id, password, age, email, score FROM users WHERE username = ?";
 
         try (Connection conn = Database.connect();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -51,11 +51,19 @@ public class LoginController {
             } else {
                 String storedPassword = rs.getString("password");
                 if (storedPassword.equals(password)) {
-                    int id = rs.getInt("id");try {
-                        FXMLLoader loader = new FXMLLoader(getClass().getResource("/resources/org/example/plantsandzombies/Home.fxml"));
+                    int id = rs.getInt("id");
+                    String email = rs.getString("email");
+                    int age = rs.getInt("age");
+                    int score = rs.getInt("score");
+
+                    try {
+                        User user = new User(username, storedPassword, id, age, email, score);
+
+                        FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/plantsandzombies/Home.fxml"));
                         Parent root = loader.load();
                         HomeController controller = loader.getController();
                         controller.setUser(user);
+
 
                         Stage stage = new Stage();
                         stage.setTitle("Home");

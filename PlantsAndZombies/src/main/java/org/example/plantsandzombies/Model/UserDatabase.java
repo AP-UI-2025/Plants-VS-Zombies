@@ -9,7 +9,7 @@ public class UserDatabase {
 
     public static boolean addUser(String username, String password, int age, String email) {
         if (users.containsKey(username)) return false;
-        users.put(username, new User(username, password, idCounter++, age, email));
+        users.put(username, new User(username, password, idCounter++, age, email, 0));
         return true;
     }
 
