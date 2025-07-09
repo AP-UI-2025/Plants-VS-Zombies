@@ -2,17 +2,22 @@ package org.example.plantsandzombies.Controller;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
 import org.example.plantsandzombies.Model.Database;
 import org.example.plantsandzombies.Model.User;
-
+import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Pattern;
+import org.example.plantsandzombies.Controller.HomeController;
+
 
 public class SignUpController {
 
@@ -74,7 +79,26 @@ public class SignUpController {
             stmt.setString(4, email);
             stmt.executeUpdate();
 
-            messageLabel.setText("Sign up successful!");
+            messageLabel.setText("Sign up successful!");try {
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/resources/org/example/plantsandzombies/home.fxml"));
+                Parent root = loader.load();
+
+                // فرستادن اطلاعات کاربر به کنترلر Home
+                HomeController controller = loader.getController();
+                controller.setUser(user);
+
+                Stage stage = new Stage();
+                stage.setTitle("Home");
+                stage.setScene(new Scene(root));
+                stage.show();
+
+                // بستن پنجره لاگین
+                ((Stage) messageLabel.getScene().getWindow()).close();
+            } catch (IOException e) {
+                e.printStackTrace();
+                messageLabel.setText("Failed to load Home page.");
+            }
+
         } catch (SQLException e) {
             e.printStackTrace();
             messageLabel.setText("Error saving user.");

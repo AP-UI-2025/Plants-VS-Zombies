@@ -13,6 +13,8 @@
 
         <Button fx:id="btnScores" layoutX="100" layoutY="500" text="Scoreboard📊" onAction="#handleScoreTable"/>
         <Button fx:id="btnSettings" layoutX="700" layoutY="20" text="⚙" onAction="#handleSettings"/>
+        <Button fx:id="btnToggleMusic" layoutX="700" layoutY="60" text="🔇Display music" onAction="#handleToggleMusic"/>
+
 
         <VBox fx:id="levelsBox" layoutX="100" layoutY="200" spacing="10" visible="false"/>
     </children>

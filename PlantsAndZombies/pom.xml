@@ -46,6 +46,12 @@
             <version>8.0.33</version>
         </dependency>
 
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-media</artifactId>
+            <version>17.0.6</version>
+        </dependency>
+
     </dependencies>
 
     <build>
@@ -68,8 +74,13 @@
                         <!-- Default configuration for running with: mvn clean javafx:run -->
                         <id>default-cli</id>
                         <configuration>
-                            <mainClass>org.example.plantsandzombies/org.example.plantsandzombies.HelloApplication
-                            </mainClass>
+                            <mainClass>org.example.plantsandzombies.View.Main</mainClass>
+                            <modulePaths>
+                                <modulePath>path-to-javafx-modules</modulePath>
+                            </modulePaths>
+                            <options>
+                                <option>--add-modules=javafx.controls,javafx.fxml,javafx.media</option>
+                            </options>
                             <launcher>app</launcher>
                             <jlinkZipName>app</jlinkZipName>
                             <jlinkImageName>app</jlinkImageName>

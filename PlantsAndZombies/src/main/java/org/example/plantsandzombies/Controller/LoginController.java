@@ -1,11 +1,19 @@
 package org.example.plantsandzombies.Controller;
 
+import javafx.application.Application;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
 import org.example.plantsandzombies.Model.Database;
 import org.example.plantsandzombies.Model.User;
+import org.example.plantsandzombies.Controller.HomeController;
+
+
+import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -43,7 +51,22 @@ public class LoginController {
             } else {
                 String storedPassword = rs.getString("password");
                 if (storedPassword.equals(password)) {
-                    int id = rs.getInt("id");
+                    int id = rs.getInt("id");try {
+                        FXMLLoader loader = new FXMLLoader(getClass().getResource("/resources/org/example/plantsandzombies/Home.fxml"));
+                        Parent root = loader.load();
+                        HomeController controller = loader.getController();
+                        controller.setUser(user);
+
+                        Stage stage = new Stage();
+                        stage.setTitle("Home");
+                        stage.setScene(new Scene(root));
+                        stage.show();
+
+                        ((Stage) messageLabel.getScene().getWindow()).close();
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                        messageLabel.setText("Failed to load Home page.");
+                    }
                     messageLabel.setText("Welcome, " + username + "! Your ID: " + id);
                 } else {
                     messageLabel.setText("Incorrect password.");
@@ -60,3 +83,5 @@ public class LoginController {
         ((Stage) messageLabel.getScene().getWindow()).close();
     }
 }
+
+
