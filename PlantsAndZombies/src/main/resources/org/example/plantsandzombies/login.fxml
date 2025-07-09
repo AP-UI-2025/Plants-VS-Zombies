@@ -23,6 +23,7 @@
             <PasswordField fx:id="passwordField" promptText="Password" />
             <Button onAction="#handleLogin" text="Login" />
             <Label fx:id="messageLabel" textFill="red" wrapText="true" />
+            <Button text="Back" onAction="#handleBack" />
         </VBox>
     </children>
 </AnchorPane>

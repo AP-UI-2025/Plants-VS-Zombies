@@ -25,6 +25,7 @@
             <TextField fx:id="ageField" promptText="Age" />
             <TextField fx:id="emailField" promptText="Email" />
             <Button onAction="#handleSignUp" text="Register" />
+            <Button text="Back" onAction="#handleBack" />
             <Label fx:id="messageLabel" textFill="red" wrapText="true" />
         </VBox>
     </children>

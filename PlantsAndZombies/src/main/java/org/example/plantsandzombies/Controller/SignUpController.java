@@ -4,8 +4,12 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
+import org.example.plantsandzombies.Model.Database;
 import org.example.plantsandzombies.Model.User;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -61,8 +65,21 @@ public class SignUpController {
         }
 
         User user = new User(username, password, idCounter++, age, email);
-        users.put(username, user);
-        messageLabel.setText("Sign up successful! Your ID is " + user.getId());
+        try (Connection conn = Database.connect()) {
+            String sql = "INSERT INTO users (username, password, age, email) VALUES (?, ?, ?, ?)";
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setString(1, username);
+            stmt.setString(2, password);
+            stmt.setInt(3, age);
+            stmt.setString(4, email);
+            stmt.executeUpdate();
+
+            messageLabel.setText("Sign up successful!");
+        } catch (SQLException e) {
+            e.printStackTrace();
+            messageLabel.setText("Error saving user.");
+        }
+        messageLabel.setText("Sign up successful!");
     }
 
     private boolean isValidEmail(String email) {

@@ -1,6 +1,7 @@
 module org.example.plantsandzombies {
     requires javafx.controls;
     requires javafx.fxml;
+    requires java.sql;
 
 
     opens org.example.plantsandzombies to javafx.fxml;

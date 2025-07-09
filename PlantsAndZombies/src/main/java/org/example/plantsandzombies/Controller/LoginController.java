@@ -4,9 +4,12 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
+import org.example.plantsandzombies.Model.Database;
 import org.example.plantsandzombies.Model.User;
-
-import java.util.Map;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 
 public class LoginController {
     @FXML
@@ -18,22 +21,38 @@ public class LoginController {
     @FXML
     private Label messageLabel;
 
-    private static Map<String, User> users = SignUpController.users;
-
     public void handleLogin(ActionEvent event) {
         String username = usernameField.getText().trim();
         String password = passwordField.getText();
 
-        if (!users.containsKey(username)) {
-            messageLabel.setText("Username not found.");
+        if (username.isEmpty() || password.isEmpty()) {
+            messageLabel.setText("Please enter both username and password.");
             return;
         }
 
-        User user = users.get(username);
-        if (!user.getPassword().equals(password)) {
-            messageLabel.setText("Incorrect password.");
-        } else {
-            messageLabel.setText("Welcome, " + username + "! Your ID: " + user.getId());
+        String sql = "SELECT id, password FROM users WHERE username = ?";
+
+        try (Connection conn = Database.connect();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, username);
+            ResultSet rs = ps.executeQuery();
+
+            if (!rs.next()) {
+                messageLabel.setText("Username not found.");
+            } else {
+                String storedPassword = rs.getString("password");
+                if (storedPassword.equals(password)) {
+                    int id = rs.getInt("id");
+                    messageLabel.setText("Welcome, " + username + "! Your ID: " + id);
+                } else {
+                    messageLabel.setText("Incorrect password.");
+                }
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            messageLabel.setText("Database error occurred.");
         }
     }
 
