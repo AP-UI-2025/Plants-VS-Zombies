@@ -8,9 +8,11 @@ import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-
 import java.io.IOException;
+import java.net.URL;
+import java.util.ResourceBundle;
 
 public class MainMenuController {
     @FXML
@@ -19,9 +21,16 @@ public class MainMenuController {
     @FXML
     private ImageView logoImage;
 
-    public void initialize() {
-        logoImage.setImage(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/blah/logo.jpg")));
+    @FXML
+    private VBox mainVBox;
+
+    public void initialize(URL url, ResourceBundle resourceBundle) {
+        logoImage.setImage(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/blah/logo1.jpg")));
+        logoImage.fitWidthProperty().bind(mainVBox.widthProperty());
+        logoImage.fitHeightProperty().bind(mainVBox.heightProperty());
+        logoImage.setPreserveRatio(false);
     }
+
 
     public void handleSignUp(ActionEvent event) {
         try {

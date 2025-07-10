@@ -1,12 +1,18 @@
 package org.example.plantsandzombies.Controller;
 
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
+import javafx.stage.Stage;
 import org.example.plantsandzombies.Model.User;
+
+import java.io.IOException;
 
 public class HomeController {
     @FXML
@@ -16,10 +22,12 @@ public class HomeController {
     private User currentUser;
 
     public void initialize() {
-        Media sound = new Media(getClass().getResource("/org/example/plantsandzombies/music/musiccc.mp3").toExternalForm());
-        MediaPlayer mediaPlayer = new MediaPlayer(sound);
-        mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE);
-        mediaPlayer.play();
+        if (mediaPlayer == null) {
+            Media sound = new Media(getClass().getResource("/org/example/plantsandzombies/music/musiccc.mp3").toExternalForm());
+            mediaPlayer = new MediaPlayer(sound);
+            mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE);
+            mediaPlayer.play();
+        }
     }
 
     public void setUser(User user) {
@@ -27,9 +35,18 @@ public class HomeController {
         welcomeLabel.setText("Hi " + user.getUsername() + " 🌟Score:  " + user.getScore());
     }
 
+
+    @FXML
     private MediaPlayer mediaPlayer;
     @FXML
     private Button btnToggleMusic;
+
+    public MediaPlayer getMediaPlayer() {
+        return mediaPlayer;
+    }
+    public void setMediaPlayer(MediaPlayer mediaPlayer) {
+        this.mediaPlayer = mediaPlayer;
+    }
 
     @FXML
     public void handleDayMode() {
@@ -47,7 +64,7 @@ public class HomeController {
         int unlockedLevel = currentUser.getHighestLevel(mode);
         for (int i = 1; i <= 6; i++) {
             {
-                Button levelBtn = new Button(mode + "- Stage " + i);
+                Button levelBtn = new Button(mode + " -Stage " + i);
                 levelBtn.setDisable(i > unlockedLevel);
                 int finalI = i;
                 levelBtn.setOnAction(e -> startLevel(mode, finalI));
@@ -69,20 +86,22 @@ public class HomeController {
 
     @FXML
     public void handleSettings() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/plantsandzombies/setting.fxml"));
+            Parent root = loader.load();
 
-    }
+            SettingController controller = loader.getController();
+            controller.setUser(currentUser);
+            controller.setMediaPlayer(mediaPlayer);
 
-    @FXML
-    private void handleToggleMusic() {
-        if (mediaPlayer.getStatus() == MediaPlayer.Status.PLAYING) {
-            mediaPlayer.pause();
-            btnToggleMusic.setText("🔊Play music");
-        } else {
-            mediaPlayer.play();
-            btnToggleMusic.setText("🔇Display music");
+            Stage stage = new Stage();
+            stage.setTitle("Settings");
+            stage.setScene(new Scene(root));
+            stage.show();
+        } catch (IOException e) {
+            e.printStackTrace();
         }
     }
-
     public void main() {
 
     }

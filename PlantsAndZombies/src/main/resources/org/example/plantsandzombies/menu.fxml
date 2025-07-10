@@ -2,15 +2,33 @@
 
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
 
-<VBox alignment="BOTTOM_CENTER" prefHeight="500.0" prefWidth="800.0" spacing="25.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.plantsandzombies.Controller.MainMenuController">
-    <ImageView fx:id="logoImage" fitHeight="290.0" fitWidth="498.0" />
-    <Label prefHeight="114.0" prefWidth="270.0" style="-fx-font-size: 24;" text="Welcome to the Game!❤" />
-    <Button onAction="#handleSignUp" prefHeight="37.0" prefWidth="118.0" text="Sign Up" />
-    <Button onAction="#handleLogin" prefHeight="37.0" prefWidth="118.0" text="Login" />
-    <Button onAction="#handleExit" prefHeight="37.0" prefWidth="118.0" text="Exit" />
+<VBox alignment="BOTTOM_CENTER" prefHeight="500.0" prefWidth="800.0" spacing="20.0" style="-fx-border-color: black; -fx-background-color: #E0E0E0;" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.plantsandzombies.Controller.MainMenuController">
+    <Label prefHeight="54.0" prefWidth="277.0" style="-fx-font-size: 24;" text="Welcome to the Game!❤">
+      <font>
+         <Font name="Copperplate Gothic Light" size="16.0" />
+      </font></Label>
+   <ImageView fitHeight="266.0" fitWidth="563.0">
+      <image>
+         <Image url="@blah/logo.jpg" />
+      </image>
+   </ImageView>
+    <Button onAction="#handleSignUp" prefHeight="32.0" prefWidth="118.0" text="Sign Up">
+      <font>
+         <Font name="Copperplate Gothic Light" size="14.0" />
+      </font></Button>
+    <Button onAction="#handleLogin" prefHeight="32.0" prefWidth="118.0" text="Login">
+      <font>
+         <Font name="Copperplate Gothic Light" size="14.0" />
+      </font></Button>
+    <Button onAction="#handleExit" prefHeight="32.0" prefWidth="118.0" text="Exit">
+      <font>
+         <Font name="Copperplate Gothic Light" size="14.0" />
+      </font></Button>
     <Label fx:id="messageLabel" textFill="RED" />
    <Label fx:id="messageLabel1" layoutX="410.0" layoutY="536.0" textFill="RED" />
 

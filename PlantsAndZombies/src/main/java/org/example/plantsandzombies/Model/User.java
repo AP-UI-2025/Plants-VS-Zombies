@@ -43,4 +43,25 @@ public class User {
     public int getScore() {
         return score;
     }
+
+    public String getEmail() {
+        return email;
+    }
+    public int getAge() {
+        return age;
+    }
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+    public void setAge(int age) {
+        this.age = age;
+    }
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
 }

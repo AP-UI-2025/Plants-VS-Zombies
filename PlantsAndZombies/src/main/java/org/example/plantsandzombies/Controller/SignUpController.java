@@ -9,7 +9,6 @@ import javafx.scene.control.*;
 import javafx.stage.Stage;
 import org.example.plantsandzombies.Model.Database;
 import org.example.plantsandzombies.Model.User;
-//
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;

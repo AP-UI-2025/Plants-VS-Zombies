@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Slider?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
+
+<?import javafx.scene.control.PasswordField?>
+<AnchorPane prefHeight="400" prefWidth="400" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/23.0.1" fx:controller="org.example.plantsandzombies.Controller.SettingController">
+    <children>
+        <Label layoutX="160" layoutY="20" style="-fx-font-size: 18; -fx-text-fill: black" text="Settings" />
+
+        <Label layoutX="38.0" layoutY="74.0" text="Username:" />
+        <TextField fx:id="usernameField" layoutX="150" layoutY="70" />
+      <Label layoutX="40.0" layoutY="114.0" text="password:" />
+        <PasswordField fx:id="passwordField" layoutX="150.0" layoutY="110.0" />
+
+        <Label layoutX="46.0" layoutY="159.0" text="Email:" />
+        <TextField fx:id="emailField" layoutX="150.0" layoutY="155.0" />
+
+        <Label layoutX="50.0" layoutY="200.0" text="Age:" />
+        <TextField fx:id="ageField" layoutX="150.0" layoutY="196.0" />
+
+        <Button layoutX="179.0" layoutY="246.0" onAction="#handleSave" text="Save Changes" />
+
+        <Label layoutX="51.0" layoutY="290.0" text="Music Volume:" />
+        <Slider fx:id="volumeSlider" blockIncrement="0.1" layoutX="154.0" layoutY="291.0" max="1" min="0" onMouseDragged="#handleVolumeChange" value="1" />
+
+        <Button layoutX="150.0" layoutY="325.0" onAction="#handleToggleMute" text="Mute / Unmute" />
+
+        <Label fx:id="messageLabel" layoutX="132.0" layoutY="351.0" prefHeight="27.0" prefWidth="133.0" textFill="red" />
+    </children>
+</AnchorPane>
