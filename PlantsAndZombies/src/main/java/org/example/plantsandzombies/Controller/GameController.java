@@ -12,43 +12,43 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.AnchorPane;
-import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.StackPane;
+import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import javafx.util.Duration;
+import org.example.plantsandzombies.Model.PlantChoice;
 import org.example.plantsandzombies.Model.User;
-import org.example.plantsandzombies.View.SunDrop;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 public class GameController {
 
     @FXML
     private GridPane gameGrid;
-
     @FXML
     private Label sunCounter;
-
     @FXML
     private HBox plantBar;
-
     @FXML
     private Button btnBack;
-
-    private User currentUser;
     @FXML
     private ImageView backgroundImage;
-
     @FXML
     private StackPane gameRoot;
     @FXML
     private AnchorPane gamePane;
 
+    private User currentUser;
     private int currentSun = 100;
+    private PlantChoice selectedPlant = null;
+    private List<PlantChoice> plantChoices = new ArrayList<>();
 
+    private Image peashooterImg;
+    private Image peashooterGif;
+    private Image sunflowerImg;
+    private Image sunflowerGif;
 
     public void setUser(User user) {
         this.currentUser = user;
@@ -56,28 +56,122 @@ public class GameController {
 
     @FXML
     private void initialize() {
-        initGrid();
         sunCounter.setText("🌞 100");
         gameGrid.setStyle("-fx-background-color: transparent;");
         backgroundImage.fitWidthProperty().bind(gameRoot.widthProperty());
         backgroundImage.fitHeightProperty().bind(gameRoot.heightProperty());
-        sunCounter.setText("🌞 " + sunValue);
+
+        peashooterImg = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plantscard/peashooter.jpg"));
+        peashooterGif = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plants/peashooter.gif"));
+        sunflowerImg = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plantscard/sunflower.jpg"));
+        sunflowerGif = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plants/sunflower.gif"));
+
+        addPlantToBar("Peashooter", peashooterImg, 100);
+        addPlantToBar("Sunflower", sunflowerImg, 50);
+
+        initGrid();
         startSunDrops();
     }
 
+    private void addPlantToBar(String name, Image icon, int cost) {
+        ImageView imgView = new ImageView(icon);
+        imgView.setFitWidth(80);
+        imgView.setFitHeight(80);
+
+        Label costLabel = new Label("☀ " + cost);
+        costLabel.setStyle("-fx-text-fill: yellow; -fx-font-weight: bold;");
+
+        VBox box = new VBox(imgView, costLabel);
+        box.setSpacing(5);
+        box.setStyle("-fx-alignment: center;");
+        box.setOnMouseClicked(e -> selectedPlant = new PlantChoice(name, icon, cost));
+
+        plantBar.getChildren().add(box);
+    }
 
     private void initGrid() {
         int rows = 5;
         int cols = 9;
         for (int i = 0; i < rows; i++) {
             for (int j = 0; j < cols; j++) {
+                Pane cell = new Pane();
                 String color = (i + j) % 2 == 0 ? "green" : "#006400";
-                javafx.scene.layout.Pane cell = new javafx.scene.layout.Pane();
                 cell.setStyle("-fx-background-color: " + color + "; -fx-border-color: #567d46;");
                 cell.setPrefSize(120, 120);
+
+                int finalI = i;
+                int finalJ = j;
+                cell.setOnMouseClicked(e -> handleCellClick(cell));
+
                 gameGrid.add(cell, j, i);
             }
         }
+    }
+
+    private void handleCellClick(Pane cell) {
+        if (selectedPlant == null) return;
+        if (!cell.getChildren().isEmpty()) return;
+        if (currentSun < selectedPlant.getCost()) {
+            sunCounter.setText("☀ Not enough sun!");
+            return;
+        }
+
+        ImageView plantImage;
+        if (selectedPlant.getName().equals("Peashooter")) {
+            plantImage = new ImageView(peashooterGif);
+        } else if (selectedPlant.getName().equals("Sunflower")) {
+            plantImage = new ImageView(sunflowerGif);
+        } else {
+            plantImage = new ImageView(selectedPlant.getIcon());
+        }
+
+        plantImage.setFitWidth(90);
+        plantImage.setFitHeight(90);
+        plantImage.setLayoutX((cell.getPrefWidth() - plantImage.getFitWidth()) / 2);
+        plantImage.setLayoutY((cell.getPrefHeight() - plantImage.getFitHeight()) / 2);
+        cell.getChildren().add(plantImage);
+
+        currentSun -= selectedPlant.getCost();
+        updateSunCounter();
+    }
+
+    private void updateSunCounter() {
+        sunCounter.setText("🌞 " + currentSun);
+    }
+
+    private void startSunDrops() {
+        Timeline timeline = new Timeline(new KeyFrame(Duration.seconds(7), e -> dropSun()));
+        timeline.setCycleCount(Timeline.INDEFINITE);
+        timeline.play();
+    }
+
+    private void dropSun() {
+        ImageView sun = new ImageView(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/blah/sun.gif")));
+        sun.setFitWidth(90);
+        sun.setFitHeight(90);
+
+        double startX = 100 + new Random().nextDouble() * 700;
+        double endY = 350 + new Random().nextDouble() * 300;
+
+        sun.setLayoutX(startX);
+        sun.setLayoutY(-60);
+
+        gamePane.getChildren().add(sun);
+
+        TranslateTransition transition = new TranslateTransition(Duration.seconds(10), sun);
+        transition.setToY(endY + 60);
+        transition.play();
+
+        PauseTransition hide = new PauseTransition(Duration.seconds(20));
+        hide.setOnFinished(e -> gamePane.getChildren().remove(sun));
+        hide.play();
+
+        sun.setOnMouseClicked(e -> {
+            currentSun += 25;
+            updateSunCounter();
+            gamePane.getChildren().remove(sun);
+            hide.stop();
+        });
     }
 
     @FXML
@@ -88,6 +182,7 @@ public class GameController {
 
             HomeController homeController = loader.getController();
             homeController.setUser(currentUser);
+
             Stage stage = (Stage) btnBack.getScene().getWindow();
             stage.setScene(new Scene(root));
         } catch (IOException e) {
@@ -105,48 +200,4 @@ public class GameController {
     public void setLevel(int stage) {
         this.stageNumber = stage;
     }
-
-    private int sunValue = 100;
-
-    private void startSunDrops() {
-        Timeline timeline = new Timeline(new KeyFrame(Duration.seconds(7), e -> dropSun()));
-        timeline.setCycleCount(Timeline.INDEFINITE);
-        timeline.play();
-    }
-
-    private void dropSun() {
-        ImageView sun = new ImageView(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/blah/sun.gif")));
-        sun.setFitWidth(90);
-        sun.setFitHeight(90);
-
-        double startX = 100 + Math.random() * 700;
-        double endY = 350 + Math.random() * 300 ;
-
-        sun.setLayoutX(startX);
-        sun.setLayoutY(-60); // از بالای صفحه بیاد
-
-        gamePane.getChildren().add(sun);
-
-
-        TranslateTransition transition = new TranslateTransition(Duration.seconds(10), sun);
-        transition.setToY(endY + 60); // چون از y=-60 شروع شده باید جمع بشه
-        transition.play();
-
-        PauseTransition hideAfterDelay = new PauseTransition(Duration.seconds(20));
-        hideAfterDelay.setOnFinished(e -> gamePane.getChildren().remove(sun));
-        hideAfterDelay.play();
-
-        sun.setOnMouseClicked(e -> {
-            currentSun += 25;
-            updateSunCounter();
-            gamePane.getChildren().remove(sun);
-            hideAfterDelay.stop();
-        });
-
-    }
-
-    private void updateSunCounter() {
-        sunCounter.setText("🌞 " + currentSun);
-    }
-
 }
