@@ -54,6 +54,7 @@ public class GameController {
         this.currentUser = user;
     }
 
+
     @FXML
     private void initialize() {
         sunCounter.setText("🌞 100");
@@ -71,6 +72,7 @@ public class GameController {
 
         initGrid();
         startSunDrops();
+
     }
 
     private void addPlantToBar(String name, Image icon, int cost) {
@@ -112,7 +114,11 @@ public class GameController {
         if (selectedPlant == null) return;
         if (!cell.getChildren().isEmpty()) return;
         if (currentSun < selectedPlant.getCost()) {
-            sunCounter.setText("☀ Not enough sun!");
+            javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
+            alert.setTitle("Not enough Sun");
+            alert.setHeaderText(null);
+            alert.setContentText("Collect more sun honey:)");
+            alert.showAndWait();
             return;
         }
 
@@ -121,6 +127,7 @@ public class GameController {
             plantImage = new ImageView(peashooterGif);
         } else if (selectedPlant.getName().equals("Sunflower")) {
             plantImage = new ImageView(sunflowerGif);
+            startSunProduction(cell);
         } else {
             plantImage = new ImageView(selectedPlant.getIcon());
         }
@@ -200,4 +207,34 @@ public class GameController {
     public void setLevel(int stage) {
         this.stageNumber = stage;
     }
+
+    private void startSunProduction(Pane cell) {
+        Timeline timeline = new Timeline(new KeyFrame(Duration.seconds(10), e -> {
+            ImageView sun = new ImageView(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/blah/sun.gif")));
+            sun.setFitWidth(90);
+            sun.setFitHeight(90);
+
+            TranslateTransition transition = new TranslateTransition(Duration.seconds(10), sun);
+            transition.play();
+
+            sun.setLayoutX((cell.getPrefWidth() - sun.getFitWidth()) / 2);
+            sun.setLayoutY((cell.getPrefHeight() - sun.getFitHeight()) / 2 + 30);
+
+            cell.getChildren().add(sun);
+
+            PauseTransition hide = new PauseTransition(Duration.seconds(20));
+            hide.setOnFinished(ev -> cell.getChildren().remove(sun));
+            hide.play();
+
+            sun.setOnMouseClicked(ev -> {
+                currentSun += 25;
+                updateSunCounter();
+                cell.getChildren().remove(sun);
+                hide.stop();
+            });
+        }));
+        timeline.setCycleCount(Timeline.INDEFINITE);
+        timeline.play();
+    }
+
 }
