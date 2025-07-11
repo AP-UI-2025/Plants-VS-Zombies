@@ -5,11 +5,13 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="a1a4694d-fff7-40cc-b446-2b07e0dbd327" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Controller/GameController.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/View/GameBoard.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/game.fxml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/View/SunDrop.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/.name" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.name" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Controller/GameController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Controller/GameController.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Controller/HomeController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Controller/HomeController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Controller/SunController.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/game.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/game.fxml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -19,8 +21,8 @@
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
-        <option value="Class" />
         <option value="FxmlFile" />
+        <option value="Class" />
       </list>
     </option>
   </component>
@@ -142,7 +144,10 @@
       <workItem from="1752123758831" duration="12726000" />
       <workItem from="1752172317932" duration="1860000" />
       <workItem from="1752174476083" duration="284000" />
-      <workItem from="1752214126644" duration="1899000" />
+      <workItem from="1752214126644" duration="1985000" />
+      <workItem from="1752220754513" duration="2764000" />
+      <workItem from="1752223837512" duration="1926000" />
+      <workItem from="1752229425164" duration="5739000" />
     </task>
     <servers />
   </component>

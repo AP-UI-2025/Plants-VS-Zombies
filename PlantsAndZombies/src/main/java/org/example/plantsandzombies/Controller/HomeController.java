@@ -52,7 +52,6 @@ public class HomeController {
             alert.setTitle("Night Mode Locked 🌙");
             alert.setHeaderText(null);
             alert.setContentText("Finish Day - Stage 6 to unlock Night mode!\nKeep fighting the zombies ☀️🧟‍♂️");
-
             alert.showAndWait();
             return;
         }
@@ -85,7 +84,7 @@ public class HomeController {
             controller.setMode(mode);
             controller.setLevel(level);
 
-            Stage stage = (Stage) welcomeLabel.getScene().getWindow(); // همون صفحه رو عوض کن، نه صفحه جدید
+            Stage stage = (Stage) welcomeLabel.getScene().getWindow();
             stage.setScene(new Scene(root));
         } catch (IOException e) {
             e.printStackTrace();
