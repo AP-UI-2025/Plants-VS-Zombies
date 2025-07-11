@@ -37,7 +37,7 @@ public class HomeController {
 
     @FXML
     private MediaPlayer mediaPlayer;
-    
+
 
     @FXML
     public void handleDayMode() {
@@ -75,10 +75,23 @@ public class HomeController {
     }
 
     private void startLevel(String mode, int level) {
-        System.out.println("Start level " + level + " in mode " + mode);
-        currentUser.addScore(1000);
-        currentUser.unlockNextLevel(mode, level + 1);
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/plantsandzombies/game.fxml"));
+            Parent root = loader.load();
+
+            GameController controller = loader.getController();
+            controller.setUser(currentUser);
+
+            controller.setMode(mode);
+            controller.setLevel(level);
+
+            Stage stage = (Stage) welcomeLabel.getScene().getWindow(); // همون صفحه رو عوض کن، نه صفحه جدید
+            stage.setScene(new Scene(root));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
+
 
     @FXML
     public void handleScoreTable() {
@@ -103,6 +116,7 @@ public class HomeController {
             e.printStackTrace();
         }
     }
+
     public void main() {
 
     }
