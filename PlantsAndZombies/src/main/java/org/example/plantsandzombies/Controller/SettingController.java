@@ -1,17 +1,11 @@
 package org.example.plantsandzombies.Controller;
 
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.media.MediaPlayer;
 import javafx.stage.Stage;
 import org.example.plantsandzombies.Model.Database;
 import org.example.plantsandzombies.Model.User;
-
-import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
@@ -87,12 +81,10 @@ public class SettingController {
             currentUser.setPassword(newPassword);
             currentUser.setEmail(newEmail);
             currentUser.setAge(newAge);
-
             messageLabel.setText("Changes saved successfully.");
         } catch (SQLException e) {
             e.printStackTrace();
             messageLabel.setText("Database error.");
         }
     }
-//
 }

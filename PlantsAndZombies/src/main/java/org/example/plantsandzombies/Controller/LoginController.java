@@ -6,10 +6,10 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 import org.example.plantsandzombies.Model.Database;
 import org.example.plantsandzombies.Model.User;
-
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -64,6 +64,7 @@ public class LoginController {
 
 
                         Stage stage = new Stage();
+                        stage.initModality(Modality.APPLICATION_MODAL);
                         stage.setTitle("Home");
                         stage.setScene(new Scene(root));
                         stage.show();

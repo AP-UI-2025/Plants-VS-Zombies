@@ -14,32 +14,32 @@
 
 
         <VBox fx:id="levelsBox" layoutX="100" layoutY="200" spacing="10" visible="false" />
-      <ImageView fitHeight="193.0" fitWidth="158.0" layoutX="606.0" layoutY="76.0" opacity="0.18">
+      <ImageView fitHeight="193.0" fitWidth="158.0" layoutX="606.0" layoutY="76.0">
          <image>
             <Image url="@blah/grave.jpg" />
          </image>
       </ImageView>
-      <ImageView fitHeight="193.0" fitWidth="158.0" layoutX="456.0" layoutY="313.0" opacity="0.23">
+      <ImageView fitHeight="193.0" fitWidth="158.0" layoutX="456.0" layoutY="313.0">
          <image>
             <Image url="@blah/grave.jpg" />
          </image>
       </ImageView>
-      <ImageView fitHeight="193.0" fitWidth="158.0" layoutX="606.0" layoutY="313.0" opacity="0.41">
+      <ImageView fitHeight="193.0" fitWidth="158.0" layoutX="606.0" layoutY="313.0">
          <image>
             <Image url="@blah/grave.jpg" />
          </image>
       </ImageView>
-      <ImageView fitHeight="193.0" fitWidth="158.0" layoutX="298.0" layoutY="313.0" opacity="0.35">
+      <ImageView fitHeight="193.0" fitWidth="158.0" layoutX="298.0" layoutY="313.0">
          <image>
             <Image url="@blah/grave.jpg" />
          </image>
       </ImageView>
-      <ImageView fitHeight="193.0" fitWidth="158.0" layoutX="448.0" layoutY="76.0" opacity="0.35">
+      <ImageView fitHeight="193.0" fitWidth="158.0" layoutX="448.0" layoutY="76.0">
          <image>
             <Image url="@blah/grave.jpg" />
          </image>
       </ImageView>
-      <ImageView fitHeight="193.0" fitWidth="158.0" layoutX="298.0" layoutY="76.0" opacity="0.26">
+      <ImageView fitHeight="193.0" fitWidth="158.0" layoutX="298.0" layoutY="76.0">
          <image>
             <Image url="@blah/grave.jpg" />
          </image>

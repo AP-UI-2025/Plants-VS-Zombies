@@ -35,18 +35,9 @@ public class HomeController {
         welcomeLabel.setText("Hi " + user.getUsername() + " 🌟Score:  " + user.getScore());
     }
 
-
     @FXML
     private MediaPlayer mediaPlayer;
-    @FXML
-    private Button btnToggleMusic;
-
-    public MediaPlayer getMediaPlayer() {
-        return mediaPlayer;
-    }
-    public void setMediaPlayer(MediaPlayer mediaPlayer) {
-        this.mediaPlayer = mediaPlayer;
-    }
+    
 
     @FXML
     public void handleDayMode() {
@@ -55,6 +46,16 @@ public class HomeController {
 
     @FXML
     public void handleNightMode() {
+        int unlockedDayLevel = currentUser.getHighestLevel("Day");
+        if (unlockedDayLevel < 6) {
+            javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
+            alert.setTitle("Night Mode Locked 🌙");
+            alert.setHeaderText(null);
+            alert.setContentText("Finish Day - Stage 6 to unlock Night mode!\nKeep fighting the zombies ☀️🧟‍♂️");
+
+            alert.showAndWait();
+            return;
+        }
         showLevels("Night");
     }
 

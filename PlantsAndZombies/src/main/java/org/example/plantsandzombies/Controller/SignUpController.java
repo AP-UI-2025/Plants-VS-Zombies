@@ -6,6 +6,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 import org.example.plantsandzombies.Model.Database;
 import org.example.plantsandzombies.Model.User;
@@ -86,11 +87,11 @@ public class SignUpController {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/plantsandzombies/Home.fxml"));
                 Parent root = loader.load();
 
-                // فرستادن اطلاعات کاربر به کنترلر Home
                 HomeController controller = loader.getController();
                 controller.setUser(user);
 
                 Stage stage = new Stage();
+                stage.initModality(Modality.APPLICATION_MODAL);
                 stage.setTitle("Home");
                 stage.setScene(new Scene(root));
                 stage.show();
