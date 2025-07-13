@@ -6,6 +6,7 @@ import javafx.animation.Timeline;
 import javafx.animation.TranslateTransition;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -15,8 +16,10 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import javafx.util.Duration;
+import org.example.plantsandzombies.Model.LawnMower;
 import org.example.plantsandzombies.Model.PlantChoice;
 import org.example.plantsandzombies.Model.User;
+import org.example.plantsandzombies.Model.Zombie;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -41,7 +44,7 @@ public class GameController {
     private AnchorPane gamePane;
 
     private User currentUser;
-    private int currentSun = 100;
+    private int currentSun = 50;
     private PlantChoice selectedPlant = null;
     private List<PlantChoice> plantChoices = new ArrayList<>();
 
@@ -49,6 +52,9 @@ public class GameController {
     private Image peashooterGif;
     private Image sunflowerImg;
     private Image sunflowerGif;
+    private List<Zombie> zombies = new ArrayList<>();
+    private Timeline zombieSpawner;
+    private List<LawnMower> lawnMowers = new ArrayList<>();
 
     public void setUser(User user) {
         this.currentUser = user;
@@ -57,7 +63,7 @@ public class GameController {
 
     @FXML
     private void initialize() {
-        sunCounter.setText("🌞 100");
+        sunCounter.setText("🌞 50");
         gameGrid.setStyle("-fx-background-color: transparent;");
         backgroundImage.fitWidthProperty().bind(gameRoot.widthProperty());
         backgroundImage.fitHeightProperty().bind(gameRoot.heightProperty());
@@ -71,8 +77,20 @@ public class GameController {
         addPlantToBar("Sunflower", sunflowerImg, 50);
 
         initGrid();
+        initLawnMowers();
         startSunDrops();
+        startZombieSpawner();
+    }
 
+    private void initLawnMowers() {
+        for (int i = 0; i < 5; i++) {
+            LawnMower mower = new LawnMower();
+            mower.setLayoutX(20); // سمت چپ گرید
+            mower.setLayoutY(140 + i * 120); // هم‌ردیف با گرید
+
+            gamePane.getChildren().add(mower);
+            lawnMowers.add(mower);
+        }
     }
 
     private void addPlantToBar(String name, Image icon, int cost) {
@@ -236,5 +254,109 @@ public class GameController {
         timeline.setCycleCount(Timeline.INDEFINITE);
         timeline.play();
     }
+
+    private void startZombieSpawner() {
+        zombieSpawner = new Timeline(new KeyFrame(Duration.seconds(20), e -> spawnZombie()));
+        zombieSpawner.setCycleCount(Timeline.INDEFINITE);
+        zombieSpawner.play();
+    }
+
+    private void spawnZombie() {
+        Image zombieImage = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/Zombie.gif"));
+        Zombie zombie = new Zombie(zombieImage, 100, 0.1);
+
+        int row = new Random().nextInt(5); // رندوم از یکی از ردیف‌ها
+
+        zombie.setLayoutY(60 + row * 120); // چون گریدت از y=112 شروع می‌شه
+        zombie.setLayoutX(1100); // بیرون از سمت راست
+
+        gamePane.getChildren().add(zombie);
+        zombies.add(zombie);
+
+        moveZombie(zombie);
+    }
+
+    private void moveZombie(Zombie zombie) {
+        for (int i = 0; i < lawnMowers.size(); i++) {
+            LawnMower mower = lawnMowers.get(i);
+            if (!mower.isUsed() && zombie.getBoundsInParent().intersects(mower.getBoundsInParent())) {
+                activateLawnMower(mower, i);
+                return;
+            }
+        }
+
+        Timeline movement = new Timeline(new KeyFrame(Duration.millis(5), e -> {
+            if (zombie.isDead()) {
+                gamePane.getChildren().remove(zombie);
+                zombies.remove(zombie);
+                ((Timeline) e.getSource()).stop();
+                return;
+            }
+
+            // چک برخورد با گیاه
+            for (Node node : gameGrid.getChildren()) {
+                if (node instanceof Pane pane && !pane.getChildren().isEmpty()) {
+                    Node plant = pane.getChildren().get(0);
+                    if (plant.getBoundsInParent().intersects(zombie.getBoundsInParent())) {
+                        // زامبی حمله کنه
+                        if (!zombie.isAttacking()) {
+                            zombie.setAttacking(true);
+                            startEating(zombie, pane, plant);
+                        }
+                        return;
+                    }
+                }
+            }
+
+            // اگر توی حالت خوردن نبود، حرکت کنه
+            if (!zombie.isAttacking()) {
+                zombie.setLayoutX(zombie.getLayoutX() - zombie.getSpeed());
+            }
+        }));
+        movement.setCycleCount(Timeline.INDEFINITE);
+        movement.play();
+    }
+
+    private void startEating(Zombie zombie, Pane pane, Node plant) {
+        Timeline eating = new Timeline(new KeyFrame(Duration.seconds(1), e -> {
+            // کم‌کردن جون فرضی از گیاه
+            plant.setUserData((int) plant.getUserData() - 10);
+            if ((int) plant.getUserData() <= 0) {
+                pane.getChildren().remove(plant);
+                zombie.setAttacking(false);
+                ((Timeline) e.getSource()).stop();
+            }
+        }));
+        plant.setUserData(100); // جون اولیه
+        eating.setCycleCount(Timeline.INDEFINITE);
+        eating.play();
+    }
+
+    private void activateLawnMower(LawnMower mower, int rowIndex) {
+        mower.activate();
+
+        Timeline mow = new Timeline(new KeyFrame(Duration.millis(30), e -> {
+            mower.setLayoutX(mower.getLayoutX() + 10);
+
+            // برخورد با زامبی‌ها در همون ردیف
+            List<Zombie> zombiesToRemove = new ArrayList<>();
+            for (Zombie z : zombies) {
+                if (Math.abs(z.getLayoutY() - mower.getLayoutY()) < 5 &&
+                        z.getBoundsInParent().intersects(mower.getBoundsInParent())) {
+                    gamePane.getChildren().remove(z);
+                    zombiesToRemove.add(z);
+                }
+            }
+            zombies.removeAll(zombiesToRemove);
+
+            // وقتی از صفحه خارج شد، متوقف شه
+            if (mower.getLayoutX() > gamePane.getWidth()) {
+                ((Timeline) e.getSource()).stop();
+            }
+        }));
+        mow.setCycleCount(Timeline.INDEFINITE);
+        mow.play();
+    }
+
 
 }
