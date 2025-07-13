@@ -19,4 +19,9 @@ public class LawnMower extends ImageView {
     public void activate() {
         used = true;
     }
+
+    public void setUsed(boolean used) {
+        this.used = used;
+    }
+
 }

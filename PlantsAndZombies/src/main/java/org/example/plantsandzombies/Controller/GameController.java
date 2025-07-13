@@ -1,5 +1,4 @@
 package org.example.plantsandzombies.Controller;
-
 import javafx.animation.KeyFrame;
 import javafx.animation.PauseTransition;
 import javafx.animation.Timeline;
@@ -256,14 +255,14 @@ public class GameController {
     }
 
     private void startZombieSpawner() {
-        zombieSpawner = new Timeline(new KeyFrame(Duration.seconds(20), e -> spawnZombie()));
+        zombieSpawner = new Timeline(new KeyFrame(Duration.seconds(25), e -> spawnZombie()));
         zombieSpawner.setCycleCount(Timeline.INDEFINITE);
         zombieSpawner.play();
     }
 
     private void spawnZombie() {
         Image zombieImage = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/Zombie.gif"));
-        Zombie zombie = new Zombie(zombieImage, 100, 0.1);
+        Zombie zombie = new Zombie(zombieImage, 100, 0.25);
 
         int row = new Random().nextInt(5); // رندوم از یکی از ردیف‌ها
 
@@ -277,15 +276,7 @@ public class GameController {
     }
 
     private void moveZombie(Zombie zombie) {
-        for (int i = 0; i < lawnMowers.size(); i++) {
-            LawnMower mower = lawnMowers.get(i);
-            if (!mower.isUsed() && zombie.getBoundsInParent().intersects(mower.getBoundsInParent())) {
-                activateLawnMower(mower, i);
-                return;
-            }
-        }
-
-        Timeline movement = new Timeline(new KeyFrame(Duration.millis(5), e -> {
+        Timeline movement = new Timeline(new KeyFrame(Duration.millis(10), e -> {
             if (zombie.isDead()) {
                 gamePane.getChildren().remove(zombie);
                 zombies.remove(zombie);
@@ -293,12 +284,11 @@ public class GameController {
                 return;
             }
 
-            // چک برخورد با گیاه
+            // برخورد با گیاه
             for (Node node : gameGrid.getChildren()) {
                 if (node instanceof Pane pane && !pane.getChildren().isEmpty()) {
                     Node plant = pane.getChildren().get(0);
                     if (plant.getBoundsInParent().intersects(zombie.getBoundsInParent())) {
-                        // زامبی حمله کنه
                         if (!zombie.isAttacking()) {
                             zombie.setAttacking(true);
                             startEating(zombie, pane, plant);
@@ -308,14 +298,39 @@ public class GameController {
                 }
             }
 
-            // اگر توی حالت خوردن نبود، حرکت کنه
+            // اگر در حال حمله نیست، حرکت کنه
             if (!zombie.isAttacking()) {
+                // برخورد با lawn mower
+                for (int i = 0; i < lawnMowers.size(); i++) {
+                    LawnMower mower = lawnMowers.get(i);
+                    if (!mower.isUsed() &&
+                            zombie.getBoundsInParent().intersects(mower.getBoundsInParent())) {
+                        activateLawnMower(mower, i);
+                        ((Timeline) e.getSource()).stop();
+                        return;
+                    }
+                }
+
                 zombie.setLayoutX(zombie.getLayoutX() - zombie.getSpeed());
+
+                // 👇👇 چک کن اگر رسید به چپ صفحه و mower قبلاً استفاده شده بود
+                if (zombie.getLayoutX() <= 0) {
+                    int rowIndex = (int) ((zombie.getLayoutY() - 60) / 120);
+                    if (rowIndex >= 0 && rowIndex < lawnMowers.size()) {
+                        LawnMower mower = lawnMowers.get(rowIndex);
+                        if (mower.isUsed()) {
+                            ((Timeline) e.getSource()).stop();
+                            gameOver();
+                            return;
+                        }
+                    }
+                }
             }
         }));
         movement.setCycleCount(Timeline.INDEFINITE);
         movement.play();
     }
+
 
     private void startEating(Zombie zombie, Pane pane, Node plant) {
         Timeline eating = new Timeline(new KeyFrame(Duration.seconds(1), e -> {
@@ -333,15 +348,21 @@ public class GameController {
     }
 
     private void activateLawnMower(LawnMower mower, int rowIndex) {
+        mower.setUsed(true);  // اینجا اول متد بذار
         mower.activate();
 
-        Timeline mow = new Timeline(new KeyFrame(Duration.millis(30), e -> {
-            mower.setLayoutX(mower.getLayoutX() + 10);
+          // اگه انیمیشنی یا تغییری تو ظاهر داره
 
-            // برخورد با زامبی‌ها در همون ردیف
+        Timeline mow = new Timeline(new KeyFrame(Duration.millis(10), e -> {
+            // حرکت به راست
+            mower.setLayoutX(mower.getLayoutX() + 15); // سرعت حرکت
+
+            mower.setLayoutY(60 + rowIndex * 120); // در ردیف مربوطه بمونه
+
+            // برخورد با زامبی‌ها در اون ردیف
             List<Zombie> zombiesToRemove = new ArrayList<>();
             for (Zombie z : zombies) {
-                if (Math.abs(z.getLayoutY() - mower.getLayoutY()) < 5 &&
+                if (Math.abs(z.getLayoutY() - mower.getLayoutY()) < 30 && // انعطاف تو مقایسه ردیف
                         z.getBoundsInParent().intersects(mower.getBoundsInParent())) {
                     gamePane.getChildren().remove(z);
                     zombiesToRemove.add(z);
@@ -349,13 +370,26 @@ public class GameController {
             }
             zombies.removeAll(zombiesToRemove);
 
-            // وقتی از صفحه خارج شد، متوقف شه
+            // اگر mower از صفحه خارج شد، پاک شه
             if (mower.getLayoutX() > gamePane.getWidth()) {
                 ((Timeline) e.getSource()).stop();
+                gamePane.getChildren().remove(mower);
             }
         }));
         mow.setCycleCount(Timeline.INDEFINITE);
         mow.play();
+    }
+
+    private void gameOver() {
+        zombieSpawner.stop(); // جلوگیری از اسپاون بیشتر
+        javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
+        alert.setTitle("Game Over");
+        alert.setHeaderText(null);
+        alert.setContentText("Zombies ate your brains 💀🧠");
+        alert.showAndWait();
+
+        // می‌تونی کارای دیگه هم بکنی مثل برگشت به منو:
+        handleBack(); // یا رفتن به صفحه‌ی اصلی
     }
 
 
