@@ -1,4 +1,5 @@
 package org.example.plantsandzombies.Controller;
+
 import javafx.animation.KeyFrame;
 import javafx.animation.PauseTransition;
 import javafx.animation.Timeline;
@@ -15,10 +16,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import javafx.util.Duration;
-import org.example.plantsandzombies.Model.LawnMower;
-import org.example.plantsandzombies.Model.PlantChoice;
-import org.example.plantsandzombies.Model.User;
-import org.example.plantsandzombies.Model.Zombie;
+import org.example.plantsandzombies.Model.*;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -26,6 +24,7 @@ import java.util.List;
 import java.util.Random;
 
 public class GameController {
+
 
     @FXML
     private GridPane gameGrid;
@@ -79,6 +78,9 @@ public class GameController {
         initLawnMowers();
         startSunDrops();
         startZombieSpawner();
+        PauseTransition initialDelay = new PauseTransition(Duration.seconds(25));
+        initialDelay.setOnFinished(e -> spawnZombieWithDelay());
+        initialDelay.play();
     }
 
     private void initLawnMowers() {
@@ -142,6 +144,7 @@ public class GameController {
         ImageView plantImage;
         if (selectedPlant.getName().equals("Peashooter")) {
             plantImage = new ImageView(peashooterGif);
+            startShooting(cell);
         } else if (selectedPlant.getName().equals("Sunflower")) {
             plantImage = new ImageView(sunflowerGif);
             startSunProduction(cell);
@@ -255,19 +258,30 @@ public class GameController {
     }
 
     private void startZombieSpawner() {
-        zombieSpawner = new Timeline(new KeyFrame(Duration.seconds(25), e -> spawnZombie()));
+        zombieSpawner = new Timeline(new KeyFrame(Duration.seconds(1), e -> {
+            spawnZombie();
+
+            // زمان بعدی اسپاون رو بین 8 تا 15 ثانیه انتخاب کن
+            int nextSpawnDelay = 8 + new Random().nextInt(8); // عدد بین 8 تا 15
+            zombieSpawner.getKeyFrames().setAll(new KeyFrame(Duration.seconds(nextSpawnDelay), this::spawnZombieWrapper));
+        }));
         zombieSpawner.setCycleCount(Timeline.INDEFINITE);
         zombieSpawner.play();
     }
+
+    private void spawnZombieWrapper(javafx.event.ActionEvent e) {
+        spawnZombie();
+    }
+
 
     private void spawnZombie() {
         Image zombieImage = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/Zombie.gif"));
         Zombie zombie = new Zombie(zombieImage, 100, 0.25);
 
-        int row = new Random().nextInt(5); // رندوم از یکی از ردیف‌ها
+        int row = new Random().nextInt(5);
 
-        zombie.setLayoutY(60 + row * 120); // چون گریدت از y=112 شروع می‌شه
-        zombie.setLayoutX(1100); // بیرون از سمت راست
+        zombie.setLayoutY(60 + row * 120);
+        zombie.setLayoutX(1100);
 
         gamePane.getChildren().add(zombie);
         zombies.add(zombie);
@@ -302,29 +316,21 @@ public class GameController {
             if (!zombie.isAttacking()) {
                 // برخورد با lawn mower
                 for (int i = 0; i < lawnMowers.size(); i++) {
-                    LawnMower mower = lawnMowers.get(i);
-                    if (!mower.isUsed() &&
-                            zombie.getBoundsInParent().intersects(mower.getBoundsInParent())) {
-                        activateLawnMower(mower, i);
-                        ((Timeline) e.getSource()).stop();
-                        return;
+                    int rowIndex = (int) ((zombie.getLayoutY() - 60) / 120);
+                    if (rowIndex >= 0 && rowIndex < lawnMowers.size()) {
+                        LawnMower mower = lawnMowers.get(rowIndex);
+                        if (!mower.isUsed() &&
+                                zombie.getBoundsInParent().intersects(mower.getBoundsInParent())) {
+                            activateLawnMower(mower, rowIndex);
+                            ((Timeline) e.getSource()).stop();
+                            return;
+                        }
                     }
+
                 }
 
                 zombie.setLayoutX(zombie.getLayoutX() - zombie.getSpeed());
 
-                // 👇👇 چک کن اگر رسید به چپ صفحه و mower قبلاً استفاده شده بود
-                if (zombie.getLayoutX() <= 0) {
-                    int rowIndex = (int) ((zombie.getLayoutY() - 60) / 120);
-                    if (rowIndex >= 0 && rowIndex < lawnMowers.size()) {
-                        LawnMower mower = lawnMowers.get(rowIndex);
-                        if (mower.isUsed()) {
-                            ((Timeline) e.getSource()).stop();
-                            gameOver();
-                            return;
-                        }
-                    }
-                }
             }
         }));
         movement.setCycleCount(Timeline.INDEFINITE);
@@ -333,6 +339,7 @@ public class GameController {
 
 
     private void startEating(Zombie zombie, Pane pane, Node plant) {
+        plant.setUserData(100); // جون اولیه
         Timeline eating = new Timeline(new KeyFrame(Duration.seconds(1), e -> {
             // کم‌کردن جون فرضی از گیاه
             plant.setUserData((int) plant.getUserData() - 10);
@@ -342,27 +349,23 @@ public class GameController {
                 ((Timeline) e.getSource()).stop();
             }
         }));
-        plant.setUserData(100); // جون اولیه
         eating.setCycleCount(Timeline.INDEFINITE);
         eating.play();
     }
 
     private void activateLawnMower(LawnMower mower, int rowIndex) {
-        mower.setUsed(true);  // اینجا اول متد بذار
+        mower.setUsed(true);
         mower.activate();
+        mower.setLayoutX(mower.getLayoutX() + 7);
+        Timeline mow = new Timeline(new KeyFrame(Duration.millis(30), e -> {
+            mower.setLayoutX(mower.getLayoutX() + 3);
 
-          // اگه انیمیشنی یا تغییری تو ظاهر داره
-
-        Timeline mow = new Timeline(new KeyFrame(Duration.millis(10), e -> {
-            // حرکت به راست
-            mower.setLayoutX(mower.getLayoutX() + 15); // سرعت حرکت
-
-            mower.setLayoutY(60 + rowIndex * 120); // در ردیف مربوطه بمونه
+            mower.setLayoutY(60 + rowIndex * 120);
 
             // برخورد با زامبی‌ها در اون ردیف
             List<Zombie> zombiesToRemove = new ArrayList<>();
             for (Zombie z : zombies) {
-                if (Math.abs(z.getLayoutY() - mower.getLayoutY()) < 30 && // انعطاف تو مقایسه ردیف
+                if (Math.abs(z.getLayoutY() - mower.getLayoutY()) < 30 &&
                         z.getBoundsInParent().intersects(mower.getBoundsInParent())) {
                     gamePane.getChildren().remove(z);
                     zombiesToRemove.add(z);
@@ -371,7 +374,7 @@ public class GameController {
             zombies.removeAll(zombiesToRemove);
 
             // اگر mower از صفحه خارج شد، پاک شه
-            if (mower.getLayoutX() > gamePane.getWidth()) {
+            if (mower.getLayoutX() > 1400) {
                 ((Timeline) e.getSource()).stop();
                 gamePane.getChildren().remove(mower);
             }
@@ -381,15 +384,80 @@ public class GameController {
     }
 
     private void gameOver() {
-        zombieSpawner.stop(); // جلوگیری از اسپاون بیشتر
+        zombieSpawner.stop();
         javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
         alert.setTitle("Game Over");
         alert.setHeaderText(null);
         alert.setContentText("Zombies ate your brains 💀🧠");
         alert.showAndWait();
+        handleBack();
+    }
 
-        // می‌تونی کارای دیگه هم بکنی مثل برگشت به منو:
-        handleBack(); // یا رفتن به صفحه‌ی اصلی
+    private void startShooting(Pane cell) {
+        Timeline shooter = new Timeline(new KeyFrame(Duration.seconds(2), e -> {
+            Integer rowIndex = GridPane.getRowIndex(cell);
+            final Integer rowIndexFinal = (rowIndex == null) ? 0 : rowIndex;
+
+            boolean hasZombieInRow = zombies.stream().anyMatch(z -> {
+                int zombieRow = (int) ((z.getLayoutY() - 60) / 120);
+                return zombieRow == rowIndexFinal && !z.isDead();
+            });
+
+            if (!hasZombieInRow) return;
+
+            Bullet bullet = new Bullet();
+            bullet.setLayoutX(cell.getLayoutX() + gameGrid.getLayoutX() + 60);
+            bullet.setLayoutY(cell.getLayoutY() + gameGrid.getLayoutY() + 20);
+            gamePane.getChildren().add(bullet);
+
+            Timeline move = new Timeline(new KeyFrame(Duration.millis(15), ev -> {
+                bullet.setLayoutX(bullet.getLayoutX() + 3);
+
+                for (Zombie z : new ArrayList<>(zombies)) {
+                    if (z.getBoundsInParent().intersects(bullet.getBoundsInParent())) {
+                        z.takeDamage(20);
+                        gamePane.getChildren().remove(bullet);
+
+                        if (z.isDead()) {
+                            showZombieDeath(z);
+                        }
+
+                        ((Timeline) ev.getSource()).stop();
+                        return;
+                    }
+                }
+
+                if (bullet.getLayoutX() > 1400) {
+                    gamePane.getChildren().remove(bullet);
+                    ((Timeline) ev.getSource()).stop();
+                }
+            }));
+            move.setCycleCount(Timeline.INDEFINITE);
+            move.play();
+        }));
+        shooter.setCycleCount(Timeline.INDEFINITE);
+        shooter.play();
+    }
+
+
+    private void showZombieDeath(Zombie z) {
+        Image deadZombieImage = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/Dienormal1.gif"));
+        z.setImage(deadZombieImage);
+
+        PauseTransition pause = new PauseTransition(Duration.seconds(2));
+        pause.setOnFinished(e -> {
+            gamePane.getChildren().remove(z);
+            zombies.remove(z);
+        });
+        pause.play();
+    }
+
+    private void spawnZombieWithDelay() {
+        spawnZombie();
+        int delay = 8 + new Random().nextInt(8);
+        PauseTransition pause = new PauseTransition(Duration.seconds(delay));
+        pause.setOnFinished(e -> spawnZombieWithDelay());
+        pause.play();
     }
 
 
