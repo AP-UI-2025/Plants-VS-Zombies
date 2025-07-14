@@ -69,8 +69,12 @@ public class GameController {
 
     public void setUser(User user) {
         this.currentUser = user;
-        this.currentUser.loadUnlockedPlantsFromDB();
+        System.out.println("Before loading from DB: score = " + currentUser.getScore());
+        this.currentUser.loadUserDataFromDB(); // بارگذاری کامل دیتا
+        System.out.println("After loading from DB: score = " + currentUser.getScore());
         loadUnlockedPlants();
+        updateSunCounter();
+        currentUser.saveProgressToDB();
     }
 
 
@@ -468,6 +472,7 @@ public class GameController {
 
         currentUser.addScore(1000);
         currentUser.setCurrentLevel(stageNumber + 1);
+        System.out.println("Current game mode: " + gameMode);
         currentUser.unlockNextLevel(gameMode, stageNumber + 1);
         currentUser.saveProgressToDB();
 // رفتن به مرحله بعد
@@ -496,11 +501,6 @@ public class GameController {
         gamePane.getChildren().add(victoryImage);
 
         // پیام تبریک با دیالوگ
-        javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
-        alert.setTitle("Stage Complete!");
-        alert.setHeaderText(null);
-        alert.setContentText("You won! +1000 points 🎉");
-        alert.show();
 
         // بعد از ۴ ثانیه رفتن به صفحه Home
         PauseTransition pause = new PauseTransition(Duration.seconds(4));

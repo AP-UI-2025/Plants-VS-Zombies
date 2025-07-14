@@ -5,7 +5,6 @@ module org.example.plantsandzombies {
     requires javafx.media;
 
     opens org.example.plantsandzombies.View to javafx.fxml;
-    opens org.example.plantsandzombies.Controller to javafx.fxml;
     opens org.example.plantsandzombies.Model to javafx.base;
 
     exports org.example.plantsandzombies.View;
@@ -14,4 +13,5 @@ module org.example.plantsandzombies {
     opens org.example.plantsandzombies to javafx.fxml;
     exports org.example.plantsandzombies.Model.Zombie;
     opens org.example.plantsandzombies.Model.Zombie to javafx.base;
+    opens org.example.plantsandzombies.Controller to javafx.base, javafx.fxml;
 }

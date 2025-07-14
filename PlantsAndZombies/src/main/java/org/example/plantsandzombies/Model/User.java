@@ -148,11 +148,38 @@ public class User {
             stmt.setInt(5, getHighestLevel("Night"));
             stmt.setInt(6, getCurrentStage());
             stmt.setInt(7, getId());
-            stmt.executeUpdate();
+            int rowsUpdated = stmt.executeUpdate();
+            if (rowsUpdated == 0) {
+                System.err.println("Warning: no rows updated in saveProgressToDB for user " + id);
+            }
+
         } catch (SQLException e) {
             e.printStackTrace();
         }
     }
 
 
+    public void loadUserDataFromDB() {
+        try (Connection conn = Database.connect()) {
+            PreparedStatement stmt = conn.prepareStatement(
+                    "SELECT score, current_level, day_level, night_level, current_stage, unlocked_plants FROM users WHERE id = ?");
+            stmt.setInt(1, this.id);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                this.score = rs.getInt("score");
+                this.currentLevel = rs.getInt("current_level");
+                this.dayLevel = rs.getInt("day_level");
+                this.nightLevel = rs.getInt("night_level");
+                this.currentStage = rs.getInt("current_stage");
+
+                String plants = rs.getString("unlocked_plants");
+                if (plants != null && !plants.isEmpty()) {
+                    this.unlockedPlants = new ArrayList<>(List.of(plants.split(",")));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
 }
+

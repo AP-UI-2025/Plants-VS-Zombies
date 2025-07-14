@@ -54,7 +54,7 @@ public class HomeController {
             javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
             alert.setTitle("Night Mode Locked 🌙");
             alert.setHeaderText(null);
-            alert.setContentText("Finish Day - Stage 6 to unlock Night mode!\nKeep fighting the zombies ☀️🧟‍♂️");
+            alert.setContentText("Finish Day -Level 3 to unlock Night mode!\nKeep fighting the zombies.️");
             alert.showAndWait();
             return;
         }
@@ -114,8 +114,19 @@ public class HomeController {
 
     @FXML
     public void handleScoreTable() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/plantsandzombies/scoreboard.fxml"));
+            Parent root = loader.load();
 
+            Stage stage = new Stage();
+            stage.setTitle("Scoreboard");
+            stage.setScene(new Scene(root));
+            stage.show();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
+
 
     @FXML
     public void handleSettings() {
