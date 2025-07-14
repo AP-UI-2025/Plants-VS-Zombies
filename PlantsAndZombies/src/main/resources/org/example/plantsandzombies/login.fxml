@@ -10,14 +10,14 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane prefHeight="300.0" prefWidth="400.0" style="-fx-background-image: url('/org/example/plantsandzombies/images/logo1.jpg'); -fx-background-size: cover; -fx-background-repeat: no-repeat; -fx-background-position: center center;" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.plantsandzombies.Controller.LoginController">
+<AnchorPane prefHeight="300.0" prefWidth="400.0" style="-fx-background-image: url('/org/example/plantsandzombies/images/logo1.png'); -fx-background-size: cover; -fx-background-repeat: no-repeat; -fx-background-position: center center;" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.plantsandzombies.Controller.LoginController">
 
     <children>
         <VBox alignment="CENTER" layoutX="50.0" layoutY="18.0" prefHeight="188.0" prefWidth="300.0" spacing="10" style="-fx-background-color: transparent;">
             <Label style="-fx-font-size: 20; -fx-font-weight: bold;" text="Login" />
-         <ImageView fitHeight="200.0" fitWidth="200.0">
+         <ImageView fitHeight="200.0" fitWidth="303.0">
             <image>
-               <Image url="@images/logo1.jpg" />
+               <Image url="@images/logo1.png" />
             </image>
          </ImageView>
             <TextField fx:id="usernameField" promptText="Username">

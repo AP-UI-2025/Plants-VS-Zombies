@@ -14,7 +14,7 @@
       </font></Label>
    <ImageView fitHeight="266.0" fitWidth="563.0">
       <image>
-         <Image url="@blah/logo.jpg" />
+         <Image url="@images/logo.jpg" />
       </image>
    </ImageView>
     <Button onAction="#handleSignUp" prefHeight="32.0" prefWidth="118.0" text="Sign Up">

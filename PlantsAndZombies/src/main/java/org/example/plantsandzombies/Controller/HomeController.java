@@ -6,6 +6,9 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
@@ -18,7 +21,7 @@ public class HomeController {
     @FXML
     private Label welcomeLabel;
     @FXML
-    private VBox levelsBox;
+    private HBox levelsBox;
     private User currentUser;
 
     public void initialize() {
@@ -61,17 +64,34 @@ public class HomeController {
     private void showLevels(String mode) {
         levelsBox.getChildren().clear();
         levelsBox.setVisible(true);
+
         int unlockedLevel = currentUser.getHighestLevel(mode);
-        for (int i = 1; i <= 6; i++) {
-            {
-                Button levelBtn = new Button(mode + " -Stage " + i);
-                levelBtn.setDisable(i > unlockedLevel);
-                int finalI = i;
-                levelBtn.setOnAction(e -> startLevel(mode, finalI));
-                levelsBox.getChildren().add(levelBtn);
-            }
+
+        for (int i = 1; i <= 3; i++) {
+            VBox stageBox = new VBox(10);
+            stageBox.setStyle("-fx-alignment: center;");
+
+            String imagePath = "/org/example/plantsandzombies/images/level" + i + "day.jpg";
+            ImageView levelImage = new ImageView(new Image(getClass().getResourceAsStream(imagePath)));
+            levelImage.setFitWidth(200);
+            levelImage.setFitHeight(250);
+
+            Label levelLabel = new Label("Level " + i);
+            levelLabel.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #ffffff;");
+
+            Button playButton = new Button("Play");
+            playButton.setStyle("-fx-background-color: #3cb043; -fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold; -fx-cursor: hand;");
+            playButton.setDisable(i > unlockedLevel);
+
+            int finalI = i;
+            playButton.setOnAction(e -> startLevel(mode, finalI));
+
+            stageBox.getChildren().addAll(levelImage, levelLabel, playButton);
+
+            levelsBox.getChildren().add(stageBox);
         }
     }
+
 
     private void startLevel(String mode, int level) {
         try {

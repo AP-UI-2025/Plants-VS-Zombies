@@ -25,7 +25,7 @@ public class MainMenuController {
     private VBox mainVBox;
 
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        logoImage.setImage(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/blah/logo1.jpg")));
+        logoImage.setImage(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/logo1.jpg")));
         logoImage.fitWidthProperty().bind(mainVBox.widthProperty());
         logoImage.fitHeightProperty().bind(mainVBox.heightProperty());
         logoImage.setPreserveRatio(false);

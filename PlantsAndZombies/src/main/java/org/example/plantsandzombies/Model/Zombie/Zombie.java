@@ -1,4 +1,4 @@
-package org.example.plantsandzombies.Model;
+package org.example.plantsandzombies.Model.Zombie;
 
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -13,8 +13,8 @@ public class Zombie extends ImageView {
         this.health = health;
         this.speed = speed;
         this.isAttacking = false;
-        setFitWidth(280);
-        setFitHeight(180);
+        setFitWidth(180);
+        setFitHeight(155);
     }
 
     public int getHealth() {
@@ -22,11 +22,12 @@ public class Zombie extends ImageView {
     }
 
     public void takeDamage(int amount) {
-        health -= amount;
+        this.health -= amount;
+        System.out.println("Zombie took " + amount + " damage, health now: " + health);
     }
 
     public boolean isDead() {
-        return health <= 0;
+        return this.health <= 0;
     }
 
     public double getSpeed() {

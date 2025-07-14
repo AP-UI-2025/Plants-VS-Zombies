@@ -13,7 +13,7 @@
 
     <ImageView fx:id="backgroundImage" fitHeight="712.0" fitWidth="997.0" mouseTransparent="true" pickOnBounds="false" preserveRatio="false">
         <image>
-            <Image url="@blah/background.jpg" />
+            <Image url="@images/background.jpg" />
         </image>
     </ImageView>
 

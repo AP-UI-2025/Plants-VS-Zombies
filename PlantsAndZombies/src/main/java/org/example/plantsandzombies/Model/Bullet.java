@@ -6,8 +6,10 @@ import javafx.util.Duration;
 import javafx.animation.TranslateTransition;
 
 public class Bullet extends ImageView {
+    private boolean alreadyHit = false;
+
     public Bullet() {
-        super(new Image(Bullet.class.getResourceAsStream("/org/example/plantsandzombies/blah/pea.png")));
+        super(new Image(Bullet.class.getResourceAsStream("/org/example/plantsandzombies/images/pea.png")));
         setFitWidth(35);
         setFitHeight(35);
     }
@@ -23,5 +25,14 @@ public class Bullet extends ImageView {
                 ((javafx.scene.layout.Pane) getParent()).getChildren().remove(this);
         });
         transition.play();
+    }
+
+
+    public boolean hasHit() {
+        return alreadyHit;
+    }
+
+    public void markHit() {
+        this.alreadyHit = true;
     }
 }

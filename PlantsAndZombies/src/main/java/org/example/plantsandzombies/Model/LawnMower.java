@@ -7,7 +7,7 @@ public class LawnMower extends ImageView {
     private boolean used = false;
 
     public LawnMower() {
-        super(new Image(LawnMower.class.getResourceAsStream("/org/example/plantsandzombies/blah/Tractor.png")));
+        super(new Image(LawnMower.class.getResourceAsStream("/org/example/plantsandzombies/images/Tractor.png")));
         setFitWidth(120);
         setFitHeight(90);
     }

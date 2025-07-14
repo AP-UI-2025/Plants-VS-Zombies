@@ -9,7 +9,7 @@ import java.util.Random;
 
 public class SunDrop extends ImageView {
     public SunDrop(double startX) {
-        super(new Image(SunDrop.class.getResource("/org/example/plantsandzombies/blah/sun.gif").toExternalForm()));
+        super(new Image(SunDrop.class.getResource("/org/example/plantsandzombies/images/sun.gif").toExternalForm()));
         setFitWidth(90);
         setFitHeight(90);
         setX(startX);
