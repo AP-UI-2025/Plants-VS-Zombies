@@ -1,8 +1,5 @@
 package org.example.plantsandzombies.Controller;
-import javafx.animation.KeyFrame;
-import javafx.animation.PauseTransition;
-import javafx.animation.Timeline;
-import javafx.animation.TranslateTransition;
+import javafx.animation.*;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -18,7 +15,6 @@ import javafx.util.Duration;
 import org.example.plantsandzombies.Model.*;
 import org.example.plantsandzombies.Model.Zombie.SimpleZombie;
 import org.example.plantsandzombies.Model.Zombie.Zombie;
-
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -56,6 +52,10 @@ public class GameController {
     private List<LawnMower> lawnMowers = new ArrayList<>();
     private String gameMode;
     private int stageNumber;
+    private int totalZombiesToSpawn;
+    private int spawnedZombies = 0;
+    private int killedZombies = 0;
+
 
     public void setMode(String mode) {
         this.gameMode = mode;
@@ -63,11 +63,14 @@ public class GameController {
 
     public void setLevel(int stage) {
         this.stageNumber = stage;
+        this.totalZombiesToSpawn = 10 + (stage - 1) * 5;
     }
 
 
     public void setUser(User user) {
         this.currentUser = user;
+        this.currentUser.loadUnlockedPlantsFromDB();
+        loadUnlockedPlants();
     }
 
 
@@ -83,8 +86,6 @@ public class GameController {
         sunflowerImg = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plantscard/sunflower.jpg"));
         sunflowerGif = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plants/sunflower.gif"));
 
-        addPlantToBar("Peashooter", peashooterImg, 100);
-        addPlantToBar("Sunflower", sunflowerImg, 50);
 
         initGrid();
         initLawnMowers();
@@ -267,6 +268,9 @@ public class GameController {
         }));
         zombieSpawner.setCycleCount(Timeline.INDEFINITE);
         zombieSpawner.play();
+        if (spawnedZombies >= totalZombiesToSpawn) {
+            zombieSpawner.stop();
+        }
     }
 
     private void spawnZombieWrapper(javafx.event.ActionEvent e) {
@@ -275,13 +279,15 @@ public class GameController {
 
 
     private void spawnZombie() {
+        if (spawnedZombies >= totalZombiesToSpawn) return;
+        spawnedZombies++;
         int row = new Random().nextInt(5);
         Image zombieImage;
         Zombie zombie;
 
         if (new Random().nextBoolean()) {
             zombieImage = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/flagzombie.gif"));
-            zombie = new Zombie(zombieImage, 100, 0.2);
+            zombie = new Zombie(zombieImage, 150, 0.2);
         } else {
             zombieImage = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/Zombie.gif"));
             zombie = new SimpleZombie(zombieImage);
@@ -382,16 +388,6 @@ public class GameController {
         mow.play();
     }
 
-    private void gameOver() {
-        zombieSpawner.stop();
-        javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
-        alert.setTitle("Game Over");
-        alert.setHeaderText(null);
-        alert.setContentText("Zombies ate your brains 💀🧠");
-        alert.showAndWait();
-        handleBack();
-    }
-
     private void startShooting(Pane cell) {
         Timeline shooter = new Timeline(new KeyFrame(Duration.seconds(2), e -> {
             Integer rowIndex = GridPane.getRowIndex(cell);
@@ -449,6 +445,11 @@ public class GameController {
         pause.setOnFinished(e -> {
             gamePane.getChildren().remove(z);
             zombies.remove(z);
+            killedZombies++;
+            if (killedZombies >= totalZombiesToSpawn) {
+                levelWon();
+            }
+
             System.out.println("Zombie died");
         });
         pause.play();
@@ -462,5 +463,64 @@ public class GameController {
         pause.play();
     }
 
+    private void levelWon() {
+        if (zombieSpawner != null) zombieSpawner.stop();
+
+        currentUser.addScore(1000);
+        currentUser.setCurrentLevel(stageNumber + 1);
+        currentUser.unlockNextLevel(gameMode, stageNumber + 1);
+        currentUser.saveProgressToDB();
+// رفتن به مرحله بعد
+
+        // آنلاک کردن گیاه‌ها بر اساس مرحله
+        if (stageNumber == 1) currentUser.unlockPlant("SnowPea");
+        if (stageNumber == 2) currentUser.unlockPlant("WallNut");
+
+        // ذخیره وضعیت جدید کاربر در دیتابیس
+        currentUser.saveProgressToDB();
+
+        // نشون دادن تصویر Bravo!
+        ImageView victoryImage = new ImageView(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/bravo.png")));
+        victoryImage.setFitWidth(500);
+        victoryImage.setFitHeight(250);
+        victoryImage.setLayoutX(450);
+        victoryImage.setLayoutY(200);
+        victoryImage.setOpacity(0); // شروع با شفافیت صفر
+
+// افکت محو تدریجی
+        FadeTransition fadeIn = new FadeTransition(Duration.seconds(2), victoryImage);
+        fadeIn.setFromValue(0);
+        fadeIn.setToValue(1);
+        fadeIn.play();
+
+        gamePane.getChildren().add(victoryImage);
+
+        // پیام تبریک با دیالوگ
+        javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
+        alert.setTitle("Stage Complete!");
+        alert.setHeaderText(null);
+        alert.setContentText("You won! +1000 points 🎉");
+        alert.show();
+
+        // بعد از ۴ ثانیه رفتن به صفحه Home
+        PauseTransition pause = new PauseTransition(Duration.seconds(4));
+        pause.setOnFinished(e -> handleBack());
+        pause.play();
+    }
+
+
+    private void loadUnlockedPlants() {
+        plantBar.getChildren().clear();
+
+        if (currentUser.getUnlockedPlants().contains("Peashooter")) {
+            addPlantToBar("Peashooter", peashooterImg, 100);
+        }
+        if (currentUser.getUnlockedPlants().contains("Sunflower")) {
+            addPlantToBar("Sunflower", sunflowerImg, 50);
+        }
+//        if (currentUser.getUnlockedPlants().contains("SnowPea")) {
+//            addPlantToBar("SnowPea", snowPeaImg, 150);
+//        }
+    }
 
 }

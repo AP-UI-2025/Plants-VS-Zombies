@@ -1,10 +1,21 @@
 package org.example.plantsandzombies.Model;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
 public class User {
     private String username, password, email;
     private int age, id, score;
     private int dayLevel = 1;
     private int nightLevel = 1;
+    private int currentLevel = 1;
+    private int currentStage;
+    private List<String> unlockedPlants = new ArrayList<>();
+
 
     public User(String username, String password, int id, int age, String email, int score) {
         this.username = username;
@@ -13,6 +24,8 @@ public class User {
         this.age = age;
         this.email = email;
         this.score = score;
+        unlockedPlants.add("Peashooter");
+        unlockedPlants.add("Sunflower");
     }
 
     public String getUsername() {
@@ -63,5 +76,83 @@ public class User {
     public void setPassword(String password) {
         this.password = password;
     }
+
+    public int getCurrentLevel() {
+        return currentLevel;
+    }
+
+    public void setCurrentLevel(int currentLevel) {
+        this.currentLevel = currentLevel;
+    }
+
+    public List<String> getUnlockedPlants() {
+        return unlockedPlants;
+    }
+
+    public void unlockPlant(String plantName) {
+        if (!unlockedPlants.contains(plantName)) {
+            unlockedPlants.add(plantName);
+        }
+    }
+
+    public int getCurrentStage() {
+        return currentStage;
+    }
+
+    public void setCurrentStage(int stage) {
+        this.currentStage = stage;
+    }
+
+    public void loadUnlockedPlantsFromDB() {
+        try (Connection conn = Database.connect()) {
+            PreparedStatement stmt = conn.prepareStatement("SELECT unlocked_plants FROM users WHERE id = ?");
+            stmt.setInt(1, this.id);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                String plants = rs.getString("unlocked_plants");
+                if (plants != null && !plants.isEmpty()) {
+                    unlockedPlants = new ArrayList<>(List.of(plants.split(",")));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public static void updateUserInDatabase(User user) {
+        try (Connection conn = Database.connect()) {
+            PreparedStatement stmt = conn.prepareStatement("UPDATE users SET unlocked_plants = ?, score = ?, current_level = ? WHERE id = ?");
+            stmt.setString(1, user.getUnlockedPlantsCSV()); // CSV: مثلا Peashooter,Sunflower,SnowPea
+            stmt.setInt(2, user.getScore());
+            stmt.setInt(3, user.getCurrentLevel());
+            stmt.setInt(4, user.getId());
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public String getUnlockedPlantsCSV() {
+        return String.join(",", unlockedPlants);
+    }
+
+    public void saveProgressToDB() {
+        try (Connection conn = Database.connect()) {
+            PreparedStatement stmt = conn.prepareStatement(
+                    "UPDATE users SET unlocked_plants = ?, score = ?, current_level = ?, day_level = ?, night_level = ?, current_stage = ? WHERE id = ?"
+            );
+            stmt.setString(1, getUnlockedPlantsCSV());
+            stmt.setInt(2, getScore());
+            stmt.setInt(3, getCurrentLevel());
+            stmt.setInt(4, getHighestLevel("Day"));
+            stmt.setInt(5, getHighestLevel("Night"));
+            stmt.setInt(6, getCurrentStage());
+            stmt.setInt(7, getId());
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
 
 }
