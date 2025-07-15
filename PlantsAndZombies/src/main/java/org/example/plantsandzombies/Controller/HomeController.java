@@ -50,7 +50,7 @@ public class HomeController {
     @FXML
     public void handleNightMode() {
         int unlockedDayLevel = currentUser.getHighestLevel("Day");
-        if (unlockedDayLevel < 6) {
+        if (unlockedDayLevel <= 3) {
             javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
             alert.setTitle("Night Mode Locked 🌙");
             alert.setHeaderText(null);

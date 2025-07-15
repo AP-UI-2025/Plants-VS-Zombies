@@ -56,6 +56,7 @@ public class LoginController {
 
                     try {
                         User user = new User(username, storedPassword, id, age, email, score);
+                        user.loadUserDataFromDB();
 
                         FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/plantsandzombies/Home.fxml"));
                         Parent root = loader.load();
