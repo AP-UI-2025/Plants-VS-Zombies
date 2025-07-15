@@ -75,8 +75,6 @@ public class GameController {
 
     public void setLevel(int stage) {
         this.stageNumber = stage;
-//        this.totalZombiesToSpawn = 10 + (stage - 1) * 5;
-//        this.wavesCount = Math.min(3, stageNumber); // 👈 اینجا منتقل شه
         this.wavesCount = Math.min(3, stageNumber);
         int totalZombies = 0;
         for (int wave = 1; wave <= wavesCount; wave++) {
@@ -91,7 +89,7 @@ public class GameController {
     public void setUser(User user) {
         this.currentUser = user;
         System.out.println("Before loading from DB: score = " + currentUser.getScore());
-        this.currentUser.loadUserDataFromDB(); // بارگذاری کامل دیتا
+        this.currentUser.loadUserDataFromDB();
         System.out.println("After loading from DB: score = " + currentUser.getScore());
         loadUnlockedPlants();
         updateSunCounter();
@@ -122,17 +120,10 @@ public class GameController {
 
 
         brainIcon.setImage(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/brain.png")));
-        zombieIcon.setImage(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/waveZombie.jpg")));
+        zombieIcon.setImage(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/waveZombie.png")));
 
-//        Timeline waveBarTimeline = new Timeline(
-//                new KeyFrame(Duration.seconds(totalGameTime),
-//                        new KeyValue(waveBarFill.prefWidthProperty(), 300))
-//        );
-//        waveBarTimeline.setCycleCount(1);
-//        waveBarTimeline.play();
-
-        waveBarFill.setPrefWidth(0);
-        waveBarFill.setStyle("-fx-background-color: linear-gradient(to right, limegreen, yellowgreen);");
+//        waveBarFill.setPrefWidth(0);
+//        waveBarFill.setStyle("-fx-background-color: linear-gradient(to right, limegreen, yellowgreen);");
 
         Timeline wave1 = new Timeline(new KeyFrame(Duration.seconds(totalGameTime / (wavesCount + 1)), e -> spawnWave(1)));
         Timeline wave2 = new Timeline(new KeyFrame(Duration.seconds(2 * totalGameTime / (wavesCount + 1)), e -> spawnWave(2)));
@@ -522,24 +513,22 @@ public class GameController {
         System.out.println("Current game mode: " + gameMode);
         currentUser.unlockNextLevel(gameMode, stageNumber + 1);
         currentUser.saveProgressToDB();
-// رفتن به مرحله بعد
 
-        // آنلاک کردن گیاه‌ها بر اساس مرحله
+
         if (stageNumber == 1) currentUser.unlockPlant("SnowPea");
         if (stageNumber == 2) currentUser.unlockPlant("WallNut");
 
-        // ذخیره وضعیت جدید کاربر در دیتابیس
         currentUser.saveProgressToDB();
 
         // نشون دادن تصویر Bravo!
+        playWinUser();
         ImageView victoryImage = new ImageView(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/bravo.png")));
         victoryImage.setFitWidth(500);
         victoryImage.setFitHeight(250);
         victoryImage.setLayoutX(450);
         victoryImage.setLayoutY(200);
-        victoryImage.setOpacity(0); // شروع با شفافیت صفر
+        victoryImage.setOpacity(0);
 
-// افکت محو تدریجی
         FadeTransition fadeIn = new FadeTransition(Duration.seconds(2), victoryImage);
         fadeIn.setFromValue(0);
         fadeIn.setToValue(1);
@@ -547,10 +536,7 @@ public class GameController {
 
         gamePane.getChildren().add(victoryImage);
 
-        // پیام تبریک با دیالوگ
-
-        // بعد از ۴ ثانیه رفتن به صفحه Home
-        PauseTransition pause = new PauseTransition(Duration.seconds(4));
+        PauseTransition pause = new PauseTransition(Duration.seconds(8));
         pause.setOnFinished(e -> handleBack());
         pause.play();
     }
@@ -576,10 +562,27 @@ public class GameController {
         boolean isFinal = (waveNumber == wavesCount);
         showWaveAnnouncement(isFinal ? "⚠ FINAL WAVE!" : "🚨 Wave " + waveNumber + " Incoming", isFinal);
 
+        // محاسبه موقعیت آیکون brain روی نوار موج
+        double percent = (double) waveNumber / (wavesCount + 1);
+        double xPosition = 300 - percent * 300 - brainIcon.getFitWidth() / 2;
+
+        brainIcon.setTranslateX(xPosition);
+        brainIcon.setVisible(true); // مطمئن شو که آیکون دیده میشه
+
+        // ظاهر کردن brain با افکت محو شدن
+        FadeTransition ft = new FadeTransition(Duration.seconds(1), brainIcon);
+        ft.setFromValue(0);
+        ft.setToValue(1);
+        ft.setAutoReverse(true);
+        ft.setCycleCount(2);
+        ft.play();
+
+        // اسپاون زامبی‌ها
         for (int i = 0; i < 7 + waveNumber * 2; i++) {
             spawnZombie();
         }
     }
+
 
     private void showWaveAnnouncement(String text, boolean isFinal) {
         waveAnnouncementLabel.setText(text);
@@ -595,10 +598,16 @@ public class GameController {
         fadeIn.setCycleCount(2);
         fadeIn.play();
 
-        // پخش صدا برای موج نهایی
         if (isFinal) {
             playFinalWaveSound();
         }
+    }
+
+    private void playWinUser() {
+        String soundPath = getClass().getResource("/org/example/plantsandzombies/music/winner.mp3").toString();
+        javafx.scene.media.Media media = new javafx.scene.media.Media(soundPath);
+        javafx.scene.media.MediaPlayer player = new javafx.scene.media.MediaPlayer(media);
+        player.play();
     }
 
     private void playFinalWaveSound() {
@@ -610,15 +619,24 @@ public class GameController {
     private void updateWaveProgressBar() {
         double percent = (double) spawnedZombies / totalZombiesToSpawn;
         double newWidth = percent * 300;
+
+        double fullWidth = 300;
+        double rightX = 0 + fullWidth; // فرض کنیم نوار از x=0 شروع شده
+
+        double newX = rightX - newWidth;
+
         Timeline timeline = new Timeline(
                 new KeyFrame(Duration.seconds(0.5),
-                        new KeyValue(waveBarFill.prefWidthProperty(), newWidth))
+                        new KeyValue(waveBarFill.prefWidthProperty(), newWidth),
+                        new KeyValue(waveBarFill.layoutXProperty(), newX))
         );
         timeline.play();
 
-        // حرکت زامبی روی نوار
-        zombieIcon.setTranslateX(newWidth - zombieIcon.getFitWidth() / 2);
-        System.out.println("Wave bar width: " + newWidth);
+        // آیکون زامبی هم به سمت چپ بره همراه نوار
+        zombieIcon.setTranslateX(newX - zombieIcon.getFitWidth() / 2);
+
+        System.out.println("Wave bar RIGHT-TO-LEFT width: " + newWidth + ", X: " + newX);
     }
+
 
 }

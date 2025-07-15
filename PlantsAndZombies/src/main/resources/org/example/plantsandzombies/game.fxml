@@ -21,11 +21,15 @@
     <AnchorPane fx:id="gamePane" prefHeight="600" prefWidth="900">
         <HBox fx:id="waveProgressBar" alignment="CENTER_LEFT" layoutX="1086.0" layoutY="740.0" spacing="5">
             <StackPane fx:id="waveBarStack" prefHeight="20.0" prefWidth="300.0">
-                <Pane fx:id="waveBarBackground" prefHeight="20.0" prefWidth="300.0" style="-fx-background-color: #333366;" />
-                <Pane fx:id="waveBarFill" prefHeight="20.0" prefWidth="0.0" style="-fx-background-color: linear-gradient(to right, limegreen, yellowgreen);" />
+                <Pane fx:id="waveBarBackground" prefHeight="20.0" prefWidth="300.0" style="-fx-background-color: #00008B;">
+                    <children>
+                        <Pane fx:id="waveBarFill" layoutX="300.0" layoutY="1.0" prefHeight="30.0" prefWidth="0" style="-fx-background-color: linear-gradient(to right, limegreen, yellowgreen);" StackPane.alignment="CENTER_LEFT" />
+
+                        <ImageView fx:id="brainIcon" fitHeight="30" fitWidth="30" layoutX="114.0" layoutY="-1.0" />
+                    </children>
+                </Pane>
             </StackPane>
-             <ImageView fx:id="zombieIcon" fitHeight="30" fitWidth="30" />
-            <ImageView fx:id="brainIcon" fitHeight="30" fitWidth="30" />
+            <ImageView fx:id="zombieIcon" fitHeight="30" fitWidth="30" />
         </HBox>
         <Button fx:id="btnBack" layoutX="929.0" layoutY="12.0" onAction="#handleBack" text="← Back" />
         <GridPane fx:id="gameGrid" hgap="0" layoutX="108.0" layoutY="139.0" prefHeight="618.0" prefWidth="674.0" vgap="0" AnchorPane.bottomAnchor="-44.60000000000002" AnchorPane.leftAnchor="108.0" AnchorPane.rightAnchor="216.0" AnchorPane.topAnchor="139.0" />
