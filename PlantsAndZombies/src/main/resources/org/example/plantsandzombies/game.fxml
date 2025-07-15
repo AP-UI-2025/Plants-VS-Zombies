@@ -7,6 +7,7 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.StackPane?>
 
 <StackPane fx:id="gameRoot" prefHeight="768" prefWidth="1400" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.plantsandzombies.Controller.GameController">
@@ -18,11 +19,21 @@
     </ImageView>
 
     <AnchorPane fx:id="gamePane" prefHeight="600" prefWidth="900">
+        <HBox fx:id="waveProgressBar" alignment="CENTER_LEFT" layoutX="1086.0" layoutY="740.0" spacing="5">
+            <StackPane fx:id="waveBarStack" prefHeight="20.0" prefWidth="300.0">
+                <Pane fx:id="waveBarBackground" prefHeight="20.0" prefWidth="300.0" style="-fx-background-color: #333366;" />
+                <Pane fx:id="waveBarFill" prefHeight="20.0" prefWidth="0.0" style="-fx-background-color: linear-gradient(to right, limegreen, yellowgreen);" />
+            </StackPane>
+             <ImageView fx:id="zombieIcon" fitHeight="30" fitWidth="30" />
+            <ImageView fx:id="brainIcon" fitHeight="30" fitWidth="30" />
+        </HBox>
         <Button fx:id="btnBack" layoutX="929.0" layoutY="12.0" onAction="#handleBack" text="← Back" />
         <GridPane fx:id="gameGrid" hgap="0" layoutX="108.0" layoutY="139.0" prefHeight="618.0" prefWidth="674.0" vgap="0" AnchorPane.bottomAnchor="-44.60000000000002" AnchorPane.leftAnchor="108.0" AnchorPane.rightAnchor="216.0" AnchorPane.topAnchor="139.0" />
         <Label fx:id="sunCounter" layoutX="1003.0" layoutY="9.0" prefHeight="26.0" prefWidth="94.0" style="-fx-font-size: 20; -fx-text-fill: #ffd700; -fx-background-color: brown;" text="🌞 100" />
         <HBox fx:id="plantBar" prefHeight="100" spacing="20" style="-fx-background-color: #8B4513; -fx-padding: 10;" StackPane.alignment="TOP_CENTER">
+            <Label fx:id="waveAnnouncementLabel" layoutX="400" layoutY="100" opacity="0" style="-fx-font-size: 36px; -fx-text-fill: red; -fx-font-weight: bold;" text="" />
         </HBox>
     </AnchorPane>
+
 
 </StackPane>

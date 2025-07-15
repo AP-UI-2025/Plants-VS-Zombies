@@ -37,6 +37,14 @@ public class GameController {
     private StackPane gameRoot;
     @FXML
     private AnchorPane gamePane;
+    @FXML private Pane waveBarFill;
+    @FXML private ImageView zombieIcon;
+    @FXML private ImageView brainIcon;
+    @FXML private HBox waveProgressBar;
+    @FXML
+    private Label waveAnnouncementLabel;
+
+
 
     private User currentUser;
     private int currentSun = 50;
@@ -55,6 +63,10 @@ public class GameController {
     private int totalZombiesToSpawn;
     private int spawnedZombies = 0;
     private int killedZombies = 0;
+    private int wavesCount;
+    private final double totalGameTime = 60;
+
+
 
 
     public void setMode(String mode) {
@@ -63,8 +75,17 @@ public class GameController {
 
     public void setLevel(int stage) {
         this.stageNumber = stage;
-        this.totalZombiesToSpawn = 10 + (stage - 1) * 5;
+//        this.totalZombiesToSpawn = 10 + (stage - 1) * 5;
+//        this.wavesCount = Math.min(3, stageNumber); // 👈 اینجا منتقل شه
+        this.wavesCount = Math.min(3, stageNumber);
+        int totalZombies = 0;
+        for (int wave = 1; wave <= wavesCount; wave++) {
+            totalZombies += 7 + wave * 2;
+        }
+        this.totalZombiesToSpawn = totalZombies;
+
     }
+
 
 
     public void setUser(User user) {
@@ -98,6 +119,30 @@ public class GameController {
         startZombieSpawner();
         initialDelay.setOnFinished(e -> spawnZombieWithDelay());
         initialDelay.play();
+
+
+        brainIcon.setImage(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/brain.png")));
+        zombieIcon.setImage(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/waveZombie.jpg")));
+
+//        Timeline waveBarTimeline = new Timeline(
+//                new KeyFrame(Duration.seconds(totalGameTime),
+//                        new KeyValue(waveBarFill.prefWidthProperty(), 300))
+//        );
+//        waveBarTimeline.setCycleCount(1);
+//        waveBarTimeline.play();
+
+        waveBarFill.setPrefWidth(0);
+        waveBarFill.setStyle("-fx-background-color: linear-gradient(to right, limegreen, yellowgreen);");
+
+        Timeline wave1 = new Timeline(new KeyFrame(Duration.seconds(totalGameTime / (wavesCount + 1)), e -> spawnWave(1)));
+        Timeline wave2 = new Timeline(new KeyFrame(Duration.seconds(2 * totalGameTime / (wavesCount + 1)), e -> spawnWave(2)));
+        Timeline wave3 = new Timeline(new KeyFrame(Duration.seconds(3 * totalGameTime / (wavesCount + 1)), e -> spawnWave(3)));
+
+        wave1.play();
+        if (wavesCount >= 2) wave2.play();
+        if (wavesCount == 3) wave3.play();
+
+
     }
 
     private void initLawnMowers() {
@@ -285,6 +330,8 @@ public class GameController {
     private void spawnZombie() {
         if (spawnedZombies >= totalZombiesToSpawn) return;
         spawnedZombies++;
+        updateWaveProgressBar();
+
         int row = new Random().nextInt(5);
         Image zombieImage;
         Zombie zombie;
@@ -521,6 +568,57 @@ public class GameController {
 //        if (currentUser.getUnlockedPlants().contains("SnowPea")) {
 //            addPlantToBar("SnowPea", snowPeaImg, 150);
 //        }
+    }
+
+    private void spawnWave(int waveNumber) {
+        System.out.println("Wave " + waveNumber + " incoming!");
+
+        boolean isFinal = (waveNumber == wavesCount);
+        showWaveAnnouncement(isFinal ? "⚠ FINAL WAVE!" : "🚨 Wave " + waveNumber + " Incoming", isFinal);
+
+        for (int i = 0; i < 7 + waveNumber * 2; i++) {
+            spawnZombie();
+        }
+    }
+
+    private void showWaveAnnouncement(String text, boolean isFinal) {
+        waveAnnouncementLabel.setText(text);
+        waveAnnouncementLabel.setStyle(isFinal ?
+                "-fx-font-size: 40px; -fx-text-fill: darkred; -fx-font-weight: bold;" :
+                "-fx-font-size: 36px; -fx-text-fill: orange; -fx-font-weight: bold;");
+        waveAnnouncementLabel.setOpacity(0);
+
+        FadeTransition fadeIn = new FadeTransition(Duration.seconds(1), waveAnnouncementLabel);
+        fadeIn.setFromValue(0);
+        fadeIn.setToValue(1);
+        fadeIn.setAutoReverse(true);
+        fadeIn.setCycleCount(2);
+        fadeIn.play();
+
+        // پخش صدا برای موج نهایی
+        if (isFinal) {
+            playFinalWaveSound();
+        }
+    }
+
+    private void playFinalWaveSound() {
+        String soundPath = getClass().getResource("/org/example/plantsandzombies/music/finalWave.mp3").toString();
+        javafx.scene.media.Media media = new javafx.scene.media.Media(soundPath);
+        javafx.scene.media.MediaPlayer player = new javafx.scene.media.MediaPlayer(media);
+        player.play();
+    }
+    private void updateWaveProgressBar() {
+        double percent = (double) spawnedZombies / totalZombiesToSpawn;
+        double newWidth = percent * 300;
+        Timeline timeline = new Timeline(
+                new KeyFrame(Duration.seconds(0.5),
+                        new KeyValue(waveBarFill.prefWidthProperty(), newWidth))
+        );
+        timeline.play();
+
+        // حرکت زامبی روی نوار
+        zombieIcon.setTranslateX(newWidth - zombieIcon.getFitWidth() / 2);
+        System.out.println("Wave bar width: " + newWidth);
     }
 
 }
