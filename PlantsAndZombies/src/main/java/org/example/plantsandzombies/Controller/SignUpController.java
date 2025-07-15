@@ -13,6 +13,7 @@ import org.example.plantsandzombies.Model.User;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
@@ -73,14 +74,20 @@ public class SignUpController {
         User user = new User(username, password, idCounter++, age, email, 0);
         try (Connection conn = Database.connect()) {
             String sql = "INSERT INTO users (username, password, age, email, score) VALUES (?, ?, ?, ?, ?)";
-
-            PreparedStatement stmt = conn.prepareStatement(sql);
+            PreparedStatement stmt = conn.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS);
             stmt.setString(1, username);
             stmt.setString(2, password);
             stmt.setInt(3, age);
             stmt.setString(4, email);
             stmt.setInt(5, 0);
             stmt.executeUpdate();
+
+            ResultSet generatedKeys = stmt.getGeneratedKeys();
+            if (generatedKeys.next()) {
+                int generatedId = generatedKeys.getInt(1);
+                user.setId(generatedId);
+                System.out.println("User created with ID: " + generatedId);
+            }
 
             messageLabel.setText("Sign up successful!");
             try {

@@ -11,8 +11,8 @@ public class User {
     private String username, password, email;
     private int age, id, score;
     private int dayLevel = 1;
-    private int nightLevel = 1;
-    private int currentLevel = 1;
+    private int nightLevel = 0;
+    private int currentLevel = 0;
     private int currentStage;
     private List<String> unlockedPlants = new ArrayList<>();
 
@@ -39,6 +39,10 @@ public class User {
     public int getId() {
         return id;
     }
+    public void setId(int id) {
+        this.id = id;
+    }
+
 
     public int getHighestLevel(String mode) {
         return mode.equals("Day") ? dayLevel : nightLevel;
