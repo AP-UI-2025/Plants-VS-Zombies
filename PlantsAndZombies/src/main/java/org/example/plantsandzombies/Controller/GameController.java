@@ -17,7 +17,6 @@ import javafx.util.Duration;
 import org.example.plantsandzombies.Model.*;
 import org.example.plantsandzombies.Model.Zombie.SimpleZombie;
 import org.example.plantsandzombies.Model.Zombie.Zombie;
-
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -137,6 +136,7 @@ public class GameController {
         loadUnlockedPlants();
         updateSunCounter();
         currentUser.saveProgressToDB();
+        loadUnlockedPlants();
     }
 
     private void initLawnMowers() {
@@ -157,11 +157,29 @@ public class GameController {
         Label costLabel = new Label("☀" + cost);
         costLabel.setStyle("-fx-text-fill: yellow; -fx-font-weight: bold;");
         VBox box = new VBox(imgView, costLabel);
+
+        // اینجا، استایل اولیه کارت بدون حاشیه زرد:
         box.setSpacing(5);
-        box.setStyle("-fx-alignment: center;");
-        box.setOnMouseClicked(e -> selectedPlant = new PlantChoice(name, icon, cost));
+        box.setStyle("-fx-alignment: center; -fx-border-color: transparent; -fx-border-width: 3; -fx-border-radius: 10;");
+
+        // حالا رویداد کلیک رو اینطوری تغییر بده:
+        box.setOnMouseClicked(e -> {
+            selectedPlant = new PlantChoice(name, icon, cost);
+
+            // پاک کردن استایل انتخاب از همه کارت‌ها:
+            for (Node child : plantBar.getChildren()) {
+                if (child instanceof VBox) {
+                    child.setStyle("-fx-alignment: center; -fx-border-color: transparent; -fx-border-width: 3; -fx-border-radius: 10;");
+                }
+            }
+
+            // اضافه کردن حاشیه زرد بولد به همین کارت انتخاب شده:
+            box.setStyle("-fx-alignment: center; -fx-border-color: yellow; -fx-border-width: 1; -fx-border-radius: 5; -fx-effect: dropshadow(gaussian, yellow, 1, 0.8, 0, 0);");
+        });
+
         plantBar.getChildren().add(box);
     }
+
 
     private void initGrid() {
         int rows = 5;
@@ -209,6 +227,8 @@ public class GameController {
         cell.getChildren().add(plantImage);
         currentSun -= selectedPlant.getCost();
         updateSunCounter();
+        System.out.println("Clicked on grid cell. Selected plant: " + (selectedPlant == null ? "null" : selectedPlant.getName()));
+
     }
 
     private void updateSunCounter() {
@@ -234,7 +254,7 @@ public class GameController {
 
         gamePane.getChildren().add(sun);
 
-        TranslateTransition transition = new TranslateTransition(Duration.seconds(15), sun);
+        TranslateTransition transition = new TranslateTransition(Duration.seconds(10), sun);
         transition.setToY(endY + 60);
         transition.play();
 
@@ -295,8 +315,6 @@ public class GameController {
         }));
         timeline.setCycleCount(Timeline.INDEFINITE);
         timeline.play();
-        cell.getChildren().get(0).setUserData(timeline);
-
     }
 
     private void startZombieSpawner() {
@@ -351,7 +369,7 @@ public class GameController {
 
 
     private void moveZombie(Zombie zombie) {
-        Timeline movement = new Timeline(new KeyFrame(Duration.millis(10), e -> {
+        Timeline movement = new Timeline(new KeyFrame(Duration.millis(20), e -> {
             if (zombie.isDead()) {
                 gamePane.getChildren().remove(zombie);
                 zombies.remove(zombie);
@@ -373,6 +391,11 @@ public class GameController {
             }
 
             // حرکت به سمت چپ
+            if (zombie.getLayoutX() < 30) {
+                gameOver();
+                ((Timeline) e.getSource()).stop();
+                return;
+            }
             zombie.setLayoutX(zombie.getLayoutX() - zombie.getSpeed());
         }));
         movement.setCycleCount(Timeline.INDEFINITE);
@@ -486,7 +509,6 @@ public class GameController {
             zombies.removeAll(zombiesToRemove);
 
             if (mower.getLayoutX() > 1400) {
-                ((Timeline) e.getSource()).stop();
                 gamePane.getChildren().remove(mower);
                 lawnMowers.set(rowIndex, null);
             }
@@ -509,7 +531,7 @@ public class GameController {
             if (!hasZombieInRow) return;
 
             Bullet bullet = new Bullet();
-            bullet.setLayoutX(cell.getLayoutX() + gameGrid.getLayoutX() + 5);
+            bullet.setLayoutX(cell.getLayoutX() + gameGrid.getLayoutX() + 10);
             bullet.setLayoutY(cell.getLayoutY() + gameGrid.getLayoutY() + 20);
             gamePane.getChildren().add(bullet);
 
@@ -542,18 +564,18 @@ public class GameController {
         }));
         shooter.setCycleCount(Timeline.INDEFINITE);
         shooter.play();
-        cell.getChildren().get(0).setUserData(shooter);
     }
 
-
     private void showZombieDeath(Zombie z) {
-        Image deadZombieImage = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/Dienormal1.gif"));
+        Image deadZombieGif = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/Dienormal1.gif"));
         z.setFitHeight(180);
         z.setFitWidth(270);
-        z.setImage(deadZombieImage);
+        z.setImage(deadZombieGif);
 
-        PauseTransition pause = new PauseTransition(Duration.seconds(5));
-        pause.setOnFinished(e -> {
+        z.setAttacking(false);
+
+        PauseTransition waitForDeathGif = new PauseTransition(Duration.seconds(5));
+        waitForDeathGif.setOnFinished(e -> {
             gamePane.getChildren().remove(z);
             zombies.remove(z);
             killedZombies++;
@@ -561,8 +583,9 @@ public class GameController {
                 levelWon();
             }
         });
-        pause.play();
+        waitForDeathGif.play();
     }
+
 
     private void spawnZombieWithDelay() {
         spawnZombie();
@@ -603,7 +626,6 @@ public class GameController {
         pause.setOnFinished(e -> handleBack());
         pause.play();
     }
-
 
     private void loadUnlockedPlants() {
         plantBar.getChildren().clear();
@@ -708,5 +730,35 @@ public class GameController {
         System.out.println("Wave bar RIGHT-TO-LEFT width: " + newWidth + ", X: " + newX);
     }
 
+    private void gameOver() {
+        if (zombieSpawner != null) zombieSpawner.stop();
+
+        playGameOverSound();
+
+        ImageView gameOverImage = new ImageView(new Image(getClass().getResourceAsStream(
+                "/org/example/plantsandzombies/images/gameOver.jpg")));
+        gameOverImage.setFitWidth(500);
+        gameOverImage.setFitHeight(250);
+        gameOverImage.setLayoutX(450);
+        gameOverImage.setLayoutY(200);
+        gameOverImage.setOpacity(0);
+
+        FadeTransition fadeIn = new FadeTransition(Duration.seconds(2), gameOverImage);
+        fadeIn.setFromValue(0);
+        fadeIn.setToValue(1);
+        fadeIn.play();
+
+        gamePane.getChildren().add(gameOverImage);
+
+        PauseTransition pause = new PauseTransition(Duration.seconds(6));
+        pause.setOnFinished(e -> handleBack());
+        pause.play();
+    }
+    private void playGameOverSound() {
+        String soundPath = getClass().getResource("/org/example/plantsandzombies/music/gameoverrr.mp3").toString();
+        javafx.scene.media.Media media = new javafx.scene.media.Media(soundPath);
+        javafx.scene.media.MediaPlayer player = new javafx.scene.media.MediaPlayer(media);
+        player.play();
+    }
 
 }

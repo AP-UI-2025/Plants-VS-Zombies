@@ -9,7 +9,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.StackPane?>
-
+        
 <StackPane fx:id="gameRoot" prefHeight="768" prefWidth="1400" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.plantsandzombies.Controller.GameController">
 
     <ImageView fx:id="backgroundImage" fitHeight="712.0" fitWidth="997.0" mouseTransparent="true" pickOnBounds="false" preserveRatio="false">
