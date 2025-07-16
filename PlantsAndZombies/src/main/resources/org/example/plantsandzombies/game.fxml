@@ -25,9 +25,12 @@
                     <children>
                         <Pane fx:id="waveBarFill" layoutX="300.0" layoutY="1.0" prefHeight="30.0" prefWidth="0" style="-fx-background-color: linear-gradient(to right, limegreen, yellowgreen);" StackPane.alignment="CENTER_LEFT" />
 
-                        <ImageView fx:id="brainIcon" fitHeight="30" fitWidth="30" layoutX="114.0" layoutY="-1.0" />
+                        <ImageView fx:id="brainIcon1" fitHeight="30" fitWidth="30" layoutX="60.0" layoutY="-1.0" visible="false" pickOnBounds="true" />
+                        <ImageView fx:id="brainIcon2" fitHeight="30" fitWidth="30" layoutX="140.0" layoutY="-1.0" visible="false" pickOnBounds="true" />
+                        <ImageView fx:id="brainIcon3" fitHeight="30" fitWidth="30" layoutX="220.0" layoutY="-1.0" visible="false" pickOnBounds="true" />
                     </children>
                 </Pane>
+
             </StackPane>
             <ImageView fx:id="zombieIcon" fitHeight="30" fitWidth="30" />
         </HBox>
