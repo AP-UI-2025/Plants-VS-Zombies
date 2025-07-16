@@ -736,7 +736,7 @@ public class GameController {
         playGameOverSound();
 
         ImageView gameOverImage = new ImageView(new Image(getClass().getResourceAsStream(
-                "/org/example/plantsandzombies/images/gameOver.jpg")));
+                "/org/example/plantsandzombies/images/gameOver.png")));
         gameOverImage.setFitWidth(500);
         gameOverImage.setFitHeight(250);
         gameOverImage.setLayoutX(450);
