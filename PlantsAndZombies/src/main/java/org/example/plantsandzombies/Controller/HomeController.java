@@ -70,8 +70,14 @@ public class HomeController {
         for (int i = 1; i <= 3; i++) {
             VBox stageBox = new VBox(10);
             stageBox.setStyle("-fx-alignment: center;");
+            String imagePath;
 
-            String imagePath = "/org/example/plantsandzombies/images/level" + i + "day.jpg";
+            if (mode.equals("Day")) {
+                imagePath = "/org/example/plantsandzombies/images/level" + i + "day.jpg";
+            } else {
+                imagePath = "/org/example/plantsandzombies/images/level" + i + "night.jpg";
+            }
+
             ImageView levelImage = new ImageView(new Image(getClass().getResourceAsStream(imagePath)));
             levelImage.setFitWidth(200);
             levelImage.setFitHeight(250);
@@ -91,6 +97,7 @@ public class HomeController {
             levelsBox.getChildren().add(stageBox);
         }
     }
+
 
 
     private void startLevel(String mode, int level) {

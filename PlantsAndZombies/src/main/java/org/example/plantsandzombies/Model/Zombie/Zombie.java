@@ -23,10 +23,10 @@ public class Zombie extends ImageView {
 
     public void takeDamage(int amount) {
         this.health -= amount;
-        System.out.println("Zombie took " + amount + " damage, health now: " + health);
-    }
+        System.out.println("Zombie took damage. Current health: " + this.health);    }
 
     public boolean isDead() {
+        System.out.println("Checking if zombie is dead: " + (this.health <= 0));
         return this.health <= 0;
     }
 
@@ -41,4 +41,5 @@ public class Zombie extends ImageView {
     public boolean isAttacking() {
         return isAttacking;
     }
+
 }

@@ -295,6 +295,8 @@ public class GameController {
         }));
         timeline.setCycleCount(Timeline.INDEFINITE);
         timeline.play();
+        cell.getChildren().get(0).setUserData(timeline);
+
     }
 
     private void startZombieSpawner() {
@@ -315,11 +317,12 @@ public class GameController {
         spawnZombie();
     }
 
-    int sum=0;
+    int sum = 0;
+
     private void spawnZombie() {
         if (spawnedZombies >= totalZombiesToSpawn) return;
         spawnedZombies++;
-        if(sum==0) {
+        if (sum == 0) {
             playStartZombie();
             sum++;
         }
@@ -378,14 +381,24 @@ public class GameController {
 
 
     private boolean checkCollisionWithPlant(Zombie zombie) {
+        int zombieRow = (int) ((zombie.getLayoutY() - 60) / 120);
+
         for (Node node : gameGrid.getChildren()) {
             if (node instanceof Pane pane && !pane.getChildren().isEmpty()) {
+                Integer plantRow = GridPane.getRowIndex(pane);
+                if (plantRow == null) plantRow = 0;
+
+                if (zombieRow != plantRow) continue;
+
                 Node plant = pane.getChildren().get(0);
 
                 Bounds zombieBounds = zombie.localToScene(zombie.getBoundsInLocal());
                 Bounds plantBounds = plant.localToScene(plant.getBoundsInLocal());
 
-                if (zombieBounds.intersects(plantBounds)) {
+                double zombieX = zombie.getLayoutX();
+                double plantX = plant.getParent().getLayoutX() + plant.getLayoutX();
+
+                if (isNear(zombieX, plantX, 50)) {
                     if (!zombie.isAttacking()) {
                         zombie.setAttacking(true);
                         startEating(zombie, pane, plant);
@@ -397,6 +410,11 @@ public class GameController {
         return false;
     }
 
+    private boolean isNear(double a, double b, double threshold) {
+        return Math.abs(a - b) < threshold;
+    }
+
+
 
     private boolean checkCollisionWithLawnMower(Zombie zombie) {
         int rowIndex = (int) ((zombie.getLayoutY() - 60) / 120);
@@ -404,7 +422,7 @@ public class GameController {
             LawnMower mower = lawnMowers.get(rowIndex);
             if (!mower.isUsed() && zombie.getBoundsInParent().intersects(mower.getBoundsInParent())) {
                 activateLawnMower(mower, rowIndex);
-                return true; // برخورد پیدا شد
+                return true;
             }
         }
         return false;
@@ -427,10 +445,12 @@ public class GameController {
             zombie.setImage(eatingGif);
 
             if ((int) plant.getUserData() <= 0) {
+                Object data = plant.getUserData();
+                if (data instanceof Timeline) {
+                    ((Timeline) data).stop();
+                }
                 pane.getChildren().remove(plant);
-
                 zombie.setImage(originalImage);
-
                 zombie.setAttacking(false);
                 ((Timeline) e.getSource()).stop();
             }
@@ -453,29 +473,31 @@ public class GameController {
         Timeline mow = new Timeline(new KeyFrame(Duration.millis(25), e -> {
             mower.setLayoutX(mower.getLayoutX() + 3);
             mower.setLayoutY(60 + rowIndex * 120 + 80);
-            // برخورد با زامبی‌ها در اون ردیف
             List<Zombie> zombiesToRemove = new ArrayList<>();
-            for (Zombie z : zombies) {
-                if (Math.abs(z.getLayoutY() - mower.getLayoutY()) < 30 &&
-                        z.getBoundsInParent().intersects(mower.getBoundsInParent())) {
+            int mowerRow = rowIndex;
+
+            for (Zombie z : new ArrayList<>(zombies)) {
+                int zombieRow = (int) ((z.getLayoutY() - 60) / 120);
+                if (zombieRow == mowerRow && z.getLayoutX() < mower.getLayoutX() + 100) {
                     gamePane.getChildren().remove(z);
                     zombiesToRemove.add(z);
                 }
             }
             zombies.removeAll(zombiesToRemove);
 
-            // اگر mower از صفحه خارج شد، پاک شه
             if (mower.getLayoutX() > 1400) {
                 ((Timeline) e.getSource()).stop();
                 gamePane.getChildren().remove(mower);
+                lawnMowers.set(rowIndex, null);
             }
+
         }));
         mow.setCycleCount(Timeline.INDEFINITE);
         mow.play();
     }
 
     private void startShooting(Pane cell) {
-        Timeline shooter = new Timeline(new KeyFrame(Duration.seconds(2), e -> {
+        Timeline shooter = new Timeline(new KeyFrame(Duration.seconds(3), e -> {
             Integer rowIndex = GridPane.getRowIndex(cell);
             final Integer rowIndexFinal = (rowIndex == null) ? 0 : rowIndex;
 
@@ -491,7 +513,7 @@ public class GameController {
             bullet.setLayoutY(cell.getLayoutY() + gameGrid.getLayoutY() + 20);
             gamePane.getChildren().add(bullet);
 
-            Timeline move = new Timeline(new KeyFrame(Duration.millis(15), ev -> {
+            Timeline move = new Timeline(new KeyFrame(Duration.millis(20), ev -> {
                 bullet.setLayoutX(bullet.getLayoutX() + 3);
 
                 for (Zombie z : new ArrayList<>(zombies)) {
@@ -520,14 +542,17 @@ public class GameController {
         }));
         shooter.setCycleCount(Timeline.INDEFINITE);
         shooter.play();
+        cell.getChildren().get(0).setUserData(shooter);
     }
 
 
     private void showZombieDeath(Zombie z) {
         Image deadZombieImage = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/Dienormal1.gif"));
+        z.setFitHeight(180);
+        z.setFitWidth(270);
         z.setImage(deadZombieImage);
 
-        PauseTransition pause = new PauseTransition(Duration.seconds(2));
+        PauseTransition pause = new PauseTransition(Duration.seconds(5));
         pause.setOnFinished(e -> {
             gamePane.getChildren().remove(z);
             zombies.remove(z);
@@ -535,8 +560,6 @@ public class GameController {
             if (killedZombies >= totalZombiesToSpawn) {
                 levelWon();
             }
-
-            System.out.println("Zombie died");
         });
         pause.play();
     }
@@ -551,20 +574,16 @@ public class GameController {
 
     private void levelWon() {
         if (zombieSpawner != null) zombieSpawner.stop();
-
         currentUser.addScore(1000);
         currentUser.setCurrentLevel(stageNumber + 1);
-        System.out.println("Current game mode: " + gameMode);
         currentUser.unlockNextLevel(gameMode, stageNumber + 1);
         currentUser.saveProgressToDB();
-
 
         if (stageNumber == 1) currentUser.unlockPlant("SnowPea");
         if (stageNumber == 2) currentUser.unlockPlant("WallNut");
 
         currentUser.saveProgressToDB();
 
-        // نشون دادن تصویر Bravo!
         playWinUser();
         ImageView victoryImage = new ImageView(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/bravo.png")));
         victoryImage.setFitWidth(500);
@@ -602,17 +621,14 @@ public class GameController {
 
     private void spawnWave(int waveNumber) {
         System.out.println("Wave " + waveNumber + " incoming!");
-
         boolean isFinal = (waveNumber == wavesCount);
         showWaveAnnouncement(isFinal ? "⚠ FINAL WAVE!" : "🚨 Wave " + waveNumber + " Incoming", isFinal);
 
-        // همه brain ها رو مخفی کن
         for (ImageView brain : brainIcons) {
             brain.setVisible(false);
             brain.setOpacity(0);
         }
 
-        // آیکون مربوط به موج فعلی رو فعال کن
         if (waveNumber - 1 < brainIcons.size()) {
             ImageView activeBrain = brainIcons.get(waveNumber - 1);
             activeBrain.setVisible(true);
@@ -625,10 +641,8 @@ public class GameController {
             ft.play();
         }
 
-        // صدای موج
         playFinalWaveSound();
 
-        // اسپاون زامبی‌ها
         for (int i = 0; i < 7 + waveNumber * 2; i++) {
             spawnZombie();
         }
@@ -679,7 +693,7 @@ public class GameController {
         double newWidth = percent * 300;
 
         double fullWidth = 300;
-        double rightX = 0 + fullWidth; // فرض کنیم نوار از x=0 شروع شده
+        double rightX = 0 + fullWidth;
 
         double newX = rightX - newWidth;
 
@@ -689,8 +703,6 @@ public class GameController {
                         new KeyValue(waveBarFill.layoutXProperty(), newX))
         );
         timeline.play();
-
-        // آیکون زامبی هم به سمت چپ بره همراه نوار
         zombieIcon.setTranslateX(newX - zombieIcon.getFitWidth() / 2);
 
         System.out.println("Wave bar RIGHT-TO-LEFT width: " + newWidth + ", X: " + newX);
