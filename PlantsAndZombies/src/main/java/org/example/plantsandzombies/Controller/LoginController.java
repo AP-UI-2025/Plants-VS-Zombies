@@ -55,6 +55,7 @@ public class LoginController {
                     int score = rs.getInt("score");
 
                     try {
+
                         User user = new User(username, storedPassword, id, age, email, score);
                         user.loadUserDataFromDB();
 
