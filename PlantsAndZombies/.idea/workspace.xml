@@ -5,15 +5,8 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="a1a4694d-fff7-40cc-b446-2b07e0dbd327" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/SnowBullet.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/images/snowpea.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plants/cherryBomb.gif" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plants/snowpeas.gif" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plantscard/cherryBomb.jpg" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Controller/GameController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Controller/GameController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plants/cherry_bomb.gif" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plantscard/photo_3_2025-07-11_17-45-16.jpg" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -170,7 +163,7 @@
       <workItem from="1753004687513" duration="351000" />
       <workItem from="1753103349344" duration="10822000" />
       <workItem from="1753143822456" duration="2037000" />
-      <workItem from="1753189438209" duration="10555000" />
+      <workItem from="1753189438209" duration="11091000" />
     </task>
     <servers />
   </component>

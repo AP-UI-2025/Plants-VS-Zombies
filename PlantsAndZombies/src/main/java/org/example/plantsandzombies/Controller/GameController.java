@@ -254,8 +254,14 @@ public class GameController {
         }
 
         if (selectedPlant.getName().equals("SnowPea")) {
-            plantImage.setFitHeight(120);
-            plantImage.setFitWidth(120);
+            plantImage.setFitHeight(100);
+            plantImage.setFitWidth(100);
+        }
+
+
+        if (selectedPlant.getName().equals("CherryBomb")) {
+            plantImage.setFitHeight(100);
+            plantImage.setFitWidth(110);
         }
 
         if (plantImage != null) {
@@ -838,10 +844,10 @@ public class GameController {
             addPlantToBar("WallNut", wallNutImg, 50);
         }
         if (currentUser.getUnlockedPlants().contains("SnowPea")) {
-            addPlantToBar("SnowPea", snowPeaImg, 25);
+            addPlantToBar("SnowPea", snowPeaImg, 150);
         }
         if (currentUser.getUnlockedPlants().contains("CherryBomb")) {
-            addPlantToBar("CherryBomb", cherryBombImg, 150);
+            addPlantToBar("CherryBomb", cherryBombImg, 25);
         }
 
         if (currentUser.getUnlockedPlants().size() >= 4) {
