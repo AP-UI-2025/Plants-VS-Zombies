@@ -215,38 +215,39 @@ public class GameController {
             return;
         }
 
-        ImageView plantImage;
+        ImageView plantImage = null;
         if (selectedPlant.getName().equals("Peashooter")) {
             plantImage = new ImageView(peashooterGif);
             startShooting(cell);
         } else if (selectedPlant.getName().equals("Sunflower")) {
             plantImage = new ImageView(sunflowerGif);
             startSunProduction(cell);
-        } else if(selectedPlant.getName().equals("Repeater")) {
+        } else if (selectedPlant.getName().equals("Repeater")) {
             plantImage = new ImageView(repeaterGif);
-            startSunProduction(cell);
-        } else if(selectedPlant.getName().equals("WallNut")) {
-            plantImage=new ImageView(wallNutGif);
-            startSunProduction(cell);
-        }else {
+            startShootingRepeater(cell);
+        } else if (selectedPlant.getName().equals("WallNut")) {
+            plantImage = new ImageView(wallNutGif);
+        } else {
             plantImage = new ImageView(selectedPlant.getIcon());
         }
-
-        plantImage.setFitWidth(90);
         plantImage.setFitHeight(90);
-        if(selectedPlant.getName().equals("Repeater")) {
-            plantImage = new ImageView(repeaterGif);
-            plantImage.setFitWidth(120);
+        plantImage.setFitWidth(90);
+        if (selectedPlant.getName().equals("Repeater")) {
             plantImage.setFitHeight(120);
+            plantImage.setFitWidth(120);
         }
-        plantImage.setLayoutX((cell.getPrefWidth() - plantImage.getFitWidth()) / 2);
-        plantImage.setLayoutY((cell.getPrefHeight() - plantImage.getFitHeight()) / 2);
-        cell.getChildren().add(plantImage);
+
+        if (plantImage != null) {
+            plantImage.setLayoutX((cell.getPrefWidth() - plantImage.getFitWidth()) / 2);
+            plantImage.setLayoutY((cell.getPrefHeight() - plantImage.getFitHeight()) / 2);
+            cell.getChildren().add(plantImage);
+        }
+
         currentSun -= selectedPlant.getCost();
         updateSunCounter();
         System.out.println("Clicked on grid cell. Selected plant: " + (selectedPlant == null ? "null" : selectedPlant.getName()));
-
     }
+
 
     private void updateSunCounter() {
         sunCounter.setText("🌞" + currentSun);
@@ -596,6 +597,54 @@ public class GameController {
         shooter.play();
     }
 
+    private void startShootingRepeater(Pane cell) {
+        Timeline shooter = new Timeline(new KeyFrame(Duration.seconds(3), e -> {
+            Integer rowIndex = GridPane.getRowIndex(cell);
+            final Integer rowIndexFinal = (rowIndex == null) ? 0 : rowIndex;
+
+            boolean hasZombieInRow = zombies.stream().anyMatch(z -> {
+                int zombieRow = (int) ((z.getLayoutY() - 60) / 120);
+                return zombieRow == rowIndexFinal && !z.isDead();
+            });
+
+            if (!hasZombieInRow) return;
+
+            RepeaterBullet repeaterBullet = new RepeaterBullet();
+            repeaterBullet.setLayoutX(cell.getLayoutX() + gameGrid.getLayoutX() + 10);
+            repeaterBullet.setLayoutY(cell.getLayoutY() + gameGrid.getLayoutY() + 20);
+            gamePane.getChildren().add(repeaterBullet);
+
+            Timeline move = new Timeline(new KeyFrame(Duration.millis(20), ev -> {
+                repeaterBullet.setLayoutX(repeaterBullet.getLayoutX() + 3);
+
+                for (Zombie z : new ArrayList<>(zombies)) {
+                    if (!repeaterBullet.hasHit() && z.getBoundsInParent().intersects(repeaterBullet.getBoundsInParent())) {
+                        repeaterBullet.markHit();
+                        z.takeDamage(20);
+                        gamePane.getChildren().remove(repeaterBullet);
+
+                        if (z.isDead()) {
+                            showZombieDeath(z);
+                        }
+
+                        ((Timeline) ev.getSource()).stop();
+                        return;
+                    }
+                }
+
+
+                if (repeaterBullet.getLayoutX() > 1400) {
+                    gamePane.getChildren().remove(repeaterBullet);
+                    ((Timeline) ev.getSource()).stop();
+                }
+            }));
+            move.setCycleCount(Timeline.INDEFINITE);
+            move.play();
+        }));
+        shooter.setCycleCount(Timeline.INDEFINITE);
+        shooter.play();
+    }
+
     private void showZombieDeath(Zombie z) {
         Image deadZombieGif = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/Dienormal1.gif"));
         z.setFitHeight(180);
@@ -610,7 +659,8 @@ public class GameController {
             zombies.remove(z);
             killedZombies++;
             if (killedZombies >= totalZombiesToSpawn) {
-                levelWon();}
+                levelWon();
+            }
         });
         waitForDeathGif.play();
     }
@@ -671,7 +721,7 @@ public class GameController {
             addPlantToBar("Sunflower", sunflowerImg, 50);
         }
         if (currentUser.getUnlockedPlants().contains("Repeater")) {
-            addPlantToBar("Repeater", repeaterImg, 200);
+            addPlantToBar("Repeater", repeaterImg, 25);
         }
         if (currentUser.getUnlockedPlants().contains("WallNut")) {
             addPlantToBar("WallNut", wallNutImg, 50);
