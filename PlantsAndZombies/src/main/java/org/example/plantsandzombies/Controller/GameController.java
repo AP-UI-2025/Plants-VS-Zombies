@@ -57,6 +57,8 @@ public class GameController {
     private List<ImageView> brainIcons;
     private Image repeaterImg, repeaterGif;
     private Image wallNutImg, wallNutGif;
+    private Image snowPeaImg, snowPeaGif;
+    private Image cherryBombImg, cherryBombGif;
 
 
     private User currentUser;
@@ -87,12 +89,21 @@ public class GameController {
 
         peashooterImg = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plantscard/peashooter.jpg"));
         peashooterGif = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plants/peashooter.gif"));
+
         sunflowerImg = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plantscard/sunflower.jpg"));
         sunflowerGif = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plants/sunflower.gif"));
+
         repeaterImg = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plantscard/repeater.jpg"));
         repeaterGif = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plants/repeater.gif"));
+
         wallNutImg = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plantscard/wallnut.jpg"));
         wallNutGif = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plants/wallnut.gif"));
+
+        snowPeaImg = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plantscard/snowpea.jpg"));
+        snowPeaGif = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plants/snowpeas.gif"));
+
+        cherryBombImg = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plantscard/cherryBomb.jpg"));
+        cherryBombGif = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plants/cherryBomb.gif"));
 
         initGrid();
         initLawnMowers();
@@ -227,12 +238,22 @@ public class GameController {
             startShootingRepeater(cell);
         } else if (selectedPlant.getName().equals("WallNut")) {
             plantImage = new ImageView(wallNutGif);
+        } else if (selectedPlant.getName().equals("SnowPea")) {
+            plantImage = new ImageView(snowPeaGif);
+            startShootingSnow(cell);
+        } else if (selectedPlant.getName().equals("CherryBomb")) {
+            plantImage = new ImageView(cherryBombGif);
         } else {
             plantImage = new ImageView(selectedPlant.getIcon());
         }
         plantImage.setFitHeight(90);
         plantImage.setFitWidth(90);
         if (selectedPlant.getName().equals("Repeater")) {
+            plantImage.setFitHeight(120);
+            plantImage.setFitWidth(120);
+        }
+
+        if (selectedPlant.getName().equals("SnowPea")) {
             plantImage.setFitHeight(120);
             plantImage.setFitWidth(120);
         }
@@ -403,12 +424,12 @@ public class GameController {
     private void moveZombie(Zombie zombie) {
         Timeline movement = new Timeline(new KeyFrame(Duration.millis(20), e -> {
 
-            if (zombie.isDead()) {
-                gamePane.getChildren().remove(zombie);
-                zombies.remove(zombie);
-                ((Timeline) e.getSource()).stop();
-                return;
-            }
+//            if (zombie.isDead()) {
+//                gamePane.getChildren().remove(zombie);
+//                zombies.remove(zombie);
+//                ((Timeline) e.getSource()).stop();
+//                return;
+//            }
 
             if (checkCollisionWithPlant(zombie)) {
                 return; // زامبی مشغول خوردن گیاهه، حرکت نداره
@@ -597,6 +618,52 @@ public class GameController {
         shooter.play();
     }
 
+    private void startShootingSnow(Pane cell) {
+        Timeline shooter = new Timeline(new KeyFrame(Duration.seconds(3), e -> {
+            Integer rowIndex = GridPane.getRowIndex(cell);
+            final Integer rowIndexFinal = (rowIndex == null) ? 0 : rowIndex;
+
+            boolean hasZombieInRow = zombies.stream().anyMatch(z -> {
+                int zombieRow = (int) ((z.getLayoutY() - 60) / 120);
+                return zombieRow == rowIndexFinal && !z.isDead();
+            });
+
+            if (!hasZombieInRow) return;
+
+            SnowBullet bullet = new SnowBullet();
+            bullet.setLayoutX(cell.getLayoutX() + gameGrid.getLayoutX() + 5);
+            bullet.setLayoutY(cell.getLayoutY() + gameGrid.getLayoutY() + 20);
+            gamePane.getChildren().add(bullet);
+
+            Timeline move = new Timeline(new KeyFrame(Duration.millis(20), ev -> {
+                bullet.setLayoutX(bullet.getLayoutX() + 3);
+
+                for (Zombie z : new ArrayList<>(zombies)) {
+                    if (!bullet.hasHit() && z.getBoundsInParent().intersects(bullet.getBoundsInParent())) {
+                        bullet.markHit();
+                        z.takeDamage(5);
+                        gamePane.getChildren().remove(bullet);
+
+                        if (z.isDead()) {
+                            showZombieDeath(z);
+                        }
+
+                        ((Timeline) ev.getSource()).stop();
+                        return;
+                    }
+                }
+
+                if (bullet.getLayoutX() > 1400) {
+                    gamePane.getChildren().remove(bullet);
+                    ((Timeline) ev.getSource()).stop();
+                }
+            }));
+            move.setCycleCount(Timeline.INDEFINITE);
+            move.play();
+        }));
+        shooter.setCycleCount(Timeline.INDEFINITE);
+        shooter.play();
+    }
 
 
     private void startShootingRepeater(Pane cell) {
@@ -677,18 +744,19 @@ public class GameController {
         shooter.play();
     }
 
-
-
     private void showZombieDeath(Zombie z) {
         Image deadZombieGif = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/Dienormal1.gif"));
-        z.setFitHeight(180);
-        z.setFitWidth(270);
         z.setImage(deadZombieGif);
+        z.setFitWidth(270);
+        z.setFitHeight(180);
 
-        z.setAttacking(false);
-
-        PauseTransition waitForDeathGif = new PauseTransition(Duration.seconds(5));
-        waitForDeathGif.setOnFinished(e -> {
+        FadeTransition fadeOut = new FadeTransition(Duration.seconds(5), z);
+        fadeOut.setFromValue(1.0);
+        fadeOut.setToValue(0.0);
+        fadeOut.setOnFinished(e -> {
+            z.setImage(deadZombieGif);
+            z.setFitWidth(270);
+            z.setFitHeight(180);
             gamePane.getChildren().remove(z);
             zombies.remove(z);
             killedZombies++;
@@ -696,7 +764,8 @@ public class GameController {
                 levelWon();
             }
         });
-        waitForDeathGif.play();
+
+        fadeOut.play();
     }
 
 
@@ -708,7 +777,11 @@ public class GameController {
         pause.play();
     }
 
+    private boolean levelWonCalled = false;
     private void levelWon() {
+        if (levelWonCalled) return;
+        levelWonCalled = true;
+
         if (zombieSpawner != null) zombieSpawner.stop();
         currentUser.addScore(1000);
         currentUser.setCurrentLevel(stageNumber + 1);
@@ -718,6 +791,10 @@ public class GameController {
         if (stageNumber == 1) {
             currentUser.unlockPlant("Repeater");
             currentUser.unlockPlant("WallNut");
+        }
+        if (stageNumber == 2) {
+            currentUser.unlockPlant("SnowPea");
+            currentUser.unlockPlant("CherryBomb");
         }
 
         loadUnlockedPlants();
@@ -755,10 +832,16 @@ public class GameController {
             addPlantToBar("Sunflower", sunflowerImg, 50);
         }
         if (currentUser.getUnlockedPlants().contains("Repeater")) {
-            addPlantToBar("Repeater", repeaterImg, 25);
+            addPlantToBar("Repeater", repeaterImg, 200);
         }
         if (currentUser.getUnlockedPlants().contains("WallNut")) {
             addPlantToBar("WallNut", wallNutImg, 50);
+        }
+        if (currentUser.getUnlockedPlants().contains("SnowPea")) {
+            addPlantToBar("SnowPea", snowPeaImg, 25);
+        }
+        if (currentUser.getUnlockedPlants().contains("CherryBomb")) {
+            addPlantToBar("CherryBomb", cherryBombImg, 150);
         }
 
         if (currentUser.getUnlockedPlants().size() >= 4) {
