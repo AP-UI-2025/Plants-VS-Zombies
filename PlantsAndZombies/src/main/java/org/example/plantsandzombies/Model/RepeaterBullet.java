@@ -4,8 +4,6 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.util.Duration;
 import javafx.animation.TranslateTransition;
-import javafx.animation.KeyFrame;
-import javafx.animation.Timeline;
 
 public class RepeaterBullet extends ImageView {
     private boolean alreadyHit = false;
@@ -17,37 +15,46 @@ public class RepeaterBullet extends ImageView {
     }
 
     public void shoot(double fromX, double fromY, Runnable onHit) {
-        setLayoutX(fromX);
-        setLayoutY(fromY);
+        // استفاده از یک ترد برای شلیک دو گلوله پشت سر هم و سپس مکث
+        new Thread(() -> {
+            // شلیک اول
+            shootSingleBullet(fromX, fromY);
 
-        // شلیک نخود اول
-        shootSingleBullet(fromX, fromY);
-        shootSingleBullet(fromX, fromY);
+            // شلیک دوم بعد از 0.1 ثانیه
+            try {
+                Thread.sleep(500);  // فاصله 0.1 ثانیه بین دو شلیک
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
 
-        // بعد از 0.5 ثانیه شلیک نخود دوم
-        Timeline shootSecondPea = new Timeline(
-                new KeyFrame(Duration.seconds(0.1), e -> shootSingleBullet(fromX, fromY)) // فاصله زمانی 0.5 ثانیه
-        );
-        shootSecondPea.setCycleCount(1);
-        shootSecondPea.play();
+            // شلیک دوم
+            shootSingleBullet(fromX, fromY);
+
+            // پس از مکث 2 ثانیه دوباره شلیک‌ها را تکرار کن
+            try {
+                Thread.sleep(2000);  // مکث 2 ثانیه
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+
+            // دوباره شلیک دو گلوله پشت سر هم
+            shoot(fromX, fromY, onHit);  // فراخوانی دوباره متد برای تکرار شلیک
+        }).start();  // اجرای ترد
     }
 
     private void shootSingleBullet(double fromX, double fromY) {
-        // ایجاد نخود جدید
         RepeaterBullet bullet = new RepeaterBullet();
         bullet.setLayoutX(fromX);
         bullet.setLayoutY(fromY);
-
-        // اضافه کردن نخود به صفحه بازی
         javafx.scene.layout.Pane gamePane = (javafx.scene.layout.Pane) getParent();
         gamePane.getChildren().add(bullet);
 
-        // حرکت نخود با TranslateTransition
-        TranslateTransition transition = new TranslateTransition(Duration.seconds(3), bullet);
+        // حرکت گلوله با TranslateTransition
+        TranslateTransition transition = new TranslateTransition(Duration.seconds(2), bullet);
         transition.setByX(1000); // حرکت به سمت راست
         transition.setOnFinished(e -> {
             if (bullet.getParent() != null)
-                gamePane.getChildren().remove(bullet); // حذف نخود بعد از پایان حرکت
+                gamePane.getChildren().remove(bullet); // حذف گلوله بعد از پایان حرکت
         });
         transition.play();
     }

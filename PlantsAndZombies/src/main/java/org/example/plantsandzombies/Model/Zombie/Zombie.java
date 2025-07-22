@@ -13,8 +13,8 @@ public class Zombie extends ImageView {
         this.health = health;
         this.speed = speed;
         this.isAttacking = false;
-        setFitWidth(180);
-        setFitHeight(155);
+        setFitWidth(200);
+        setFitHeight(175);
     }
 
     public int getHealth() {

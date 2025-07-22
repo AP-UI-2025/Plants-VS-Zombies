@@ -562,7 +562,7 @@ public class GameController {
             if (!hasZombieInRow) return;
 
             Bullet bullet = new Bullet();
-            bullet.setLayoutX(cell.getLayoutX() + gameGrid.getLayoutX() + 10);
+            bullet.setLayoutX(cell.getLayoutX() + gameGrid.getLayoutX() + 5);
             bullet.setLayoutY(cell.getLayoutY() + gameGrid.getLayoutY() + 20);
             gamePane.getChildren().add(bullet);
 
@@ -572,7 +572,7 @@ public class GameController {
                 for (Zombie z : new ArrayList<>(zombies)) {
                     if (!bullet.hasHit() && z.getBoundsInParent().intersects(bullet.getBoundsInParent())) {
                         bullet.markHit();
-                        z.takeDamage(20);
+                        z.takeDamage(10);
                         gamePane.getChildren().remove(bullet);
 
                         if (z.isDead()) {
@@ -597,6 +597,8 @@ public class GameController {
         shooter.play();
     }
 
+
+
     private void startShootingRepeater(Pane cell) {
         Timeline shooter = new Timeline(new KeyFrame(Duration.seconds(3), e -> {
             Integer rowIndex = GridPane.getRowIndex(cell);
@@ -609,41 +611,73 @@ public class GameController {
 
             if (!hasZombieInRow) return;
 
-            RepeaterBullet repeaterBullet = new RepeaterBullet();
-            repeaterBullet.setLayoutX(cell.getLayoutX() + gameGrid.getLayoutX() + 10);
-            repeaterBullet.setLayoutY(cell.getLayoutY() + gameGrid.getLayoutY() + 20);
-            gamePane.getChildren().add(repeaterBullet);
+            RepeaterBullet firstBullet = new RepeaterBullet();
+            firstBullet.setLayoutX(cell.getLayoutX() + gameGrid.getLayoutX() + 5);
+            firstBullet.setLayoutY(cell.getLayoutY() + gameGrid.getLayoutY() + 20);
+            gamePane.getChildren().add(firstBullet);
 
-            Timeline move = new Timeline(new KeyFrame(Duration.millis(20), ev -> {
-                repeaterBullet.setLayoutX(repeaterBullet.getLayoutX() + 3);
-
+            Timeline moveFirstBullet = new Timeline(new KeyFrame(Duration.millis(20), ev -> {
+                firstBullet.setLayoutX(firstBullet.getLayoutX() + 3);
                 for (Zombie z : new ArrayList<>(zombies)) {
-                    if (!repeaterBullet.hasHit() && z.getBoundsInParent().intersects(repeaterBullet.getBoundsInParent())) {
-                        repeaterBullet.markHit();
+                    if (!firstBullet.hasHit() && z.getBoundsInParent().intersects(firstBullet.getBoundsInParent())) {
+                        firstBullet.markHit();
                         z.takeDamage(20);
-                        gamePane.getChildren().remove(repeaterBullet);
-
+                        gamePane.getChildren().remove(firstBullet);
                         if (z.isDead()) {
                             showZombieDeath(z);
                         }
-
                         ((Timeline) ev.getSource()).stop();
                         return;
                     }
                 }
 
-
-                if (repeaterBullet.getLayoutX() > 1400) {
-                    gamePane.getChildren().remove(repeaterBullet);
+                if (firstBullet.getLayoutX() > 1400) {
+                    gamePane.getChildren().remove(firstBullet);
                     ((Timeline) ev.getSource()).stop();
                 }
             }));
-            move.setCycleCount(Timeline.INDEFINITE);
-            move.play();
+            moveFirstBullet.setCycleCount(Timeline.INDEFINITE);
+            moveFirstBullet.play();
+
+            Timeline shootSecondBullet = new Timeline(new KeyFrame(Duration.seconds(0.5), ev -> {
+                RepeaterBullet secondBullet = new RepeaterBullet();
+                secondBullet.setLayoutX(cell.getLayoutX() + gameGrid.getLayoutX() + 10);
+                secondBullet.setLayoutY(cell.getLayoutY() + gameGrid.getLayoutY() + 20);
+                gamePane.getChildren().add(secondBullet);
+
+                Timeline moveSecondBullet = new Timeline(new KeyFrame(Duration.millis(20), ev2 -> {
+                    secondBullet.setLayoutX(secondBullet.getLayoutX() + 3);
+                    for (Zombie z : new ArrayList<>(zombies)) {
+                        if (!secondBullet.hasHit() && z.getBoundsInParent().intersects(secondBullet.getBoundsInParent())) {
+                            secondBullet.markHit();
+                            z.takeDamage(20);
+                            gamePane.getChildren().remove(secondBullet);
+                            if (z.isDead()) {
+                                showZombieDeath(z);
+                            }
+                            ((Timeline) ev2.getSource()).stop();
+                            return;
+                        }
+                    }
+
+                    if (secondBullet.getLayoutX() > 1400) {
+                        gamePane.getChildren().remove(secondBullet);
+                        ((Timeline) ev2.getSource()).stop();
+                    }
+                }));
+                moveSecondBullet.setCycleCount(Timeline.INDEFINITE);
+                moveSecondBullet.play();
+            }));
+
+            shootSecondBullet.setCycleCount(1);
+            shootSecondBullet.play();
         }));
+
         shooter.setCycleCount(Timeline.INDEFINITE);
         shooter.play();
     }
+
+
 
     private void showZombieDeath(Zombie z) {
         Image deadZombieGif = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/Dienormal1.gif"));

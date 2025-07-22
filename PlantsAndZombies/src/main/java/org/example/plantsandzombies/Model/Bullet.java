@@ -18,7 +18,7 @@ public class Bullet extends ImageView {
         setLayoutX(fromX);
         setLayoutY(fromY);
 
-        TranslateTransition transition = new TranslateTransition(Duration.seconds(3), this);
+        TranslateTransition transition = new TranslateTransition(Duration.seconds(4), this);
         transition.setByX(1000);
         transition.setOnFinished(e -> {
             if (getParent() != null)
