@@ -5,24 +5,24 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="a1a4694d-fff7-40cc-b446-2b07e0dbd327" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Shoot/PuffShooter.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/images/puff.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/images/pufff.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plants/puffShroom.gif" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plants/puffShroomm.gif" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plants/sunShroom.gif" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plantscard/puffShroom.jpg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plantscard/sunShroom.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hs_err_pid24556.log" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plants/doomShroom.gif" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plants/fumeShroom.gif" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plants/iceShroom.gif" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plantscard/doomShroom.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plantscard/fumeShroom.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plantscard/iceShroom.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plantscard/scaredyShroom.jpg" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/module-info.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/module-info.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Controller/GameController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Controller/GameController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Controller/HomeController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Controller/HomeController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Bullet.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Shoot/Bullet.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/RepeaterBullet.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Shoot/RepeaterBullet.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/SnowBullet.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Shoot/SnowBullet.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plants/puff_shroom.gif" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plants/sun_shroom.gif" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plantscard/photo_7_2025-07-11_17-45-16.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plants/doom_shroom.gif" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plants/fume_shroom.gif" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plants/ice_shroom.gif" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plants/scaredy_shroom.gif" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plantscard/photo_5_2025-07-11_17-45-16.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plantscard/photo_6_2025-07-11_17-45-16.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plantscard/photo_8_2025-07-11_17-45-16.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plantscard/photo_9_2025-07-11_17-45-16.jpg" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -182,7 +182,8 @@
       <workItem from="1753189438209" duration="11812000" />
       <workItem from="1753234689749" duration="4030000" />
       <workItem from="1753272501234" duration="1195000" />
-      <workItem from="1753274566820" duration="6543000" />
+      <workItem from="1753274566820" duration="7017000" />
+      <workItem from="1753295256351" duration="1617000" />
     </task>
     <servers />
   </component>

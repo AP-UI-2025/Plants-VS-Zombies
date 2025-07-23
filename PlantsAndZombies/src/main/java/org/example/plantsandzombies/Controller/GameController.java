@@ -65,6 +65,10 @@ public class GameController {
     private Image cherryBombImg, cherryBombGif;
     private Image puffShroomImg, puffShroomGif;
     private Image sunShroomImg, sunShroomGif;
+    private Image fumeShroomImg, fumeShroomGif;
+    private Image iceShroomImg, iceShroomGif;
+    private Image doomShroomImg, doomShroomGif;
+    private Image scaredyShroomImg, scaredyShroomGif;
 
 
     private User currentUser;
@@ -96,7 +100,7 @@ public class GameController {
 
         System.out.println("Initializing with gameMode: " + gameMode);
         System.out.println(stageNumber);
-        if (stageNumber==3) {
+        if (stageNumber == 3) {
             currentUser.unlockPlant("PuffShroom");
             currentUser.unlockPlant("SunShroom");
         }
@@ -128,6 +132,19 @@ public class GameController {
 
         sunShroomImg = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plantscard/sunShroom.jpg"));
         sunShroomGif = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plants/sunShroom.gif"));
+
+        fumeShroomImg = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plantscard/fumeShroom.jpg"));
+        fumeShroomGif = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plants/fumeShroom.gif"));
+
+        iceShroomImg = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plantscard/iceShroom.jpg"));
+        iceShroomGif = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plants/iceShroom.gif"));
+
+        doomShroomImg = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plantscard/doomShroom.jpg"));
+        doomShroomGif = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plants/doomShroom.gif"));
+
+        scaredyShroomImg = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plantscard/scaredyShroom.jpg"));
+        scaredyShroomGif = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plants/scaredyShroom.gif"));
+
 
         initGrid();
         initLawnMowers();
@@ -177,7 +194,7 @@ public class GameController {
         System.out.println("Setting game mode to: " + mode);
         setBackgroundBasedOnMode();
 
-        if(gameGrid != null) {
+        if (gameGrid != null) {
             initGrid();
         }
     }
@@ -293,14 +310,23 @@ public class GameController {
             startShootingSnow(cell);
         } else if (selectedPlant.getName().equals("CherryBomb")) {
             plantImage = new ImageView(cherryBombGif);
-        } else if(selectedPlant.getName().equals("PuffShroom")){
+        } else if (selectedPlant.getName().equals("PuffShroom")) {
             plantImage = new ImageView(puffShroomGif);
             startPuffShooting(cell);
-        } else if(selectedPlant.getName().equals("SunShroom")){
+        } else if (selectedPlant.getName().equals("SunShroom")) {
             plantImage = new ImageView(sunShroomGif);
             startSunShroom(cell);
-        }
-        else {
+        } else if (selectedPlant.getName().equals("FumeShroom")) {
+            plantImage = new ImageView(fumeShroomGif);
+            startFumeShooting(cell);
+        } else if (selectedPlant.getName().equals("IceShroom")) {
+            plantImage = new ImageView(iceShroomGif);
+        } else if (selectedPlant.getName().equals("DoomShroom")) {
+            plantImage = new ImageView(doomShroomGif);
+        } else if (selectedPlant.getName().equals("ScaredyShroom")) {
+            plantImage = new ImageView(scaredyShroomGif);
+            startScaredyShooting(cell);
+        } else {
             plantImage = new ImageView(selectedPlant.getIcon());
         }
         plantImage.setFitHeight(90);
@@ -324,6 +350,15 @@ public class GameController {
         if (selectedPlant.getName().equals("SunShroom")) {
             plantImage.setFitWidth(120);
             plantImage.setFitHeight(80);
+        }
+
+        if (selectedPlant.getName().equals("ScaredyShroom")) {
+            plantImage.setFitHeight(105);
+        }
+
+        if (selectedPlant.getName().equals("DoomShroom")) {
+            plantImage.setFitHeight(150);
+            plantImage.setFitWidth(150);
         }
 
         if (plantImage != null) {
@@ -499,6 +534,7 @@ public class GameController {
         timeline.setCycleCount(Timeline.INDEFINITE);
         timeline.play();
     }
+
     private void startZombieSpawner() {
         zombieSpawner = new Timeline(new KeyFrame(Duration.seconds(15), e -> {
             spawnZombie();
@@ -811,6 +847,105 @@ public class GameController {
         shooter.play();
     }
 
+    private void startScaredyShooting(Pane cell) {
+        Timeline shooter = new Timeline(new KeyFrame(Duration.seconds(3), e -> {
+            Integer rowIndex = GridPane.getRowIndex(cell);
+            final Integer rowIndexFinal = (rowIndex == null) ? 0 : rowIndex;
+
+            boolean hasZombieInRow = zombies.stream().anyMatch(z -> {
+                int zombieRow = (int) ((z.getLayoutY() - 60) / 120);
+                return zombieRow == rowIndexFinal && !z.isDead();
+            });
+
+            if (!hasZombieInRow) return;
+
+            PuffShooter bullet = new PuffShooter();
+            bullet.setLayoutX(cell.getLayoutX() + gameGrid.getLayoutX() + 5);
+            bullet.setLayoutY(cell.getLayoutY() + gameGrid.getLayoutY() + 50);
+            gamePane.getChildren().add(bullet);
+
+            Timeline move = new Timeline(new KeyFrame(Duration.millis(20), ev -> {
+                bullet.setLayoutX(bullet.getLayoutX() + 3);
+
+                for (Zombie z : new ArrayList<>(zombies)) {
+                    if (!bullet.hasHit() && z.getBoundsInParent().intersects(bullet.getBoundsInParent())) {
+                        playPengShoot();
+                        bullet.markHit();
+                        z.takeDamage(15);
+                        gamePane.getChildren().remove(bullet);
+
+                        if (z.isDead()) {
+                            showZombieDeath(z);
+                        }
+
+                        ((Timeline) ev.getSource()).stop();
+                        return;
+                    }
+                }
+
+
+                if (bullet.getLayoutX() > 1400) {
+                    gamePane.getChildren().remove(bullet);
+                    ((Timeline) ev.getSource()).stop();
+                }
+            }));
+            move.setCycleCount(Timeline.INDEFINITE);
+            move.play();
+        }));
+        shooter.setCycleCount(Timeline.INDEFINITE);
+        shooter.play();
+    }
+
+
+    private void startFumeShooting(Pane cell) {
+        Timeline shooter = new Timeline(new KeyFrame(Duration.seconds(5), e -> {
+            Integer rowIndex = GridPane.getRowIndex(cell);
+            final Integer rowIndexFinal = (rowIndex == null) ? 0 : rowIndex;
+
+            boolean hasZombieInRow = zombies.stream().anyMatch(z -> {
+                int zombieRow = (int) ((z.getLayoutY() - 60) / 120);
+                return zombieRow == rowIndexFinal && !z.isDead();
+            });
+
+            if (!hasZombieInRow) return;
+
+            PuffShooter bullet = new PuffShooter();
+            bullet.setLayoutX(cell.getLayoutX() + gameGrid.getLayoutX() + 5);
+            bullet.setLayoutY(cell.getLayoutY() + gameGrid.getLayoutY() + 20);
+            gamePane.getChildren().add(bullet);
+
+            Timeline move = new Timeline(new KeyFrame(Duration.millis(20), ev -> {
+                bullet.setLayoutX(bullet.getLayoutX() + 3);
+
+                for (Zombie z : new ArrayList<>(zombies)) {
+                    if (!bullet.hasHit() && z.getBoundsInParent().intersects(bullet.getBoundsInParent())) {
+                        playPengShoot();
+                        bullet.markHit();
+                        z.takeDamage(15);
+                        gamePane.getChildren().remove(bullet);
+
+                        if (z.isDead()) {
+                            showZombieDeath(z);
+                        }
+
+                        ((Timeline) ev.getSource()).stop();
+                        return;
+                    }
+                }
+
+
+                if (bullet.getLayoutX() > 1400) {
+                    gamePane.getChildren().remove(bullet);
+                    ((Timeline) ev.getSource()).stop();
+                }
+            }));
+            move.setCycleCount(Timeline.INDEFINITE);
+            move.play();
+        }));
+        shooter.setCycleCount(Timeline.INDEFINITE);
+        shooter.play();
+    }
+
     private void startShootingSnow(Pane cell) {
         Timeline shooter = new Timeline(new KeyFrame(Duration.seconds(3), e -> {
             Integer rowIndex = GridPane.getRowIndex(cell);
@@ -994,12 +1129,16 @@ public class GameController {
             currentUser.unlockPlant("CherryBomb");
         }
 
-        System.out.println("Current game mode: " + gameMode+ "Stage: "+ stageNumber );
-//        if (gameMode.equals("Night") && stageNumber==3) {
-//            System.out.println("Unlocking night plants...");
-//            currentUser.unlockPlant("PuffShroom");
-//            currentUser.unlockPlant("SunShroom");
-//        }
+        System.out.println("Current game mode: " + gameMode + "Stage: " + stageNumber);
+        if (gameMode.equals("Night") && stageNumber == 1) {
+            currentUser.unlockPlant("FumeShroom");
+            currentUser.unlockPlant("IceShroom");
+        }
+        if (gameMode.equals("Night") && stageNumber == 2) {
+            currentUser.unlockPlant("DoomShroom");
+            currentUser.unlockPlant("ScaredyShroom");
+        }
+
 
         loadUnlockedPlants();
 
@@ -1054,6 +1193,18 @@ public class GameController {
             }
             if (currentUser.getUnlockedPlants().contains("SunShroom")) {
                 addPlantToBar("SunShroom", sunShroomImg, 0);
+            }
+            if (currentUser.getUnlockedPlants().contains("FumeShroom")) {
+                addPlantToBar("FumeShroom", fumeShroomImg, 0);
+            }
+            if (currentUser.getUnlockedPlants().contains("IceShroom")) {
+                addPlantToBar("IceShroom", iceShroomImg, 0);
+            }
+            if (currentUser.getUnlockedPlants().contains("DoomShroom")) {
+                addPlantToBar("DoomShroom", doomShroomImg, 0);
+            }
+            if (currentUser.getUnlockedPlants().contains("ScaredyShroom")) {
+                addPlantToBar("ScaredyShroom", scaredyShroomImg, 0);
             }
         }
 
