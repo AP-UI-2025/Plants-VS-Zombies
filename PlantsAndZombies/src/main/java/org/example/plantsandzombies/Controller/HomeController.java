@@ -22,6 +22,7 @@ public class HomeController {
     private Label welcomeLabel;
     @FXML
     private HBox levelsBox;
+    @FXML
     private User currentUser;
 
     public void initialize() {
@@ -153,6 +154,7 @@ public class HomeController {
             e.printStackTrace();
         }
     }
+
 
     public void main() {
 

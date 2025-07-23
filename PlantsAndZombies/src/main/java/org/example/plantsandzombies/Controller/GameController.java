@@ -130,9 +130,22 @@ public class GameController {
         if (wavesCount == 2) wave2.play();
         if (wavesCount == 3) wave3.play();
     }
+    private void setBackgroundBasedOnMode() {
+        try {
+            String imagePath = (gameMode != null && gameMode.equals("Night"))
+                    ? "/org/example/plantsandzombies/images/night.jpg"
+                    : "/org/example/plantsandzombies/images/day.jpg";
+
+            backgroundImage.setImage(new Image(getClass().getResourceAsStream(imagePath)));
+        } catch (Exception e) {
+            System.err.println("Error loading background image: " + e.getMessage());
+            backgroundImage.setImage(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/day.jpg")));
+        }
+    }
 
     public void setMode(String mode) {
         this.gameMode = mode;
+        setBackgroundBasedOnMode();
     }
 
     public void setLevel(int stage) {
@@ -175,22 +188,18 @@ public class GameController {
         costLabel.setStyle("-fx-text-fill: yellow; -fx-font-weight: bold;");
         VBox box = new VBox(imgView, costLabel);
 
-        // اینجا، استایل اولیه کارت بدون حاشیه زرد:
         box.setSpacing(5);
         box.setStyle("-fx-alignment: center; -fx-border-color: transparent; -fx-border-width: 3; -fx-border-radius: 10;");
 
-        // حالا رویداد کلیک رو اینطوری تغییر بده:
         box.setOnMouseClicked(e -> {
             selectedPlant = new PlantChoice(name, icon, cost);
 
-            // پاک کردن استایل انتخاب از همه کارت‌ها:
             for (Node child : plantBar.getChildren()) {
                 if (child instanceof VBox) {
                     child.setStyle("-fx-alignment: center; -fx-border-color: transparent; -fx-border-width: 3; -fx-border-radius: 10;");
                 }
             }
 
-            // اضافه کردن حاشیه زرد بولد به همین کارت انتخاب شده:
             box.setStyle("-fx-alignment: center; -fx-border-color: yellow; -fx-border-width: 1; -fx-border-radius: 5; -fx-effect: dropshadow(gaussian, yellow, 1, 0.8, 0, 0);");
         });
 
@@ -598,6 +607,7 @@ public class GameController {
 
                 for (Zombie z : new ArrayList<>(zombies)) {
                     if (!bullet.hasHit() && z.getBoundsInParent().intersects(bullet.getBoundsInParent())) {
+                        playPengShoot();
                         bullet.markHit();
                         z.takeDamage(10);
                         gamePane.getChildren().remove(bullet);
@@ -646,6 +656,7 @@ public class GameController {
 
                 for (Zombie z : new ArrayList<>(zombies)) {
                     if (!bullet.hasHit() && z.getBoundsInParent().intersects(bullet.getBoundsInParent())) {
+                        playPengShoot();
                         bullet.markHit();
                         z.takeDamage(5);
                         gamePane.getChildren().remove(bullet);
@@ -693,6 +704,7 @@ public class GameController {
                 firstBullet.setLayoutX(firstBullet.getLayoutX() + 3);
                 for (Zombie z : new ArrayList<>(zombies)) {
                     if (!firstBullet.hasHit() && z.getBoundsInParent().intersects(firstBullet.getBoundsInParent())) {
+                        playPengShoot();
                         firstBullet.markHit();
                         z.takeDamage(20);
                         gamePane.getChildren().remove(firstBullet);
@@ -722,6 +734,7 @@ public class GameController {
                     secondBullet.setLayoutX(secondBullet.getLayoutX() + 3);
                     for (Zombie z : new ArrayList<>(zombies)) {
                         if (!secondBullet.hasHit() && z.getBoundsInParent().intersects(secondBullet.getBoundsInParent())) {
+                            playPengShoot();
                             secondBullet.markHit();
                             z.takeDamage(20);
                             gamePane.getChildren().remove(secondBullet);
@@ -832,22 +845,22 @@ public class GameController {
         plantBar.getChildren().clear();
 
         if (currentUser.getUnlockedPlants().contains("Peashooter")) {
-            addPlantToBar("Peashooter", peashooterImg, 100);
+            addPlantToBar("Peashooter", peashooterImg, 0);
         }
         if (currentUser.getUnlockedPlants().contains("Sunflower")) {
-            addPlantToBar("Sunflower", sunflowerImg, 50);
+            addPlantToBar("Sunflower", sunflowerImg, 0);
         }
         if (currentUser.getUnlockedPlants().contains("Repeater")) {
-            addPlantToBar("Repeater", repeaterImg, 200);
+            addPlantToBar("Repeater", repeaterImg, 0);
         }
         if (currentUser.getUnlockedPlants().contains("WallNut")) {
-            addPlantToBar("WallNut", wallNutImg, 50);
+            addPlantToBar("WallNut", wallNutImg, 0);
         }
         if (currentUser.getUnlockedPlants().contains("SnowPea")) {
-            addPlantToBar("SnowPea", snowPeaImg, 150);
+            addPlantToBar("SnowPea", snowPeaImg, 0);
         }
         if (currentUser.getUnlockedPlants().contains("CherryBomb")) {
-            addPlantToBar("CherryBomb", cherryBombImg, 25);
+            addPlantToBar("CherryBomb", cherryBombImg, 0);
         }
 
         if (currentUser.getUnlockedPlants().size() >= 4) {
@@ -977,5 +990,13 @@ public class GameController {
         javafx.scene.media.MediaPlayer player = new javafx.scene.media.MediaPlayer(media);
         player.play();
     }
+
+    private void playPengShoot() {
+        String soundPath = getClass().getResource("/org/example/plantsandzombies/music/peng.mp3").toString();
+        javafx.scene.media.Media media = new javafx.scene.media.Media(soundPath);
+        javafx.scene.media.MediaPlayer player = new javafx.scene.media.MediaPlayer(media);
+        player.play();
+    }
+
 
 }
