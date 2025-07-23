@@ -1,4 +1,4 @@
-package org.example.plantsandzombies.Model;
+package org.example.plantsandzombies.Model.Shoot;
 
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;

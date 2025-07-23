@@ -27,10 +27,14 @@ public class HomeController {
 
     public void initialize() {
         if (mediaPlayer == null) {
-            Media sound = new Media(getClass().getResource("/org/example/plantsandzombies/music/musiccc.mp3").toExternalForm());
-            mediaPlayer = new MediaPlayer(sound);
-            mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE);
-            mediaPlayer.play();
+            try {
+                Media sound = new Media(getClass().getResource("/org/example/plantsandzombies/music/musiccc.mp3").toExternalForm());
+                mediaPlayer = new MediaPlayer(sound);
+                mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE);
+                mediaPlayer.play();
+            } catch (Exception e) {
+                System.err.println("Error loading music: " + e.getMessage());
+            }
         }
     }
 
@@ -99,18 +103,16 @@ public class HomeController {
         }
     }
 
-
-
     private void startLevel(String mode, int level) {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/plantsandzombies/game.fxml"));
             Parent root = loader.load();
 
             GameController controller = loader.getController();
-            controller.setUser(currentUser);
-
             controller.setMode(mode);
             controller.setLevel(level);
+            controller.setUser(currentUser);
+            controller.manualInitialize(); // مقداردهی دستی
 
             Stage stage = (Stage) welcomeLabel.getScene().getWindow();
             stage.setScene(new Scene(root));

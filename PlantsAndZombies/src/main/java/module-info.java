@@ -14,4 +14,6 @@ module org.example.plantsandzombies {
     exports org.example.plantsandzombies.Model.Zombie;
     opens org.example.plantsandzombies.Model.Zombie to javafx.base;
     opens org.example.plantsandzombies.Controller to javafx.base, javafx.fxml;
+    exports org.example.plantsandzombies.Model.Shoot;
+    opens org.example.plantsandzombies.Model.Shoot to javafx.base;
 }

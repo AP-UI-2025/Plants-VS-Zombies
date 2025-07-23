@@ -1,17 +1,18 @@
-package org.example.plantsandzombies.Model;
+package org.example.plantsandzombies.Model.Shoot;
+
 
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.util.Duration;
 import javafx.animation.TranslateTransition;
 
-public class Bullet extends ImageView {
+public class SnowBullet extends ImageView {
     private boolean alreadyHit = false;
 
-    public Bullet() {
-        super(new Image(Bullet.class.getResourceAsStream("/org/example/plantsandzombies/images/pea.png")));
-        setFitWidth(35);
-        setFitHeight(35);
+    public SnowBullet() {
+        super(new Image(Bullet.class.getResourceAsStream("/org/example/plantsandzombies/images/snowpea.png")));
+        setFitWidth(40);
+        setFitHeight(40);
     }
 
     public void shoot(double fromX, double fromY, Runnable onHit) {
@@ -36,3 +37,4 @@ public class Bullet extends ImageView {
         this.alreadyHit = true;
     }
 }
+
