@@ -310,6 +310,7 @@ public class GameController {
             startShootingSnow(cell);
         } else if (selectedPlant.getName().equals("CherryBomb")) {
             plantImage = new ImageView(cherryBombGif);
+            startCherryBombExplosion(cell, plantImage);
         } else if (selectedPlant.getName().equals("PuffShroom")) {
             plantImage = new ImageView(puffShroomGif);
             startPuffShooting(cell);
@@ -324,6 +325,8 @@ public class GameController {
             freezeAllZombies(cell, plantImage);
         } else if (selectedPlant.getName().equals("DoomShroom")) {
             plantImage = new ImageView(doomShroomGif);
+            startDoomShroomExplosion(cell, plantImage);
+
         } else if (selectedPlant.getName().equals("ScaredyShroom")) {
             plantImage = new ImageView(scaredyShroomGif);
             startScaredyShooting(cell);
@@ -353,7 +356,7 @@ public class GameController {
             plantImage.setFitHeight(60);
         }
 
-        if(selectedPlant.getName().equals("PuffShroom")) {
+        if (selectedPlant.getName().equals("PuffShroom")) {
             plantImage.setFitWidth(80);
             plantImage.setFitHeight(70);
         }
@@ -363,7 +366,7 @@ public class GameController {
         }
 
         if (selectedPlant.getName().equals("DoomShroom")) {
-            plantImage.setFitHeight(150);
+            plantImage.setFitHeight(100);
             plantImage.setFitWidth(150);
         }
 
@@ -882,7 +885,7 @@ public class GameController {
 
                 for (Zombie z : new ArrayList<>(zombies)) {
                     if (!bullet.hasHit() && z.getBoundsInParent().intersects(bullet.getBoundsInParent())) {
-                        playPengShoot();
+                        playFumeShoot();
                         bullet.markHit();
                         z.takeDamage(5);
                         gamePane.getChildren().remove(bullet);
@@ -931,7 +934,7 @@ public class GameController {
 
                 for (Zombie z : new ArrayList<>(zombies)) {
                     if (!bullet.hasHit() && z.getBoundsInParent().intersects(bullet.getBoundsInParent())) {
-                        playPengShoot();
+                        playFumeShoot();
                         bullet.markHit();
                         z.takeDamage(15);
                         gamePane.getChildren().remove(bullet);
@@ -981,7 +984,7 @@ public class GameController {
 
                 for (Zombie z : new ArrayList<>(zombies)) {
                     if (!bullet.hasHit() && z.getBoundsInParent().intersects(bullet.getBoundsInParent())) {
-                        playPengShoot();
+                        playFumeShoot();
                         bullet.markHit();
                         z.takeDamage(15);
                         gamePane.getChildren().remove(bullet);
@@ -1230,6 +1233,7 @@ public class GameController {
 
 
     private boolean levelLoseCalled = false;
+
     private void gameOver() {
         if (levelLoseCalled) return;
         levelLoseCalled = true;
@@ -1400,7 +1404,6 @@ public class GameController {
     }
 
 
-
     private void playGameOverSound() {
         String soundPath = getClass().getResource("/org/example/plantsandzombies/music/gameoverrr.mp3").toString();
         javafx.scene.media.Media media = new javafx.scene.media.Media(soundPath);
@@ -1415,5 +1418,216 @@ public class GameController {
         player.play();
     }
 
+    private void playFumeShoot() {
+        String soundPath = getClass().getResource("/org/example/plantsandzombies/music/fume.mp3").toString();
+        javafx.scene.media.Media media = new javafx.scene.media.Media(soundPath);
+        javafx.scene.media.MediaPlayer player = new javafx.scene.media.MediaPlayer(media);
+        player.play();
+    }
 
+
+    private void startCherryBombExplosion(Pane cell, ImageView plantImage) {
+
+        ScaleTransition grow = new ScaleTransition(Duration.seconds(0.5), plantImage);
+        grow.setByX(0.05);
+        grow.setByY(0.05);
+        Timeline shakeTimeline = new Timeline(
+                new KeyFrame(Duration.millis(50), new KeyValue(plantImage.translateXProperty(), 1)),
+                new KeyFrame(Duration.millis(100), new KeyValue(plantImage.translateXProperty(), -1)),
+                new KeyFrame(Duration.millis(150), new KeyValue(plantImage.translateXProperty(), 0))
+        );
+
+        shakeTimeline.setAutoReverse(true);
+        shakeTimeline.setCycleCount(1);
+
+        PauseTransition delay = new PauseTransition(Duration.seconds(1));
+        delay.setOnFinished(e -> {
+            ImageView explosion = new ImageView(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plants/cherryBomb.gif")));
+            explosion.setFitWidth(150);
+            explosion.setFitHeight(170);
+            explosion.setLayoutX(plantImage.getLayoutX() - 20);
+            explosion.setLayoutY(plantImage.getLayoutY() - 50);
+            cell.getChildren().add(explosion);
+
+            cell.getChildren().remove(plantImage);
+            destroyZombiesInRange(cell);
+            playExplosionSound();
+
+            PauseTransition removeExplosion = new PauseTransition(Duration.seconds(1));
+            removeExplosion.setOnFinished(ev -> cell.getChildren().remove(explosion));
+            removeExplosion.play();
+        });
+
+        shakeTimeline.setOnFinished(e -> delay.play());
+        shakeTimeline.play();
+    }
+
+    private void destroyZombiesInRange(Pane cell) {
+        Bounds cellBounds = cell.localToScene(cell.getBoundsInLocal());
+        double centerX = cellBounds.getMinX() + cellBounds.getWidth() / 2;
+        double centerY = cellBounds.getMinY() + cellBounds.getHeight() / 2;
+
+        double explosionRadius = 200;
+
+        for (Zombie zombie : new ArrayList<>(zombies)) {
+            Bounds zombieBounds = zombie.localToScene(zombie.getBoundsInLocal());
+            double zombieX = zombieBounds.getMinX() + zombieBounds.getWidth() / 2;
+            double zombieY = zombieBounds.getMinY() + zombieBounds.getHeight() / 2;
+
+            double distance = Math.sqrt(Math.pow(zombieX - centerX, 2) + Math.pow(zombieY - centerY, 2));
+
+            if (distance <= explosionRadius) {
+                showCherryBombDeath(zombie);
+            }
+        }
+    }
+
+    private void showCherryBombDeath(Zombie z) {
+        Image charredZombie = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/deadZombie.gif"));
+        z.setImage(charredZombie);
+        z.setFitWidth(190);
+        z.setFitHeight(120);
+
+        FadeTransition fadeOut = new FadeTransition(Duration.seconds(1), z);
+        fadeOut.setFromValue(1.0);
+        fadeOut.setToValue(0.0);
+        fadeOut.setOnFinished(e -> {
+            gamePane.getChildren().remove(z);
+            zombies.remove(z);
+            killedZombies++;
+            if (killedZombies >= totalZombiesToSpawn) {
+                levelWon();
+            }
+        });
+        fadeOut.play();
+    }
+
+    private void playExplosionSound() {
+        String soundPath = getClass().getResource("/org/example/plantsandzombies/music/bomb.mp3").toString();
+        javafx.scene.media.Media media = new javafx.scene.media.Media(soundPath);
+        javafx.scene.media.MediaPlayer player = new javafx.scene.media.MediaPlayer(media);
+        player.play();
+    }
+
+    private void startDoomShroomExplosion(Pane cell, ImageView plantImage) {
+        ScaleTransition grow = new ScaleTransition(Duration.seconds(0.5), plantImage);
+        grow.setByX(0.2);
+        grow.setByY(0.2);
+
+        Timeline shakeTimeline = new Timeline(
+                new KeyFrame(Duration.millis(50), new KeyValue(plantImage.translateXProperty(), 5)),
+                new KeyFrame(Duration.millis(100), new KeyValue(plantImage.translateXProperty(), -5)),
+                new KeyFrame(Duration.millis(150), new KeyValue(plantImage.translateXProperty(), 0))
+        );
+        shakeTimeline.setCycleCount(4);
+
+        // تاخیر قبل از انفجار
+        PauseTransition delay = new PauseTransition(Duration.seconds(1.5));
+        delay.setOnFinished(e -> {
+            // ایجاد انیمیشن انفجار
+            ImageView explosion = new ImageView(new Image(getClass().getResourceAsStream(
+                    "/org/example/plantsandzombies/plants/doomShroom.gif")));
+            explosion.setFitWidth(300);
+            explosion.setFitHeight(300);
+            explosion.setLayoutX(plantImage.getLayoutX() - 100);
+            explosion.setLayoutY(plantImage.getLayoutY() - 100);
+            cell.getChildren().add(explosion);
+
+            // حذف گیاه اصلی
+            cell.getChildren().remove(plantImage);
+
+            // نابود کردن زامبی‌ها در محدوده
+            destroyZombiesInLargeRange(cell);
+            playDoomShroomSound();
+
+            // ایجاد لکه قهوه‌ای روی زمین
+            createCrater(cell);
+
+            // حذف انیمیشن انفجار بعد از 1 ثانیه
+            PauseTransition removeExplosion = new PauseTransition(Duration.seconds(1));
+            removeExplosion.setOnFinished(ev -> cell.getChildren().remove(explosion));
+            removeExplosion.play();
+        });
+
+        // اجرای دنباله انیمیشن‌ها
+        grow.setOnFinished(e -> shakeTimeline.play());
+        shakeTimeline.setOnFinished(e -> delay.play());
+        grow.play();
+    }
+
+    private void destroyZombiesInLargeRange(Pane cell) {
+        Bounds cellBounds = cell.localToScene(cell.getBoundsInLocal());
+        double centerX = cellBounds.getMinX() + cellBounds.getWidth() / 2;
+        double centerY = cellBounds.getMinY() + cellBounds.getHeight() / 2;
+
+        double explosionRadius = 400; // محدوده بزرگتر از Cherry Bomb
+
+        for (Zombie zombie : new ArrayList<>(zombies)) {
+            Bounds zombieBounds = zombie.localToScene(zombie.getBoundsInLocal());
+            double zombieX = zombieBounds.getMinX() + zombieBounds.getWidth() / 2;
+            double zombieY = zombieBounds.getMinY() + zombieBounds.getHeight() / 2;
+
+            double distance = Math.sqrt(Math.pow(zombieX - centerX, 2) + Math.pow(zombieY - centerY, 2));
+
+            if (distance <= explosionRadius) {
+                showDoomShroomDeath(zombie);
+            }
+        }
+    }
+
+    private void showDoomShroomDeath(Zombie z) {
+        Image charredZombie = new Image(getClass().getResourceAsStream(
+                "/org/example/plantsandzombies/zombies/deadZombie.gif"));
+        z.setImage(charredZombie);
+        z.setFitWidth(190);
+        z.setFitHeight(120);
+
+        FadeTransition fadeOut = new FadeTransition(Duration.seconds(1), z);
+        fadeOut.setFromValue(1.0);
+        fadeOut.setToValue(0.0);
+        fadeOut.setOnFinished(e -> {
+            gamePane.getChildren().remove(z);
+            zombies.remove(z);
+            killedZombies++;
+            if (killedZombies >= totalZombiesToSpawn) {
+                levelWon();
+            }
+        });
+        fadeOut.play();
+    }
+
+    private void createCrater(Pane cell) {
+        // ایجاد لکه قهوه‌ای روی زمین
+        ImageView crater = new ImageView(new Image(getClass().getResourceAsStream(
+                "/org/example/plantsandzombies/images/creater.jpg")));
+        crater.setFitWidth(120);
+        crater.setFitHeight(120);
+        crater.setLayoutX(0);
+        crater.setLayoutY(0);
+
+        // غیرفعال کردن سلول برای کاشت گیاه جدید
+        cell.setDisable(true);
+        cell.getChildren().add(crater);
+
+        // پس از 15 ثانیه، لکه محو می‌شود و سلول دوباره فعال می‌شود
+        PauseTransition reactivateCell = new PauseTransition(Duration.seconds(15));
+        reactivateCell.setOnFinished(e -> {
+            FadeTransition fadeOut = new FadeTransition(Duration.seconds(2), crater);
+            fadeOut.setFromValue(1.0);
+            fadeOut.setToValue(0.0);
+            fadeOut.setOnFinished(ev -> {
+                cell.getChildren().remove(crater);
+                cell.setDisable(false);
+            });
+            fadeOut.play();
+        });
+        reactivateCell.play();
+    }
+
+    private void playDoomShroomSound() {
+        String soundPath = getClass().getResource("/org/example/plantsandzombies/music/doom.mp3").toString();
+        javafx.scene.media.Media media = new javafx.scene.media.Media(soundPath);
+        javafx.scene.media.MediaPlayer player = new javafx.scene.media.MediaPlayer(media);
+        player.play();
+    }
 }
