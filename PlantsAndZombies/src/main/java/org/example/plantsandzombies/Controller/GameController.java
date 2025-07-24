@@ -431,7 +431,7 @@ public class GameController {
     private void startSunDrops() {
         Timeline timeline = new Timeline(
                 new KeyFrame(Duration.seconds(15), e -> {
-                    if (!isSunDropping) {
+                    if (!isSunDropping && gameMode.equals("Day")) {
                         dropSun();
                     }
                 })
@@ -446,6 +446,9 @@ public class GameController {
     private void dropSun() {
         if (isSunDropping) return;
         isSunDropping = true;
+        if (gameMode.equals("Night")) {
+            return;
+        }
         ImageView sun = new ImageView(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/sun.gif")));
         sun.setFitWidth(90);
         sun.setFitHeight(90);
@@ -572,8 +575,8 @@ public class GameController {
     private void startSunShroom(Pane cell) {
         Timeline timeline = new Timeline(new KeyFrame(Duration.seconds(15), e -> {
             ImageView sun = new ImageView(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/sun.gif")));
-            sun.setFitWidth(50);
-            sun.setFitHeight(50);
+            sun.setFitWidth(65);
+            sun.setFitHeight(65);
 
 
             sun.setLayoutX((cell.getPrefWidth() - sun.getFitWidth()) / 2);
@@ -1174,6 +1177,8 @@ public class GameController {
         levelWonCalled = true;
 
         if (zombieSpawner != null) zombieSpawner.stop();
+        currentUser.incrementWins();
+        currentUser.setStagesCompleted(currentUser.getStagesCompleted() + 1);
         currentUser.addScore(1000);
         currentUser.setCurrentLevel(stageNumber + 1);
         currentUser.unlockNextLevel(gameMode, stageNumber + 1);
@@ -1223,6 +1228,36 @@ public class GameController {
         pause.play();
     }
 
+
+    private boolean levelLoseCalled = false;
+    private void gameOver() {
+        if (levelLoseCalled) return;
+        levelLoseCalled = true;
+        if (zombieSpawner != null) zombieSpawner.stop();
+        currentUser.incrementLosses();
+        currentUser.saveProgressToDB();
+
+        playGameOverSound();
+
+        ImageView gameOverImage = new ImageView(new Image(getClass().getResourceAsStream(
+                "/org/example/plantsandzombies/images/gameOver.png")));
+        gameOverImage.setFitWidth(500);
+        gameOverImage.setFitHeight(250);
+        gameOverImage.setLayoutX(450);
+        gameOverImage.setLayoutY(200);
+        gameOverImage.setOpacity(0);
+
+        FadeTransition fadeIn = new FadeTransition(Duration.seconds(2), gameOverImage);
+        fadeIn.setFromValue(0);
+        fadeIn.setToValue(1);
+        fadeIn.play();
+
+        gamePane.getChildren().add(gameOverImage);
+
+        PauseTransition pause = new PauseTransition(Duration.seconds(6));
+        pause.setOnFinished(e -> handleBack());
+        pause.play();
+    }
 
     private void loadUnlockedPlants() {
         System.out.println("Unlocked plants: " + currentUser.getUnlockedPlants());
@@ -1364,30 +1399,7 @@ public class GameController {
         System.out.println("Wave bar RIGHT-TO-LEFT width: " + newWidth + ", X: " + newX);
     }
 
-    private void gameOver() {
-        if (zombieSpawner != null) zombieSpawner.stop();
 
-        playGameOverSound();
-
-        ImageView gameOverImage = new ImageView(new Image(getClass().getResourceAsStream(
-                "/org/example/plantsandzombies/images/gameOver.png")));
-        gameOverImage.setFitWidth(500);
-        gameOverImage.setFitHeight(250);
-        gameOverImage.setLayoutX(450);
-        gameOverImage.setLayoutY(200);
-        gameOverImage.setOpacity(0);
-
-        FadeTransition fadeIn = new FadeTransition(Duration.seconds(2), gameOverImage);
-        fadeIn.setFromValue(0);
-        fadeIn.setToValue(1);
-        fadeIn.play();
-
-        gamePane.getChildren().add(gameOverImage);
-
-        PauseTransition pause = new PauseTransition(Duration.seconds(6));
-        pause.setOnFinished(e -> handleBack());
-        pause.play();
-    }
 
     private void playGameOverSound() {
         String soundPath = getClass().getResource("/org/example/plantsandzombies/music/gameoverrr.mp3").toString();

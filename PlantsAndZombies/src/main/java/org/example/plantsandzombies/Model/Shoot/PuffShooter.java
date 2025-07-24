@@ -9,7 +9,7 @@ public class PuffShooter extends ImageView {
     private boolean alreadyHit = false;
 
     public PuffShooter() {
-        super(new Image(Bullet.class.getResourceAsStream("/org/example/plantsandzombies/images/pufff.png")));
+        super(new Image(Bullet.class.getResourceAsStream("/org/example/plantsandzombies/images/puff.png")));
         setFitWidth(45);
         setFitHeight(45);
     }

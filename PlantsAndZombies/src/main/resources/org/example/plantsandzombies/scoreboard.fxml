@@ -1,15 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.VBox?>
 
-<AnchorPane xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="org.example.plantsandzombies.Controller.ScoreboardController" prefWidth="400" prefHeight="300">
-    <TableView fx:id="scoreTable" layoutX="10" layoutY="10" prefWidth="380" prefHeight="280">
-        <columns>
-            <TableColumn fx:id="usernameColumn" text="Username" prefWidth="200"/>
-            <TableColumn fx:id="scoreColumn" text="Score" prefWidth="180"/>
-        </columns>
-    </TableView>
+<AnchorPane prefHeight="600" prefWidth="800" style="-fx-background-color: #2d4a2d;" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.plantsandzombies.Controller.ScoreboardController">
+
+    <VBox spacing="10" AnchorPane.leftAnchor="10" AnchorPane.rightAnchor="10" AnchorPane.topAnchor="10">
+        <Label style="-fx-font-size: 24px; -fx-text-fill: white; -fx-font-weight: bold;" text="Scoreboard" />
+
+        <TableView fx:id="scoreTable" prefHeight="551.0" prefWidth="751.0">
+            <columns>
+                <TableColumn fx:id="rankColumn" prefWidth="50" text="Rank" />
+                <TableColumn fx:id="usernameColumn" prefWidth="150" text="Username" />
+                <TableColumn fx:id="scoreColumn" prefWidth="100" text="Score" />
+                <TableColumn fx:id="winsColumn" prefWidth="80" text="Wins" />
+                <TableColumn fx:id="lossesColumn" prefWidth="80" text="Losses" />
+                <TableColumn fx:id="unlockedPlantsColumn" prefWidth="120" text="Plants Unlocked" />
+                <TableColumn fx:id="stagesCompletedColumn" prefWidth="120" text="Stages Completed" />
+            </columns>
+        </TableView>
+    </VBox>
 </AnchorPane>
