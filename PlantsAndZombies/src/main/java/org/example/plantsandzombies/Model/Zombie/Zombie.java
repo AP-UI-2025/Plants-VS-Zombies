@@ -40,5 +40,11 @@ public class Zombie extends ImageView {
     public boolean isAttacking() {
         return isAttacking;
     }
+    public void setHealth(int health) {
+        this.health = health;
+    }
+    public void setSpeed(double speed) {
+        this.speed = speed;
+    }
 
 }

@@ -104,7 +104,7 @@ public class GameController {
             currentUser.unlockPlant("PuffShroom");
             currentUser.unlockPlant("SunShroom");
         }
-        sunCounter.setText("🌞50");
+        sunCounter.setText("     🌞50");
         gameGrid.setStyle("-fx-background-color: transparent;");
         backgroundImage.fitWidthProperty().bind(gameRoot.widthProperty());
         backgroundImage.fitHeightProperty().bind(gameRoot.heightProperty());
@@ -321,6 +321,7 @@ public class GameController {
             startFumeShooting(cell);
         } else if (selectedPlant.getName().equals("IceShroom")) {
             plantImage = new ImageView(iceShroomGif);
+            freezeAllZombies(cell, plantImage);
         } else if (selectedPlant.getName().equals("DoomShroom")) {
             plantImage = new ImageView(doomShroomGif);
         } else if (selectedPlant.getName().equals("ScaredyShroom")) {
@@ -348,8 +349,13 @@ public class GameController {
         }
 
         if (selectedPlant.getName().equals("SunShroom")) {
-            plantImage.setFitWidth(120);
-            plantImage.setFitHeight(80);
+            plantImage.setFitWidth(100);
+            plantImage.setFitHeight(60);
+        }
+
+        if(selectedPlant.getName().equals("PuffShroom")) {
+            plantImage.setFitWidth(80);
+            plantImage.setFitHeight(70);
         }
 
         if (selectedPlant.getName().equals("ScaredyShroom")) {
@@ -372,19 +378,74 @@ public class GameController {
         System.out.println("Clicked on grid cell. Selected plant: " + (selectedPlant == null ? "null" : selectedPlant.getName()));
     }
 
+    private void freezeAllZombies(Pane cell, ImageView plantImage) {
+        ScaleTransition explode = new ScaleTransition(Duration.seconds(1), plantImage);
+        explode.setByX(0.25);
+        explode.setByY(0.25);
+        explode.setOnFinished(e -> {
+            freezeAllZombies();
+
+            PauseTransition removePlant = new PauseTransition(Duration.seconds(1));
+            removePlant.setOnFinished(ev -> cell.getChildren().remove(plantImage));
+            removePlant.play();
+        });
+        explode.play();
+    }
+
+    private void freezeAllZombies() {
+        List<Image> originalImages = new ArrayList<>();
+        List<Double> originalSpeeds = new ArrayList<>();
+
+        Image frozenImage = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/freezeZombie.png"));
+
+        for (Zombie zombie : zombies) {
+            originalImages.add(zombie.getImage());
+            originalSpeeds.add(zombie.getSpeed());
+
+            zombie.setImage(frozenImage);
+            zombie.setSpeed(0);
+
+            zombie.setFitWidth(160);
+            zombie.setFitHeight(230);
+        }
+
+        PauseTransition unfreeze = new PauseTransition(Duration.seconds(5));
+        unfreeze.setOnFinished(e -> {
+            for (int i = 0; i < zombies.size(); i++) {
+                Zombie z = zombies.get(i);
+                if (i < originalImages.size()) {
+                    z.setImage(originalImages.get(i));
+                    z.setSpeed(originalSpeeds.get(i));
+                }
+            }
+        });
+        unfreeze.play();
+
+    }
+
 
     private void updateSunCounter() {
-        sunCounter.setText("🌞" + currentSun);
+        sunCounter.setText("     🌞" + currentSun);
     }
 
     private void startSunDrops() {
-        Timeline timeline = new Timeline(new KeyFrame(Duration.seconds(15), e -> dropSun()));
+        Timeline timeline = new Timeline(
+                new KeyFrame(Duration.seconds(15), e -> {
+                    if (!isSunDropping) {
+                        dropSun();
+                    }
+                })
+        );
         timeline.setCycleCount(Timeline.INDEFINITE);
         timeline.play();
     }
 
+    private boolean isSunDropping = false;
+
     //خورشید هایی که در طول روز پایین می ابند
     private void dropSun() {
+        if (isSunDropping) return;
+        isSunDropping = true;
         ImageView sun = new ImageView(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/sun.gif")));
         sun.setFitWidth(90);
         sun.setFitHeight(90);
@@ -409,6 +470,7 @@ public class GameController {
             updateSunCounter();
             gamePane.getChildren().remove(sun);
             hide.stop();
+            isSunDropping = false;
         });
     }
 
@@ -480,6 +542,7 @@ public class GameController {
             sun.setFitWidth(90);
             sun.setFitHeight(90);
 
+
             sun.setLayoutX((cell.getPrefWidth() - sun.getFitWidth()) / 2);
             sun.setLayoutY((cell.getPrefHeight() - sun.getFitHeight()) / 2 - 20);
 
@@ -494,6 +557,7 @@ public class GameController {
             hide.play();
 
             sun.setOnMouseClicked(ev -> {
+
                 currentSun += 25;
                 updateSunCounter();
                 cell.getChildren().remove(sun);
@@ -504,12 +568,13 @@ public class GameController {
         timeline.play();
     }
 
-    //برای گیاه قارچ در شب
+    //برای گیاه قارچ
     private void startSunShroom(Pane cell) {
         Timeline timeline = new Timeline(new KeyFrame(Duration.seconds(15), e -> {
             ImageView sun = new ImageView(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/sun.gif")));
-            sun.setFitWidth(70);
-            sun.setFitHeight(70);
+            sun.setFitWidth(50);
+            sun.setFitHeight(50);
+
 
             sun.setLayoutX((cell.getPrefWidth() - sun.getFitWidth()) / 2);
             sun.setLayoutY((cell.getPrefHeight() - sun.getFitHeight()) / 2 - 20);
@@ -525,6 +590,7 @@ public class GameController {
             hide.play();
 
             sun.setOnMouseClicked(ev -> {
+
                 currentSun += 15;
                 updateSunCounter();
                 cell.getChildren().remove(sun);
@@ -602,13 +668,6 @@ public class GameController {
 
     private void moveZombie(Zombie zombie) {
         Timeline movement = new Timeline(new KeyFrame(Duration.millis(20), e -> {
-
-//            if (zombie.isDead()) {
-//                gamePane.getChildren().remove(zombie);
-//                zombies.remove(zombie);
-//                ((Timeline) e.getSource()).stop();
-//                return;
-//            }
 
             if (checkCollisionWithPlant(zombie)) {
                 return; // زامبی مشغول خوردن گیاهه، حرکت نداره
