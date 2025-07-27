@@ -9,9 +9,9 @@ public class RepeaterBullet extends ImageView {
     private boolean alreadyHit = false;
 
     public RepeaterBullet() {
-        super(new Image(RepeaterBullet.class.getResourceAsStream("/org/example/plantsandzombies/images/pea.png")));
-        setFitWidth(35);
-        setFitHeight(35);
+        super(new Image(RepeaterBullet.class.getResourceAsStream("/org/example/plantsandzombies/images/pea.gif")));
+        setFitWidth(80);
+        setFitHeight(55);
     }
 
     public void shoot(double fromX, double fromY, Runnable onHit) {

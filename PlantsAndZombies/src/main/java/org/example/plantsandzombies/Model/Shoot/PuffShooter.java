@@ -9,9 +9,9 @@ public class PuffShooter extends ImageView {
     private boolean alreadyHit = false;
 
     public PuffShooter() {
-        super(new Image(Bullet.class.getResourceAsStream("/org/example/plantsandzombies/images/puff.png")));
-        setFitWidth(45);
-        setFitHeight(45);
+        super(new Image(Bullet.class.getResourceAsStream("/org/example/plantsandzombies/images/puff.gif")));
+        setFitWidth(60);
+        setFitHeight(60);
     }
 
     public void shoot(double fromX, double fromY, Runnable onHit) {

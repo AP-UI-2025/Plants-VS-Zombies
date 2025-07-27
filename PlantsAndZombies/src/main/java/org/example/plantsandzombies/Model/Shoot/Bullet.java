@@ -9,9 +9,9 @@ public class Bullet extends ImageView {
     private boolean alreadyHit = false;
 
     public Bullet() {
-        super(new Image(Bullet.class.getResourceAsStream("/org/example/plantsandzombies/images/pea.png")));
-        setFitWidth(35);
-        setFitHeight(35);
+        super(new Image(Bullet.class.getResourceAsStream("/org/example/plantsandzombies/images/pea.gif")));
+        setFitWidth(80);
+        setFitHeight(55);
     }
 
     public void shoot(double fromX, double fromY, Runnable onHit) {

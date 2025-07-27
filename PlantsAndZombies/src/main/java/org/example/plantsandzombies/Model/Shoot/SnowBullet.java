@@ -10,9 +10,9 @@ public class SnowBullet extends ImageView {
     private boolean alreadyHit = false;
 
     public SnowBullet() {
-        super(new Image(Bullet.class.getResourceAsStream("/org/example/plantsandzombies/images/snowpea.png")));
-        setFitWidth(40);
-        setFitHeight(40);
+        super(new Image(Bullet.class.getResourceAsStream("/org/example/plantsandzombies/images/snowpea.gif")));
+        setFitWidth(80);
+        setFitHeight(55);
     }
 
     public void shoot(double fromX, double fromY, Runnable onHit) {
