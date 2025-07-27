@@ -15,18 +15,20 @@
     <ImageView fx:id="backgroundImage" fitHeight="712.0" fitWidth="997.0" mouseTransparent="true" pickOnBounds="false" preserveRatio="false">
     </ImageView>
 
-    <AnchorPane fx:id="gamePane" prefHeight="775.0" prefWidth="1451.0">
+    <AnchorPane fx:id="gamePane" prefHeight="838.0" prefWidth="1466.0">
         <HBox fx:id="waveProgressBar" alignment="CENTER_LEFT" layoutX="1086.0" layoutY="740.0" spacing="5">
             <StackPane fx:id="waveBarStack" prefHeight="20.0" prefWidth="300.0">
-                <Pane fx:id="waveBarBackground" prefHeight="20.0" prefWidth="300.0" style="-fx-background-color: #00008B;">
-                    <children>
-                        <Pane fx:id="waveBarFill" layoutX="300.0" layoutY="1.0" prefHeight="30.0" prefWidth="0" style="-fx-background-color: linear-gradient(to right, limegreen, yellowgreen);" StackPane.alignment="CENTER_LEFT" />
-
-                        <ImageView fx:id="brainIcon1" fitHeight="30" fitWidth="30" layoutX="60.0" layoutY="-1.0" pickOnBounds="true" visible="false" />
-                        <ImageView fx:id="brainIcon2" fitHeight="30" fitWidth="30" layoutX="140.0" layoutY="-1.0" pickOnBounds="true" visible="false" />
-                        <ImageView fx:id="brainIcon3" fitHeight="30" fitWidth="30" layoutX="220.0" layoutY="-1.0" pickOnBounds="true" visible="false" />
-                    </children>
-                </Pane>
+            <children>
+                   <Pane fx:id="waveBarBackground" prefHeight="57.0" prefWidth="300.0" style="-fx-background-color: #00008B;">
+                       <children>
+            
+                                             <ImageView fx:id="brainIcon1" fitHeight="30" fitWidth="30" layoutX="60.0" layoutY="-1.0" pickOnBounds="true" visible="false" />
+                           <Pane fx:id="waveBarFill" layoutX="300.0" layoutY="1.0" prefHeight="30.0" prefWidth="0" style="-fx-background-color: linear-gradient(to right, limegreen, yellowgreen);" StackPane.alignment="CENTER_LEFT" />
+                           <ImageView fx:id="brainIcon2" fitHeight="30" fitWidth="30" layoutX="140.0" layoutY="-1.0" pickOnBounds="true" visible="false" />
+                           <ImageView fx:id="brainIcon3" fitHeight="30" fitWidth="30" layoutX="220.0" layoutY="-1.0" pickOnBounds="true" visible="false" />
+                       </children>
+                   </Pane>
+            </children>
 
             </StackPane>
             <ImageView fx:id="zombieIcon" fitHeight="30" fitWidth="30" />

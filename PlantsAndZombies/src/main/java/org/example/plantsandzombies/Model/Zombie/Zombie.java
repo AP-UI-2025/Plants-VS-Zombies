@@ -7,11 +7,14 @@ public class Zombie extends ImageView {
     private int health;
     private double speed;
     private boolean isAttacking;
+    private double originalSpeed;
+
 
     public Zombie(Image image, int health, double speed) {
         super(image);
         this.health = health;
         this.speed = speed;
+        this.originalSpeed = speed;
         this.isAttacking = false;
         setFitWidth(200);
         setFitHeight(175);
@@ -47,4 +50,7 @@ public class Zombie extends ImageView {
         this.speed = speed;
     }
 
+    public double getOriginalSpeed() {
+        return originalSpeed;
+    }
 }
