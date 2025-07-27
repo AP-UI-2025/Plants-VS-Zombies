@@ -85,7 +85,6 @@ public class GameController {
     private int spawnedZombies = 0;
     private int killedZombies = 0;
     private int wavesCount;
-    private final double totalGameTime = 60;
 
 
     @FXML
@@ -165,6 +164,7 @@ public class GameController {
         }
         zombieIcon.setImage(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/waveZombie.png")));
 
+        double totalGameTime = 180;
         Timeline wave1 = new Timeline(new KeyFrame(Duration.seconds(totalGameTime / (wavesCount + 1)), e -> spawnWave(1)));
         Timeline wave2 = new Timeline(new KeyFrame(Duration.seconds(2 * totalGameTime / (wavesCount + 1)), e -> spawnWave(2)));
         Timeline wave3 = new Timeline(new KeyFrame(Duration.seconds(3 * totalGameTime / (wavesCount + 1)), e -> spawnWave(3)));
@@ -673,7 +673,7 @@ public class GameController {
             }
 
             if (zombie.isAttacking()) {
-                return; // امنیت بیشتر: اگر حمله داره، حرکت نکنه
+                return; //  اگر حمله داره، حرکت نکنه
             }
 
             if (checkCollisionWithLawnMower(zombie)) {
@@ -872,7 +872,7 @@ public class GameController {
                     .filter(z -> {
                         int zombieRow = (int) ((z.getLayoutY() - 60) / 120);
                         return zombieRow == rowIndexFinal && !z.isDead() &&
-                                isZombieNear(cell, z, 3); // بررسی فاصله زامبی
+                                isZombieNear(cell, z, 3);
                     })
                     .collect(Collectors.toList());
 
@@ -902,7 +902,7 @@ public class GameController {
                     }
                 }
 
-                if (bullet.getLayoutX() > cell.getLayoutX() + gameGrid.getLayoutX() + 360) { // محدوده شلیک: 3 خانه (هر خانه 120 پیکسل)
+                if (bullet.getLayoutX() > cell.getLayoutX() + gameGrid.getLayoutX() + 360) {
                     gamePane.getChildren().remove(bullet);
                     ((Timeline) ev.getSource()).stop();
                 }
@@ -914,7 +914,6 @@ public class GameController {
         shooter.play();
     }
 
-    // متد کمکی برای بررسی فاصله زامبی
     private boolean isZombieNear(Pane cell, Zombie zombie, int maxCells) {
         Bounds cellBounds = cell.localToScene(cell.getBoundsInLocal());
         double cellRightEdge = cellBounds.getMaxX(); // لبه راست سلول گیاه
@@ -923,7 +922,7 @@ public class GameController {
         double zombieX = zombieBounds.getMinX(); // موقعیت X زامبی
 
         // فاصله زامبی از گیاه (بر حسب تعداد خانه‌ها)
-        double distance = (zombieX - cellRightEdge) / 120; // هر خانه 120 پیکسل عرض دارد
+        double distance = (zombieX - cellRightEdge) / 120;
 
         // اگر زامبی در maxCells خانه جلوتر باشد
         return distance <= maxCells && distance >= 0;
@@ -997,7 +996,7 @@ public class GameController {
             Bounds plantBounds = plantImage.localToScene(plantImage.getBoundsInLocal());
             double plantRightEdge = plantBounds.getMaxX();
 
-            // بررسی وجود زامبی در محدوده دو خانه (حدود 240 پیکسل)
+            // بررسی وجود زامبی در محدوده دو خانه (حدود 120 پیکسل)
             boolean zombieNearby = zombies.stream()
                     .filter(z -> !z.isDead())
                     .anyMatch(z -> {
@@ -1023,7 +1022,7 @@ public class GameController {
                 // حالت عادی - بازگشت به تصویر ایستاده
                 if (!plantImage.getImage().equals(scaredyShroomGif)) {
                     plantImage.setImage(scaredyShroomGif);
-                    plantImage.setFitHeight(105); // ارتفاع اصلی
+                    plantImage.setFitHeight(110); // ارتفاع اصلی
 
                     // شروع مجدد شلیک فقط اگر قبلاً شلیک نمی‌کرده
                     if (!cell.getProperties().containsKey("shootingTimeline")) {
@@ -1127,12 +1126,12 @@ public class GameController {
 
                         // ایجاد افکت رنگ آبی
                         ColorAdjust freezeEffect = new ColorAdjust();
-                        freezeEffect.setHue(-0.7); // مقدار منفی = رنگ آبی
-                        freezeEffect.setSaturation(0.5); // افزایش اشباع رنگ
-                        z.setEffect(freezeEffect); // اعمال افکت روی زامبی
+                        freezeEffect.setHue(-0.7);
+                        freezeEffect.setSaturation(0.5);
+                        z.setEffect(freezeEffect);
 
-                        // بازگشت به حالت عادی بعد از ۵ ثانیه
-                        PauseTransition resetSpeed = new PauseTransition(Duration.seconds(8));
+                        // بازگشت به حالت عادی بعد از 10 ثانیه
+                        PauseTransition resetSpeed = new PauseTransition(Duration.seconds(10));
                         resetSpeed.setOnFinished(event -> {
                             if (!z.isDead()) {
                                 z.setSpeed(originalSpeed);
@@ -1533,13 +1532,12 @@ public class GameController {
 
 
     private void startCherryBombExplosion(Pane cell, ImageView plantImage) {
-        // ابتدا تصویر اصلی را مخفی کنید
         plantImage.setVisible(false);
 
         // ایجاد تصویر انفجار
         ImageView explosionImage = new ImageView(new Image(getClass().getResourceAsStream(
                 "/org/example/plantsandzombies/plants/cherryBomb.gif")));
-        explosionImage.setFitWidth(50); // اندازه اولیه کوچک
+        explosionImage.setFitWidth(50);
         explosionImage.setFitHeight(50);
         explosionImage.setLayoutX((cell.getPrefWidth() - 50) / 2);
         explosionImage.setLayoutY((cell.getPrefHeight() - 50) / 2);
@@ -1547,8 +1545,8 @@ public class GameController {
 
         // انیمیشن بزرگ شدن
         ScaleTransition grow = new ScaleTransition(Duration.seconds(0.5), explosionImage);
-        grow.setByX(3); // بزرگ شدن در محور X
-        grow.setByY(3); // بزرگ شدن در محور Y
+        grow.setByX(3);
+        grow.setByY(3);
 
         // انیمیشن لرزش
         Timeline shakeTimeline = new Timeline(
@@ -1570,7 +1568,6 @@ public class GameController {
             finalExplosion.setLayoutY(explosionImage.getLayoutY() - 60);
             cell.getChildren().add(finalExplosion);
 
-            // حذف تصاویر قبلی
             cell.getChildren().remove(plantImage);
             cell.getChildren().remove(explosionImage);
 
@@ -1578,13 +1575,11 @@ public class GameController {
             destroyZombiesInRange(cell);
             playExplosionSound();
 
-            // حذف انیمیشن انفجار بعد از 1 ثانیه
             PauseTransition removeExplosion = new PauseTransition(Duration.seconds(1));
             removeExplosion.setOnFinished(ev -> cell.getChildren().remove(finalExplosion));
             removeExplosion.play();
         });
 
-        // اجرای دنباله انیمیشن‌ها
         grow.setOnFinished(e -> shakeTimeline.play());
         shakeTimeline.setOnFinished(e -> delay.play());
         grow.play();
@@ -1638,17 +1633,14 @@ public class GameController {
     }
 
     private void startDoomShroomExplosion(Pane cell, ImageView plantImage) {
-        // 1. ایجاد انیمیشن لرزش بدون تغییر اندازه
         Timeline shakeTimeline = new Timeline(
                 new KeyFrame(Duration.millis(50), new KeyValue(plantImage.translateXProperty(), 5)),
                 new KeyFrame(Duration.millis(100), new KeyValue(plantImage.translateXProperty(), -5)),
                 new KeyFrame(Duration.millis(150), new KeyValue(plantImage.translateXProperty(), 0))
         );
-        shakeTimeline.setCycleCount(4); // 4 بار تکرار شود
+        shakeTimeline.setCycleCount(4);
 
-        // 2. پس از اتمام لرزش، انفجار اتفاق بیفتد
         shakeTimeline.setOnFinished(e -> {
-            // ایجاد تصویر انفجار
             ImageView explosion = new ImageView(new Image(getClass().getResourceAsStream(
                     "/org/example/plantsandzombies/plants/doomShroom.gif")));
             explosion.setFitWidth(120);
@@ -1656,22 +1648,17 @@ public class GameController {
             explosion.setLayoutX(plantImage.getLayoutX() - 20);
             explosion.setLayoutY(plantImage.getLayoutY() - 20);
 
-            // حذف گیاه اصلی و اضافه کردن انفجار
             cell.getChildren().remove(plantImage);
             cell.getChildren().add(explosion);
 
-            // تأثیرات انفجار
             destroyZombiesInLargeRange(cell);
             playDoomShroomSound();
 
-            // حذف تصویر انفجار پس از 1 ثانیه
             PauseTransition removeExplosion = new PauseTransition(Duration.seconds(0.5));
             removeExplosion.setOnFinished(ev -> cell.getChildren().remove(explosion));
             removeExplosion.play();
             createCrater(cell);
         });
-
-        // 3. شروع انیمیشن لرزش
         shakeTimeline.play();
     }
 
@@ -1680,7 +1667,7 @@ public class GameController {
         double centerX = cellBounds.getMinX() + cellBounds.getWidth() / 2;
         double centerY = cellBounds.getMinY() + cellBounds.getHeight() / 2;
 
-        double explosionRadius = 400; // محدوده بزرگتر از Cherry Bomb
+        double explosionRadius = 400;
 
         for (Zombie zombie : new ArrayList<>(zombies)) {
             Bounds zombieBounds = zombie.localToScene(zombie.getBoundsInLocal());
@@ -1717,7 +1704,6 @@ public class GameController {
     }
 
     private void createCrater(Pane cell) {
-        // ایجاد لکه قهوه‌ای روی زمین
         ImageView crater = new ImageView(new Image(getClass().getResourceAsStream(
                 "/org/example/plantsandzombies/images/creater.png")));
         crater.setFitWidth(130);
@@ -1729,8 +1715,7 @@ public class GameController {
         cell.setDisable(true);
         cell.getChildren().add(crater);
 
-        // پس از 15 ثانیه، لکه محو می‌شود و سلول دوباره فعال می‌شود
-        PauseTransition reactivateCell = new PauseTransition(Duration.seconds(15));
+        PauseTransition reactivateCell = new PauseTransition(Duration.seconds(20));
         reactivateCell.setOnFinished(e -> {
             FadeTransition fadeOut = new FadeTransition(Duration.seconds(2), crater);
             fadeOut.setFromValue(1.0);

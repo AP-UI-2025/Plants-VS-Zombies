@@ -112,7 +112,7 @@ public class HomeController {
             controller.setMode(mode);
             controller.setLevel(level);
             controller.setUser(currentUser);
-            controller.manualInitialize(); // مقداردهی دستی
+            controller.manualInitialize();
 
             Stage stage = (Stage) welcomeLabel.getScene().getWindow();
             stage.setScene(new Scene(root));

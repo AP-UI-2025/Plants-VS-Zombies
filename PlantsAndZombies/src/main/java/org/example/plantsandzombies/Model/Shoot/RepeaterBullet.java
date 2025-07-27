@@ -19,27 +19,22 @@ public class RepeaterBullet extends ImageView {
         new Thread(() -> {
             // شلیک اول
             shootSingleBullet(fromX, fromY);
-
-            // شلیک دوم بعد از 0.1 ثانیه
             try {
-                Thread.sleep(500);  // فاصله 0.1 ثانیه بین دو شلیک
+                Thread.sleep(500);
             } catch (InterruptedException e) {
                 e.printStackTrace();
             }
 
             // شلیک دوم
             shootSingleBullet(fromX, fromY);
-
-            // پس از مکث 2 ثانیه دوباره شلیک‌ها را تکرار کن
             try {
-                Thread.sleep(2000);  // مکث 2 ثانیه
+                Thread.sleep(2000);
             } catch (InterruptedException e) {
                 e.printStackTrace();
             }
 
-            // دوباره شلیک دو گلوله پشت سر هم
-            shoot(fromX, fromY, onHit);  // فراخوانی دوباره متد برای تکرار شلیک
-        }).start();  // اجرای ترد
+            shoot(fromX, fromY, onHit);
+        }).start();
     }
 
     private void shootSingleBullet(double fromX, double fromY) {
@@ -49,12 +44,11 @@ public class RepeaterBullet extends ImageView {
         javafx.scene.layout.Pane gamePane = (javafx.scene.layout.Pane) getParent();
         gamePane.getChildren().add(bullet);
 
-        // حرکت گلوله با TranslateTransition
         TranslateTransition transition = new TranslateTransition(Duration.seconds(2), bullet);
-        transition.setByX(1000); // حرکت به سمت راست
+        transition.setByX(1000);
         transition.setOnFinished(e -> {
             if (bullet.getParent() != null)
-                gamePane.getChildren().remove(bullet); // حذف گلوله بعد از پایان حرکت
+                gamePane.getChildren().remove(bullet);
         });
         transition.play();
     }

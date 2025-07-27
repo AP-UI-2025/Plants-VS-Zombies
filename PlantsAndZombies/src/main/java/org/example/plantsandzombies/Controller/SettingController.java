@@ -3,7 +3,6 @@ package org.example.plantsandzombies.Controller;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.media.MediaPlayer;
-import javafx.stage.Stage;
 import org.example.plantsandzombies.Model.Database;
 import org.example.plantsandzombies.Model.User;
 import java.sql.Connection;
