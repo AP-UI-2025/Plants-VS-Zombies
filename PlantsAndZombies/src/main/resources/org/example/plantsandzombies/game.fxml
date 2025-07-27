@@ -7,7 +7,6 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.StackPane?>
 
 <StackPane fx:id="gameRoot" prefHeight="768" prefWidth="1400" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.plantsandzombies.Controller.GameController">
@@ -16,25 +15,8 @@
     </ImageView>
 
     <AnchorPane fx:id="gamePane" prefHeight="838.0" prefWidth="1466.0">
-        <HBox fx:id="waveProgressBar" alignment="CENTER_LEFT" layoutX="1086.0" layoutY="740.0" spacing="5">
-            <StackPane fx:id="waveBarStack" prefHeight="20.0" prefWidth="300.0">
-            <children>
-                   <Pane fx:id="waveBarBackground" prefHeight="57.0" prefWidth="300.0" style="-fx-background-color: #00008B;">
-                       <children>
-            
-                                             <ImageView fx:id="brainIcon1" fitHeight="30" fitWidth="30" layoutX="60.0" layoutY="-1.0" pickOnBounds="true" visible="false" />
-                           <Pane fx:id="waveBarFill" layoutX="300.0" layoutY="1.0" prefHeight="30.0" prefWidth="0" style="-fx-background-color: linear-gradient(to right, limegreen, yellowgreen);" StackPane.alignment="CENTER_LEFT" />
-                           <ImageView fx:id="brainIcon2" fitHeight="30" fitWidth="30" layoutX="140.0" layoutY="-1.0" pickOnBounds="true" visible="false" />
-                           <ImageView fx:id="brainIcon3" fitHeight="30" fitWidth="30" layoutX="220.0" layoutY="-1.0" pickOnBounds="true" visible="false" />
-                       </children>
-                   </Pane>
-            </children>
-
-            </StackPane>
-            <ImageView fx:id="zombieIcon" fitHeight="30" fitWidth="30" />
-        </HBox>
+        <GridPane fx:id="gameGrid" hgap="0" layoutX="163.0" layoutY="145.0" prefHeight="618.0" prefWidth="674.0" vgap="0" AnchorPane.bottomAnchor="-50.59999999999991" AnchorPane.leftAnchor="163.0" AnchorPane.rightAnchor="162.60000000000014" AnchorPane.topAnchor="145.0" />
         <Button fx:id="btnBack" layoutX="1373.0" layoutY="6.0" onAction="#handleBack" text="← Back" />
-        <GridPane fx:id="gameGrid" hgap="0" layoutX="108.0" layoutY="146.0" prefHeight="618.0" prefWidth="674.0" vgap="0" AnchorPane.bottomAnchor="-51.60000000000002" AnchorPane.leftAnchor="108.0" AnchorPane.rightAnchor="216.0" AnchorPane.topAnchor="146.0" />
         <Label fx:id="sunCounter1" layoutY="114.0" prefHeight="37.0" prefWidth="102.0" style="-fx-font-size: 20; -fx-text-fill: #ffd700; -fx-background-color: #8B4513; -fx-border-width: 3.5; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.8), 10, 0, 0, 0); -fx-border-color: #5D2906;" />
         <Label fx:id="sunCounter" layoutX="16.0" layoutY="119.0" prefHeight="26.0" prefWidth="66.0" style="/* رنگ متن قهوه‌ای تیره برای حس قدیمی */            -fx-background-color: #f5e7c6; -fx-border-color: #c4a87a; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 5, 0, 1, 1),  /* سایه نرم */                innershadow(gaussian, rgba(0,0,0,0.1), 5, 0, 1, 1); -fx-font-family: 'Arial'; -fx-font-weight: bold; -fx-text-fill: linear-gradient(to bottom, #8B4513 0%, #A0522D 50%, #8B4513 100%);">
         </Label>
@@ -50,6 +32,7 @@
             <Image url="@images/sun.png" />
          </image>
       </ImageView>
+         <StackPane fx:id="waveBarStack" layoutX="1182.0" layoutY="39.0" prefHeight="38.0" prefWidth="300.0" />
     </AnchorPane>
 
 

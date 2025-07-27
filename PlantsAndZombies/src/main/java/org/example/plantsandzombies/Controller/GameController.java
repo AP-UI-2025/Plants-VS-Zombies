@@ -156,22 +156,22 @@ public class GameController {
         initialDelay.play();
 
 
-        brainIcons = List.of(brainIcon1, brainIcon2, brainIcon3);
+        //brainIcons = List.of(brainIcon1, brainIcon2, brainIcon3);
 
-        for (ImageView brain : brainIcons) {
-            brain.setImage(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/brain.png")));
-            brain.setVisible(false);
-        }
-        zombieIcon.setImage(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/waveZombie.png")));
+//        for (ImageView brain : brainIcons) {
+//            brain.setImage(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/brain.png")));
+//            brain.setVisible(false);
+//        }
+//        zombieIcon.setImage(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/waveZombie.png")));
 
-        double totalGameTime = 180;
-        Timeline wave1 = new Timeline(new KeyFrame(Duration.seconds(totalGameTime / (wavesCount + 1)), e -> spawnWave(1)));
-        Timeline wave2 = new Timeline(new KeyFrame(Duration.seconds(2 * totalGameTime / (wavesCount + 1)), e -> spawnWave(2)));
-        Timeline wave3 = new Timeline(new KeyFrame(Duration.seconds(3 * totalGameTime / (wavesCount + 1)), e -> spawnWave(3)));
-
-        wave1.play();
-        if (wavesCount == 2) wave2.play();
-        if (wavesCount == 3) wave3.play();
+//        double totalGameTime = 180;
+//        Timeline wave1 = new Timeline(new KeyFrame(Duration.seconds(totalGameTime / (wavesCount + 1)), e -> spawnWave(1)));
+//        Timeline wave2 = new Timeline(new KeyFrame(Duration.seconds(2 * totalGameTime / (wavesCount + 1)), e -> spawnWave(2)));
+//        Timeline wave3 = new Timeline(new KeyFrame(Duration.seconds(3 * totalGameTime / (wavesCount + 1)), e -> spawnWave(3)));
+//
+//        wave1.play();
+//        if (wavesCount == 2) wave2.play();
+//        if (wavesCount == 3) wave3.play();
     }
 
     public void manualInitialize() {
