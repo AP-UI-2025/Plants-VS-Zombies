@@ -2,9 +2,12 @@ package org.example.plantsandzombies.Model;
 
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.animation.TranslateTransition;
+import javafx.util.Duration;
 
 public class LawnMower extends ImageView {
     private boolean used = false;
+    private boolean isActive = false;
 
     public LawnMower() {
         super(new Image(LawnMower.class.getResourceAsStream("/org/example/plantsandzombies/images/Tractor.png")));
@@ -16,12 +19,18 @@ public class LawnMower extends ImageView {
         return used;
     }
 
+    public boolean isActive() {
+        return isActive;
+    }
+
     public void activate() {
-        used = true;
+        if (!used) {
+            used = true;
+            isActive = true;
+        }
     }
 
-    public void setUsed(boolean used) {
-        this.used = used;
+    public void deactivate() {
+        isActive = false;
     }
-
 }

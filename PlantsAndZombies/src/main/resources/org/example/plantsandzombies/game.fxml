@@ -7,32 +7,53 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.StackPane?>
 
 <StackPane fx:id="gameRoot" prefHeight="768" prefWidth="1400" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.plantsandzombies.Controller.GameController">
 
-    <ImageView fx:id="backgroundImage" fitHeight="712.0" fitWidth="997.0" mouseTransparent="true" pickOnBounds="false" preserveRatio="false">
+    <ImageView fx:id="backgroundImage" fitHeight="712.0" fitWidth="997.0" mouseTransparent="true">
     </ImageView>
 
     <AnchorPane fx:id="gamePane" prefHeight="838.0" prefWidth="1466.0">
-        <GridPane fx:id="gameGrid" hgap="0" layoutX="163.0" layoutY="145.0" prefHeight="618.0" prefWidth="674.0" vgap="0" AnchorPane.bottomAnchor="-50.59999999999991" AnchorPane.leftAnchor="163.0" AnchorPane.rightAnchor="162.60000000000014" AnchorPane.topAnchor="145.0" />
+        <GridPane fx:id="gameGrid" layoutX="122.0" layoutY="152.0" prefHeight="618.0" prefWidth="674.0" AnchorPane.bottomAnchor="-57.60000000000002" AnchorPane.leftAnchor="122.0" AnchorPane.rightAnchor="203.60000000000014" AnchorPane.topAnchor="152.0" />
         <Button fx:id="btnBack" layoutX="1373.0" layoutY="6.0" onAction="#handleBack" text="← Back" />
-        <Label fx:id="sunCounter1" layoutY="114.0" prefHeight="37.0" prefWidth="102.0" style="-fx-font-size: 20; -fx-text-fill: #ffd700; -fx-background-color: #8B4513; -fx-border-width: 3.5; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.8), 10, 0, 0, 0); -fx-border-color: #5D2906;" />
+        <ImageView fitHeight="95.0" fitWidth="102.0" layoutX="-5.0" layoutY="6.0">
+            <Image url="@images/sun.png" />
+        </ImageView>
         <Label fx:id="sunCounter" layoutX="16.0" layoutY="119.0" prefHeight="26.0" prefWidth="66.0" style="/* رنگ متن قهوه‌ای تیره برای حس قدیمی */            -fx-background-color: #f5e7c6; -fx-border-color: #c4a87a; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 5, 0, 1, 1),  /* سایه نرم */                innershadow(gaussian, rgba(0,0,0,0.1), 5, 0, 1, 1); -fx-font-family: 'Arial'; -fx-font-weight: bold; -fx-text-fill: linear-gradient(to bottom, #8B4513 0%, #A0522D 50%, #8B4513 100%);">
         </Label>
+
+
         <HBox fx:id="plantBar" alignment="CENTER" layoutX="99.0" prefHeight="95.0" prefWidth="30.0" spacing="15" style="-fx-background-color: linear-gradient(to bottom, #8B4513 0%, #A0522D 50%, #8B4513 100%); -fx-border-color: #5D2906; -fx-border-width: 3.5; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.8), 10, 0, 0, 0);">
+
         </HBox>
-      <HBox fx:id="plantBar1" layoutX="-2.0" prefHeight="114.0" prefWidth="102.0" spacing="20" style="-fx-background-color: #8B4513; -fx-padding: 10; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.8), 10, 0, 0, 0); -fx-border-width: 3.5; -fx-border-color: #5D2906;">
-         <children>
-            <Label fx:id="waveAnnouncementLabel1" layoutX="400" layoutY="100" opacity="0" style="-fx-font-size: 36px; -fx-text-fill: red; -fx-font-weight: bold;" text="" />
-         </children>
-      </HBox>
-      <ImageView fitHeight="95.0" fitWidth="102.0" layoutX="-5.0" layoutY="6.0">
+        <StackPane fx:id="waveBarStack" layoutX="1176.0" layoutY="114.0" prefHeight="30.0" prefWidth="300.0">
+
+                     <HBox fx:id="brainIconsContainer" alignment="CENTER" prefHeight="21.0" prefWidth="300.0" spacing="10" style="-fx-background-color: gray;">
+                <ImageView fx:id="brainIcon2" fitHeight="30" fitWidth="30" visible="false">
+                    <Image url="@images/brain.png" />
+                </ImageView>
+                <ImageView fx:id="brainIcon3" fitHeight="30" fitWidth="30" visible="false">
+                    <Image url="@images/brain.png" />
+                </ImageView>
+                <ImageView fx:id="brainIcon1" fitHeight="30" fitWidth="30" visible="false">
+                    <Image url="@images/brain.png" />
+                </ImageView>
+            </HBox>
+            <Pane prefHeight="6.0" prefWidth="202.0" style="-fx-background-color: blue; -fx-border-color: black; -fx-border-width: 2;">
+                <Pane fx:id="waveBarFill" layoutX="300.0" prefHeight="30.0" prefWidth="0.0" style="-fx-background-color: green;" />
+            </Pane>
+
+              </StackPane>
+        <Label fx:id="waveAnnouncementLabel" layoutX="400" layoutY="100" opacity="0" style="-fx-font-size: 36px; -fx-text-fill: red; -fx-font-weight: bold;" />
+      <ImageView fitHeight="30.0" fitWidth="38.0" layoutX="1487.0" layoutY="114.0">
          <image>
-            <Image url="@images/sun.png" />
+            <Image url="@images/waveZombie.png" />
          </image>
       </ImageView>
-         <StackPane fx:id="waveBarStack" layoutX="1182.0" layoutY="39.0" prefHeight="38.0" prefWidth="300.0" />
+
+
     </AnchorPane>
 
 
