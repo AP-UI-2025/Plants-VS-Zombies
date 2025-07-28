@@ -1242,9 +1242,10 @@ public class GameController {
             gamePane.getChildren().remove(z);
             zombies.remove(z);
             killedZombies++;
-            if (killedZombies >= totalZombiesToSpawn) {
+            if (killedZombies >= totalZombiesToSpawn && zombies.isEmpty()) {
                 levelWon();
             }
+
         });
 
         fadeOut.play();
@@ -1413,6 +1414,9 @@ public class GameController {
     }
 
     private void updateWaveProgressBar() {
+        brainIcon1.setVisible(false);
+        brainIcon2.setVisible(false);
+        brainIcon3.setVisible(false);
 
         int currentWave = (int) Math.ceil((double) spawnedZombies / ((double) totalZombiesToSpawn / 3));
 
