@@ -24,6 +24,8 @@ public class HomeController {
     private HBox levelsBox;
     @FXML
     private User currentUser;
+    @FXML
+    public static MediaPlayer mediaPlayer;
 
     public void initialize() {
         if (mediaPlayer == null) {
@@ -43,8 +45,7 @@ public class HomeController {
         welcomeLabel.setText("Hi " + user.getUsername() + " 🌟Score:  " + user.getScore());
     }
 
-    @FXML
-    private MediaPlayer mediaPlayer;
+
 
 
     @FXML
