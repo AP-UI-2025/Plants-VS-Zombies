@@ -1523,6 +1523,7 @@ public class GameController {
         levelLoseCalled = true;
         if (zombieSpawner != null) zombieSpawner.stop();
         currentUser.incrementLosses();
+        currentUser.addScore(-1500);
         currentUser.saveProgressToDB();
 
         playGameOverSound();
