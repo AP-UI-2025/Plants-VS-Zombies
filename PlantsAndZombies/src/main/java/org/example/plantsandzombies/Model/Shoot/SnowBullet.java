@@ -20,7 +20,7 @@ public class SnowBullet extends ImageView {
         setLayoutY(fromY);
 
         TranslateTransition transition = new TranslateTransition(Duration.seconds(4), this);
-        transition.setByX(1000);
+        transition.setByX(1500);
         transition.setOnFinished(e -> {
             if (getParent() != null)
                 ((javafx.scene.layout.Pane) getParent()).getChildren().remove(this);

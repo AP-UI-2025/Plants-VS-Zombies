@@ -16,13 +16,11 @@
     </ImageView>
 
     <AnchorPane fx:id="gamePane" prefHeight="838.0" prefWidth="1466.0">
-        <GridPane fx:id="gameGrid" layoutX="122.0" layoutY="152.0" prefHeight="618.0" prefWidth="674.0" AnchorPane.bottomAnchor="-57.60000000000002" AnchorPane.leftAnchor="122.0" AnchorPane.rightAnchor="203.60000000000014" AnchorPane.topAnchor="152.0" />
+        <GridPane fx:id="gameGrid" layoutX="122.0" layoutY="156.0" prefHeight="670.0" prefWidth="1118.0" AnchorPane.bottomAnchor="-58.0" AnchorPane.leftAnchor="122.0" AnchorPane.rightAnchor="236.0" AnchorPane.topAnchor="156.0" />
         <Button fx:id="btnBack" layoutX="1373.0" layoutY="6.0" onAction="#handleBack" text="← Back" />
-        <Label fx:id="sunCounter" layoutX="15.0" layoutY="101.0" prefHeight="26.0" prefWidth="66.0" style="/* رنگ متن قهوه‌ای تیره برای حس قدیمی */            -fx-background-color: #f5e7c6; -fx-border-color: #c4a87a; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 5, 0, 1, 1),  /* سایه نرم */                innershadow(gaussian, rgba(0,0,0,0.1), 5, 0, 1, 1); -fx-font-family: 'Arial'; -fx-font-weight: bold; -fx-text-fill: linear-gradient(to bottom, #8B4513 0%, #A0522D 50%, #8B4513 100%);">
-        </Label>
 
 
-        <HBox fx:id="plantBar" alignment="CENTER" layoutX="106.0" prefHeight="95.0" prefWidth="23.0" spacing="15" style="-fx-background-color: linear-gradient(to bottom, #8B4513 0%, #A0522D 50%, #8B4513 100%); -fx-border-color: #5D2906; -fx-border-width: 3.5; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.8), 10, 0, 0, 0);">
+        <HBox fx:id="plantBar" alignment="CENTER" layoutX="106.0" prefHeight="95.0" prefWidth="23.0" spacing="15" style="-fx-background-color: linear-gradient(to bottom, #8B4513 0%, #A0522D 50%, #8B4513 100%); -fx-border-color: #5D2906; -fx-border-width: 4.5; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.8), 10, 0, 0, 0);">
 
         </HBox>
         <StackPane fx:id="waveBarStack" layoutX="1176.0" layoutY="114.0" prefHeight="30.0" prefWidth="300.0">
@@ -44,14 +42,20 @@
 
               </StackPane>
         <Label fx:id="waveAnnouncementLabel" layoutX="600.0" layoutY="350.0" opacity="0" style="-fx-font-size: 36px; -fx-text-fill: red; -fx-font-weight: bold;" />
-      <HBox fx:id="plantBar1" alignment="CENTER" layoutX="7.0" layoutY="5.0" prefHeight="86.0" prefWidth="83.0" spacing="15" style="-fx-background-color: linear-gradient(to bottom, #8B4513 0%, #A0522D 50%, #8B4513 100%); -fx-border-color: #5D2906; -fx-border-width: 3.5; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.8), 10, 0, 0, 0);">
+      <HBox fx:id="plantBar1" alignment="CENTER" layoutX="7.0" layoutY="5.0" prefHeight="86.0" prefWidth="90.0" spacing="15" style="-fx-background-color: linear-gradient(to bottom, #8B4513 0%, #A0522D 50%, #8B4513 100%); -fx-border-color: #5D2906; -fx-border-width: 4.5; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.8), 10, 0, 0, 0);">
          <children>
-              <ImageView fitHeight="72.0" fitWidth="67.0">
+              <ImageView fitHeight="70.0" fitWidth="74.0">
                   <Image url="@images/sun.png" />
               </ImageView>
          </children>
       </HBox>
 
+                                      <HBox layoutX="1220.0" layoutY="156.0" spacing="20" style="-fx-background-color: rgba(0,0,0,0.5); -fx-background-radius: 10; -fx-padding: 10;">
+            <Label fx:id="stageLabel" style="-fx-font-size: 20px; -fx-text-fill: #f8d485; -fx-font-weight: bold; -fx-effect: dropshadow(three-pass-box, #8B4513, 5, 0, 0, 0);" />
+            <Label fx:id="wavesRemainingLabel" style="-fx-font-size: 20px; -fx-text-fill: #f8d485; -fx-font-weight: bold; -fx-effect: dropshadow(three-pass-box, #8B4513, 5, 0, 0, 0);" />
+        </HBox>
+        <Label fx:id="sunCounter" layoutX="19.0" layoutY="82.0" prefHeight="26.0" prefWidth="66.0" style="/* رنگ متن قهوه‌ای تیره برای حس قدیمی */            -fx-background-color: #f5e7c6; -fx-border-color: #c4a87a; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 5, 0, 1, 1),  /* سایه نرم */                innershadow(gaussian, rgba(0,0,0,0.1), 5, 0, 1, 1); -fx-font-family: 'Arial'; -fx-font-weight: bold; -fx-text-fill: linear-gradient(to bottom, #8B4513 0%, #A0522D 50%, #8B4513 100%);">
+        </Label>
 
     </AnchorPane>
 

@@ -45,7 +45,7 @@ public class RepeaterBullet extends ImageView {
         gamePane.getChildren().add(bullet);
 
         TranslateTransition transition = new TranslateTransition(Duration.seconds(2), bullet);
-        transition.setByX(1000);
+        transition.setByX(1500);
         transition.setOnFinished(e -> {
             if (bullet.getParent() != null)
                 gamePane.getChildren().remove(bullet);

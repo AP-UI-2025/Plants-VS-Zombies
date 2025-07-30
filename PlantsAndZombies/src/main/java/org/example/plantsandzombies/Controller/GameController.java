@@ -59,6 +59,10 @@ public class GameController {
     private ImageView brainIcon2;
     @FXML
     private ImageView brainIcon3;
+    @FXML
+    private Label stageLabel;
+    @FXML
+    private Label wavesRemainingLabel;
 
 
     private Image repeaterImg, repeaterGif;
@@ -103,6 +107,7 @@ public class GameController {
             System.err.println("Warning: gameMode is null! Using default 'Day' mode");
             gameMode = "Day";
         }
+        updateStageAndWaveLabels();
 
         System.out.println(stageNumber);
         if (stageNumber == 3) {
@@ -326,7 +331,7 @@ public class GameController {
     public void setLevel(int stage) {
         this.stageNumber = stage;
         this.waveCount = Math.min(3, stageNumber); // تعداد موج‌ها برابر با شماره مرحله (حداکثر ۳)
-
+        updateStageAndWaveLabels();
         // محاسبه تعداد کل زامبی‌ها بر اساس تعداد موج‌ها
         this.totalZombiesToSpawn = 0;
         for (int wave = 1; wave <= waveCount; wave++) {
@@ -346,9 +351,9 @@ public class GameController {
 
     private void initLawnMowers() {
         for (int i = 0; i < 5; i++) {
-            LawnMower mower = new LawnMower();
-            mower.setLayoutX(20);
-            mower.setLayoutY(140 + i * 120);
+            LawnMower mower = new LawnMower(this);
+            mower.setLayoutX(30);
+            mower.setLayoutY(170 + i * 120);
             gamePane.getChildren().add(mower);
             lawnMowers.add(mower);
         }
@@ -505,6 +510,7 @@ public class GameController {
         updateSunCounter();
         System.out.println("Clicked on grid cell. Selected plant: " + (selectedPlant == null ? "null" : selectedPlant.getName()));
     }
+
     private void freezeAllZombies(Pane cell, ImageView plantImage) {
         ScaleTransition explode = new ScaleTransition(Duration.seconds(1), plantImage);
         explode.setByX(0.25);
@@ -603,7 +609,6 @@ public class GameController {
             isSunDropping = false;
         });
     }
-
 
 
     @FXML
@@ -859,17 +864,17 @@ public class GameController {
 
     private void startNextWave() {
         if (!initialZombiesSpawned) return;
-
+        updateStageAndWaveLabels();
         currentWave++;
         zombiesInCurrentWave = 7 + currentWave * 3;
         zombiesSpawnedInWave = 0;
 
         // نمایش اعلان موج
-        if (currentWave==stageNumber && !finalWaveSoundPlayed) {
+        if (currentWave == stageNumber && !finalWaveSoundPlayed) {
             playFinalWaveSound();
             finalWaveSoundPlayed = true;
             showWaveAnnouncement("FINAL WAVE!");
-        }else
+        } else
             showWaveAnnouncement("WAVE " + currentWave + " STARTING!");
 
         Timeline waveSpawner = new Timeline(
@@ -894,38 +899,33 @@ public class GameController {
 
     private void moveZombie(Zombie zombie) {
         Timeline movement = new Timeline(new KeyFrame(Duration.millis(20), e -> {
-            // اگر زامبی در حال خوردن گیاه است یا مرده است، حرکت نکند
             if (zombie.isAttacking() || zombie.isDead()) {
                 return;
             }
 
-            // حرکت به سمت چپ
             zombie.setLayoutX(zombie.getLayoutX() - zombie.getSpeed());
 
             // بررسی برخورد با چمن‌زن
             int rowIndex = (int) ((zombie.getLayoutY() - 60) / 120);
             if (rowIndex >= 0 && rowIndex < lawnMowers.size()) {
                 LawnMower mower = lawnMowers.get(rowIndex);
-                if (mower != null && mower.isActive() &&
+                if (mower != null && !mower.isUsed() &&
                         zombie.getBoundsInParent().intersects(mower.getBoundsInParent())) {
+                    mower.activate();
                     return;
                 }
             }
 
-            // اگر زامبی به انتهای سمت چپ رسید
             if (zombie.getLayoutX() < 30) {
                 gameOver();
                 ((Timeline) e.getSource()).stop();
                 return;
             }
 
-            // بررسی برخورد با گیاهان
             checkCollisionWithPlant(zombie);
         }));
         movement.setCycleCount(Timeline.INDEFINITE);
         movement.play();
-
-        // ذخیره تایمر حرکت در properties زامبی
         zombie.getProperties().put("movementTimeline", movement);
     }
 
@@ -1017,7 +1017,7 @@ public class GameController {
 
             Bullet bullet = new Bullet();
             bullet.setLayoutX(cell.getLayoutX() + gameGrid.getLayoutX() + 5);
-            bullet.setLayoutY(cell.getLayoutY() + gameGrid.getLayoutY() + 20);
+            bullet.setLayoutY(cell.getLayoutY() + gameGrid.getLayoutY());
             gamePane.getChildren().add(bullet);
 
             Timeline move = new Timeline(new KeyFrame(Duration.millis(20), _ -> {
@@ -1138,7 +1138,7 @@ public class GameController {
 
                     PuffShooter bullet = new PuffShooter();
                     bullet.setLayoutX(cell.getLayoutX() + gameGrid.getLayoutX() + 5);
-                    bullet.setLayoutY(cell.getLayoutY() + gameGrid.getLayoutY() + 50);
+                    bullet.setLayoutY(cell.getLayoutY() + gameGrid.getLayoutY() + 30);
                     gamePane.getChildren().add(bullet);
 
                     Timeline move = new Timeline(new KeyFrame(Duration.millis(20), _ -> {
@@ -1243,7 +1243,7 @@ public class GameController {
 
             FumeShooter bullet = new FumeShooter();
             bullet.setLayoutX(cell.getLayoutX() + gameGrid.getLayoutX() + 5);
-            bullet.setLayoutY(cell.getLayoutY() + gameGrid.getLayoutY() + 20);
+            bullet.setLayoutY(cell.getLayoutY() + gameGrid.getLayoutY() + 10);
             gamePane.getChildren().add(bullet);
 
             Timeline move = new Timeline(new KeyFrame(Duration.millis(20), _ -> {
@@ -1294,7 +1294,7 @@ public class GameController {
 
             SnowBullet bullet = new SnowBullet();
             bullet.setLayoutX(cell.getLayoutX() + gameGrid.getLayoutX() + 5);
-            bullet.setLayoutY(cell.getLayoutY() + gameGrid.getLayoutY() + 20);
+            bullet.setLayoutY(cell.getLayoutY() + gameGrid.getLayoutY());
             gamePane.getChildren().add(bullet);
 
             Timeline move = new Timeline(new KeyFrame(Duration.millis(20), _ -> {
@@ -1367,7 +1367,7 @@ public class GameController {
 
             RepeaterBullet firstBullet = new RepeaterBullet();
             firstBullet.setLayoutX(cell.getLayoutX() + gameGrid.getLayoutX() + 5);
-            firstBullet.setLayoutY(cell.getLayoutY() + gameGrid.getLayoutY() + 20);
+            firstBullet.setLayoutY(cell.getLayoutY() + gameGrid.getLayoutY());
             gamePane.getChildren().add(firstBullet);
 
             Timeline moveFirstBullet = new Timeline(new KeyFrame(Duration.millis(20), _ -> {
@@ -1396,7 +1396,7 @@ public class GameController {
             Timeline shootSecondBullet = new Timeline(new KeyFrame(Duration.seconds(0.5), _ -> {
                 RepeaterBullet secondBullet = new RepeaterBullet();
                 secondBullet.setLayoutX(cell.getLayoutX() + gameGrid.getLayoutX() + 10);
-                secondBullet.setLayoutY(cell.getLayoutY() + gameGrid.getLayoutY() + 20);
+                secondBullet.setLayoutY(cell.getLayoutY() + gameGrid.getLayoutY());
                 gamePane.getChildren().add(secondBullet);
 
                 Timeline moveSecondBullet = new Timeline(new KeyFrame(Duration.millis(20), _ -> {
@@ -1523,7 +1523,7 @@ public class GameController {
         levelLoseCalled = true;
         if (zombieSpawner != null) zombieSpawner.stop();
         currentUser.incrementLosses();
-        currentUser.addScore(-1500);
+        currentUser.addScore(-1400);
         currentUser.saveProgressToDB();
 
         playGameOverSound();
@@ -1925,5 +1925,34 @@ public class GameController {
         player.setOnEndOfMedia(() -> activeMediaPlayers.remove(player));
 
     }
+
+    private void updateStageAndWaveLabels() {
+        stageLabel.setText("Stage: " + stageNumber);
+        wavesRemainingLabel.setText("Waves Remaining: " + (waveCount - currentWave));
+    }
+
+    public void killZombiesInRow(int row) {
+        List<Zombie> zombiesToRemove = new ArrayList<>();
+
+        for (Zombie zombie : zombies) {
+            int zombieRow = (int) ((zombie.getLayoutY() - 60) / 120);
+            if (zombieRow == row) {
+                zombiesToRemove.add(zombie);
+                showZombieDeath(zombie);
+            }
+        }
+
+        zombies.removeAll(zombiesToRemove);
+        killedZombies += zombiesToRemove.size();
+
+        if (killedZombies >= totalZombiesToSpawn && zombies.isEmpty()) {
+            levelWon();
+        }
+    }
+    public void removeLawnMower(LawnMower mower) {
+        lawnMowers.remove(mower);
+        gamePane.getChildren().remove(mower);
+    }
+
 }
 
