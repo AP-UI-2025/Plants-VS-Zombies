@@ -5,7 +5,7 @@ import javafx.scene.image.Image;
 public class FlagZombie extends Zombie {
     public FlagZombie(Image image) {
         super(image, 150, 0.2);
-        setFitWidth(190);
-        setFitHeight(190);
+        setFitWidth(300);
+        setFitHeight(200);
     }
 }

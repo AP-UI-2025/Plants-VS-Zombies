@@ -70,7 +70,7 @@ public class GameController {
     private Image snowPeaImg, snowPeaGif;
     private Image cherryBombImg, cherryBombGif;
     private Image puffShroomImg, puffShroomGif;
-    private Image sunShroomImg, sunShroomGif;
+    private Image sunShroomImg, sunShroomGif,sunShroomBigGif;
     private Image fumeShroomImg, fumeShroomGif;
     private Image iceShroomImg, iceShroomGif;
     private Image doomShroomImg, doomShroomGif;
@@ -276,18 +276,21 @@ public class GameController {
         Zombie zombie;
 
         double rand = Math.random();
-        if (rand < 0.5) {
+        if (rand < 0.2) {
             zombieImage = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/Zombie.gif"));
             zombie = new SimpleZombie(zombieImage);
-        } else if (rand < 0.75) {
+        } else if (rand < 0.6) {
             zombieImage = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/flagzombie.gif"));
             zombie = new FlagZombie(zombieImage);
-        } else if (rand < 0.9) {
+        } else if (rand < 0.7) {
             zombieImage = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/ConeheadZombie.gif"));
             zombie = new ConeheadZombie(zombieImage);
-        } else {
+        } else if(rand<0.9) {
             zombieImage = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/ScreenDoorZombie.gif"));
             zombie = new ScreenDoorZombie(zombieImage);
+        } else {
+            zombieImage = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/Die5.gif"));
+            zombie = new NewsPaperZombie(zombieImage);
         }
 
         if (zombie != null) {
@@ -471,6 +474,22 @@ public class GameController {
                 plantImage.setFitHeight(60);
                 plantImage.setFitWidth(57);
                 startSunShroom(cell);
+                PauseTransition growDelay = new PauseTransition(Duration.seconds(30));
+                growDelay.setOnFinished(_ -> {
+                    plantImage.setImage(sunShroomGif);
+                    plantImage.setFitHeight(65);
+                    plantImage.setFitWidth(60);
+                    cell.getProperties().put("isBigShroom", true);
+
+                    ScaleTransition grow = new ScaleTransition(Duration.seconds(1), plantImage);
+                    grow.setFromX(1);
+                    grow.setFromY(1);
+                    grow.setToX(1.5);
+                    grow.setToY(1.5);
+                    grow.play();
+
+                });
+                growDelay.play();
             }
             case "FumeShroom" -> {
                 plantImage = new ImageView(fumeShroomGif);
@@ -734,16 +753,21 @@ public class GameController {
                 hide.stop();
             });
         }));
-        timeline.setCycleCount(Timeline.INDEFINITE);
+        timeline.setCycleCount(25);
         timeline.play();
     }
 
     //برای گیاه قارچ
     private void startSunShroom(Pane cell) {
         Timeline timeline = new Timeline(new KeyFrame(Duration.seconds(10), _ -> {
+            boolean isBig = cell.getProperties().containsKey("isBigShroom");
+
+            // تنظیم سایز خورشید بر اساس وضعیت گیاه
+            double sunSize = isBig ? 90 : 65; // اگر بزرگ شده، خورشید بزرگتر
+            int sunAmount = isBig ? 25 : 15;
             ImageView sun = new ImageView(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/sun.gif")));
-            sun.setFitWidth(65);
-            sun.setFitHeight(65);
+            sun.setFitWidth(sunSize);
+            sun.setFitHeight(sunSize);
 
 
             sun.setLayoutX((cell.getPrefWidth() - sun.getFitWidth()) / 2);
@@ -761,13 +785,13 @@ public class GameController {
 
             sun.setOnMouseClicked(_ -> {
 
-                currentSun += 15;
+                currentSun += sunAmount;
                 updateSunCounter();
                 cell.getChildren().remove(sun);
                 hide.stop();
             });
         }));
-        timeline.setCycleCount(Timeline.INDEFINITE);
+        timeline.setCycleCount(15);
         timeline.play();
     }
 

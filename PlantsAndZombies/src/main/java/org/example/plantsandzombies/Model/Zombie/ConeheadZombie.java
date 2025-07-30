@@ -5,7 +5,7 @@ import javafx.scene.image.Image;
 public class ConeheadZombie extends Zombie {
     public ConeheadZombie(Image image) {
         super(image, 250, 0.1);
-        setFitWidth(150);
-        setFitHeight(180);
+        setFitWidth(290);
+        setFitHeight(200);
     }
 }

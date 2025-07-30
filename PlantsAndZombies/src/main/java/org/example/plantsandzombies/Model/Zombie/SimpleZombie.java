@@ -6,7 +6,7 @@ public class SimpleZombie extends Zombie {
 
     public SimpleZombie(Image image) {
         super(image, 100, 0.1);
-        setFitWidth(330);
-        setFitHeight(210);
+        setFitWidth(280);
+        setFitHeight(190);
     }
 }
