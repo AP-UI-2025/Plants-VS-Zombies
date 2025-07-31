@@ -19,7 +19,6 @@ import javafx.util.Duration;
 import org.example.plantsandzombies.Model.*;
 import org.example.plantsandzombies.Model.Shoot.*;
 import org.example.plantsandzombies.Model.Zombie.*;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.io.IOException;
@@ -859,9 +858,12 @@ public class GameController {
             } else if (rand < 0.9) {
                 zombieImage = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/ConeheadZombie.gif"));
                 zombie = new ConeheadZombie(zombieImage);
-            } else {
+            } else if(rand<0.8) {
                 zombieImage = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/ScreenDoorZombie.gif"));
                 zombie = new ScreenDoorZombie(zombieImage);
+            }else  {
+                zombieImage = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/Die5.gif"));
+                zombie = new NewsPaperZombie(zombieImage);
             }
 
             if (zombie != null) {

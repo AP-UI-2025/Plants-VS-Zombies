@@ -18,10 +18,8 @@ public class NewsPaperZombie extends Zombie {
     public void takeDamage(int damage) {
         super.takeDamage(damage);
 
-        if (!isAngry && getHealth() == 150) {
+        if (!isAngry && getHealth() <= 150) {
             isAngry = true;
-
-
             setSpeed(0);
 
             this.setImage(new Image(getClass().getResourceAsStream(
@@ -33,13 +31,12 @@ public class NewsPaperZombie extends Zombie {
             scale.setAutoReverse(true);
             scale.setCycleCount(2);
 
-            PauseTransition pause = new PauseTransition(Duration.seconds(2));
+            PauseTransition pause = new PauseTransition(Duration.seconds(1));
             pause.setOnFinished(e -> {
-                setSpeed(1.1);
+                setSpeed(1.5);
 
                 this.setImage(new Image(getClass().getResourceAsStream(
                         "/org/example/plantsandzombies/zombies/Die4.gif")));
-
 
             });
 

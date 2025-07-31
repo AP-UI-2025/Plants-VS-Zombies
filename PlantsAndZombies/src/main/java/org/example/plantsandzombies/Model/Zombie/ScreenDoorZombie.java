@@ -8,4 +8,16 @@ public class ScreenDoorZombie extends Zombie {
         setFitWidth(280);
         setFitHeight(190);
     }
+    @Override
+    public void takeDamage(int damage) {
+        super.takeDamage(damage);
+
+        if (getHealth() <= 90) {
+
+            this.setImage(new Image(getClass().getResourceAsStream(
+                    "/org/example/plantsandzombies/zombies/LostHeadWalk1.gif")));
+
+        };
+    }
+
 }
