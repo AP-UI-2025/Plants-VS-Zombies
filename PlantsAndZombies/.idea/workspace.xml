@@ -5,32 +5,24 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="a1a4694d-fff7-40cc-b446-2b07e0dbd327" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plants/Chomper.gif" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plants/ChomperAttack.gif" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plants/ChomperDigest.gif" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plants/HypnoShroom.gif" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plants/Torchwood.gif" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/zombies/1.gif" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/zombies/2.gif" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/zombies/3.gif" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/zombies/4.gif" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/zombies/5.gif" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/zombies/BoomDie.gif" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/zombies/DancingZombie1.gif" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/zombies/Die.gif" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/zombies/FlagZombieLostHead.gif" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/zombies/LostHeadWalk1.gif" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/zombies/SlidingStep - Copy.gif" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/zombies/SlidingStep.gif" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/zombies/Walk.gif" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/zombies/ZombieLostHead.gif" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/zombies/ice.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Fog.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/images/background3_2.gif" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/images/background4_2.gif" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/images/fog0.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/images/fog1.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/images/fog2.gif" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/images/fog2.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/images/fog3.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/images/level1fog.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/images/level2fog.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/images/level3fog.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plants/Plantern.gif" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/plantscard/Plantern.png" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Controller/GameController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Controller/GameController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Zombie/FlagZombie.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Zombie/FlagZombie.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Controller/HomeController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Controller/HomeController.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Zombie/NewsPaperZombie.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Zombie/NewsPaperZombie.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Zombie/ScreenDoorZombie.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Zombie/ScreenDoorZombie.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Zombie/SimpleZombie.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Zombie/SimpleZombie.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/Home.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/Home.fxml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -214,7 +206,10 @@
       <workItem from="1753868917813" duration="170000" />
       <workItem from="1753897505903" duration="6987000" />
       <workItem from="1753906583605" duration="889000" />
-      <workItem from="1753949655643" duration="1174000" />
+      <workItem from="1753949655643" duration="1647000" />
+      <workItem from="1753961949767" duration="592000" />
+      <workItem from="1753962559778" duration="2035000" />
+      <workItem from="1753987339842" duration="2620000" />
     </task>
     <servers />
   </component>

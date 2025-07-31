@@ -46,8 +46,6 @@ public class HomeController {
     }
 
 
-
-
     @FXML
     public void handleDayMode() {
         showLevels("Day");
@@ -66,6 +64,19 @@ public class HomeController {
         }
         showLevels("Night");
     }
+    @FXML
+    public void handleFogMode() {
+        int unlockedNightLevel = currentUser.getHighestLevel("Night");
+        if (unlockedNightLevel <= 3) {
+            javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
+            alert.setTitle("Fog Mode Locked ☁️");
+            alert.setHeaderText(null);
+            alert.setContentText("Finish Night -Level 3 to unlock Fog mode!");
+            alert.showAndWait();
+            return;
+        }
+        showLevels("Fog");
+    }
 
     private void showLevels(String mode) {
         levelsBox.getChildren().clear();
@@ -80,8 +91,10 @@ public class HomeController {
 
             if (mode.equals("Day")) {
                 imagePath = "/org/example/plantsandzombies/images/level" + i + "day.jpg";
-            } else {
+            } else if (mode.equals("Night")) {
                 imagePath = "/org/example/plantsandzombies/images/level" + i + "night.jpg";
+            } else {
+                imagePath="/org/example/plantsandzombies/images/level" + i + "fog.jpg";
             }
 
             ImageView levelImage = new ImageView(new Image(getClass().getResourceAsStream(imagePath)));

@@ -8,7 +8,7 @@ import javafx.util.Duration;
 public class NewsPaperZombie extends Zombie {
     private boolean isAngry = false;
     public NewsPaperZombie(Image image) {
-        super(image, 200, 0.1);
+        super(image, 400, 0.1);
         setFitWidth(320);
         setFitHeight(220);
     }
@@ -18,7 +18,7 @@ public class NewsPaperZombie extends Zombie {
     public void takeDamage(int damage) {
         super.takeDamage(damage);
 
-        if (!isAngry && getHealth() <= 150) {
+        if (!isAngry && getHealth() <= 350) {
             isAngry = true;
             setSpeed(0);
 
