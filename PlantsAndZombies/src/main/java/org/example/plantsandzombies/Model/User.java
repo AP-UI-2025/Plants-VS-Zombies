@@ -18,6 +18,7 @@ public class User {
     private int wins = 0;
     private int losses = 0;
     private int stagesCompleted = 0;
+    private int fogLevel = 0;
 
     public int getWins() {
         return wins;
@@ -72,13 +73,28 @@ public class User {
 
 
     public int getHighestLevel(String mode) {
-        return mode.equals("Day") ? dayLevel : nightLevel;
+        switch (mode) {
+            case "Day":
+                return dayLevel;
+            case "Night":
+                return nightLevel;
+            case "Fog":
+                return fogLevel;
+            default:
+                return 0;
+        }
     }
 
     public void unlockNextLevel(String mode, int level) {
-        if (mode.equals("Day") && level > dayLevel) dayLevel = level;
-        if (mode.equals("Night") && level > nightLevel) nightLevel = level;
+        if (mode.equals("Day") && level > dayLevel) {
+            dayLevel = level;
+        } else if (mode.equals("Night") && level > nightLevel) {
+            nightLevel = level;
+        } else if (mode.equals("Fog") && level > fogLevel) {
+            fogLevel = level;
+        }
     }
+
 
     public void addScore(int points) {
         score += points;
@@ -130,38 +146,7 @@ public class User {
         return currentStage;
     }
 
-    public void setCurrentStage(int stage) {
-        this.currentStage = stage;
-    }
 
-    public void loadUnlockedPlantsFromDB() {
-        try (Connection conn = Database.connect()) {
-            PreparedStatement stmt = conn.prepareStatement("SELECT unlocked_plants FROM users WHERE id = ?");
-            stmt.setInt(1, this.id);
-            ResultSet rs = stmt.executeQuery();
-            if (rs.next()) {
-                String plants = rs.getString("unlocked_plants");
-                if (plants != null && !plants.isEmpty()) {
-                    unlockedPlants = new ArrayList<>(List.of(plants.split(",")));
-                }
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-    }
-
-    public static void updateUserInDatabase(User user) {
-        try (Connection conn = Database.connect()) {
-            PreparedStatement stmt = conn.prepareStatement("UPDATE users SET unlocked_plants = ?, score = ?, current_level = ? WHERE id = ?");
-            stmt.setString(1, user.getUnlockedPlantsCSV()); // CSV: مثلا Peashooter,Sunflower,SnowPea
-            stmt.setInt(2, user.getScore());
-            stmt.setInt(3, user.getCurrentLevel());
-            stmt.setInt(4, user.getId());
-            stmt.executeUpdate();
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-    }
 
     public String getUnlockedPlantsCSV() {
         return String.join(",", unlockedPlants);
@@ -170,19 +155,23 @@ public class User {
     public void saveProgressToDB() {
         try (Connection conn = Database.connect()) {
             PreparedStatement stmt = conn.prepareStatement(
-                    "UPDATE users SET unlocked_plants = ?, score = ?, current_level = ?, day_level = ?, night_level = ?, current_stage = ?, wins = ?, losses = ?, stages_completed = ? WHERE id = ?"
+                    "UPDATE users SET unlocked_plants = ?, score = ?, current_level = ?, " +
+                            "day_level = ?, night_level = ?, fog_level = ?, " +
+                            "current_stage = ?, wins = ?, losses = ?, stages_completed = ? WHERE id = ?"
             );
             stmt.setString(1, getUnlockedPlantsCSV());
             stmt.setInt(2, getScore());
             stmt.setInt(3, getCurrentLevel());
-            stmt.setInt(4, getHighestLevel("Day"));
-            stmt.setInt(5, getHighestLevel("Night"));
-            stmt.setInt(6, getCurrentStage());
-            stmt.setInt(7, getWins());
-            stmt.setInt(8, getLosses());
-            stmt.setInt(9, getStagesCompleted());
-            stmt.setInt(10, getId());
-            stmt.executeUpdate();int rowsUpdated = stmt.executeUpdate();
+            stmt.setInt(4, dayLevel);
+            stmt.setInt(5, nightLevel);
+            stmt.setInt(6, fogLevel);
+            stmt.setInt(7, getCurrentStage());
+            stmt.setInt(8, getWins());
+            stmt.setInt(9, getLosses());
+            stmt.setInt(10, getStagesCompleted());
+            stmt.setInt(11, getId());
+
+            int rowsUpdated = stmt.executeUpdate();
             if (rowsUpdated == 0) {
                 System.err.println("Warning: no rows updated in saveProgressToDB for user " + id);
             }
@@ -195,7 +184,8 @@ public class User {
     public void loadUserDataFromDB() {
         try (Connection conn = Database.connect()) {
             PreparedStatement stmt = conn.prepareStatement(
-                    "SELECT score, current_level, day_level, night_level, current_stage, unlocked_plants, wins, losses, stages_completed FROM users WHERE id = ?");
+                    "SELECT score, current_level, day_level, night_level, fog_level, " +
+                            "current_stage, unlocked_plants, wins, losses, stages_completed FROM users WHERE id = ?");
             stmt.setInt(1, this.id);
             ResultSet rs = stmt.executeQuery();
             if (rs.next()) {
@@ -203,6 +193,7 @@ public class User {
                 this.currentLevel = rs.getInt("current_level");
                 this.dayLevel = rs.getInt("day_level");
                 this.nightLevel = rs.getInt("night_level");
+                this.fogLevel = rs.getInt("fog_level");
                 this.currentStage = rs.getInt("current_stage");
                 this.wins = rs.getInt("wins");
                 this.losses = rs.getInt("losses");
@@ -218,5 +209,12 @@ public class User {
         }
     }
 
+    public void printUserStatus() {
+        System.out.println("User Status:");
+        System.out.println("Day Level: " + dayLevel);
+        System.out.println("Night Level: " + nightLevel);
+        System.out.println("Fog Level: " + fogLevel);
+        System.out.println("Unlocked Plants: " + unlockedPlants);
+    }
 }
 

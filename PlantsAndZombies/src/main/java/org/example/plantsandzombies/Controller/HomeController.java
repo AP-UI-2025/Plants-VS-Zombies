@@ -67,6 +67,8 @@ public class HomeController {
     @FXML
     public void handleFogMode() {
         int unlockedNightLevel = currentUser.getHighestLevel("Night");
+        System.out.println("Night Level: " + unlockedNightLevel);
+        System.out.println("Fog Level: " + currentUser.getHighestLevel("Fog"));
         if (unlockedNightLevel <= 3) {
             javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
             alert.setTitle("Fog Mode Locked ☁️");
@@ -106,7 +108,8 @@ public class HomeController {
 
             Button playButton = new Button("Play");
             playButton.setStyle("-fx-background-color: #3cb043; -fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold; -fx-cursor: hand;");
-            playButton.setDisable(i > unlockedLevel);
+            if(!mode.equals("Fog"))
+                playButton.setDisable(i > unlockedLevel);
 
             int finalI = i;
             playButton.setOnAction(e -> startLevel(mode, finalI));

@@ -5,14 +5,12 @@ import javafx.beans.property.SimpleBooleanProperty;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Bounds;
-import javafx.geometry.Rectangle2D;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.effect.ColorAdjust;
-import javafx.scene.effect.GaussianBlur;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
@@ -24,7 +22,6 @@ import javafx.util.Duration;
 import org.example.plantsandzombies.Model.*;
 import org.example.plantsandzombies.Model.Shoot.*;
 import org.example.plantsandzombies.Model.Zombie.*;
-
 import java.util.*;
 import java.io.IOException;
 
@@ -101,12 +98,11 @@ public class GameController {
     private boolean initialZombiesSpawned = false;
     private Timeline initialZombieSpawner;
     private final List<MediaPlayer> activeMediaPlayers = new ArrayList<>();
-    private ImageView fogOverlay;
-    private boolean fogActive = false;
     private Image planternImg, planternGif;
-    private Image chomperImg, chomperGif;
-    private Node fogLayer; // می‌تواند Rectangle یا Canvas باشد
-
+    private Image chomperImg, chomperGif,chomperAttack,chomperEat;
+    private Pane fogLayer;
+    private ImageView fogOverlay; // تصویر مه برای حالت Fog
+    Pane fogPane = new Pane();
 
 
     @FXML
@@ -117,22 +113,34 @@ public class GameController {
         }
         updateStageAndWaveLabels();
 
+
         System.out.println(stageNumber);
-        if (stageNumber == 3) {
+        if (stageNumber == 3 && gameMode.equals("Day")) {
             currentUser.unlockPlant("PuffShroom");
             currentUser.unlockPlant("SunShroom");
         }
-        if(stageNumber==3 && gameMode.equals("Night")){
+        if (stageNumber == 3 && gameMode.equals("Night")) {
             currentUser.unlockPlant("Plantern");
+        }
+
+        if (gameMode.equals("Fog")) {
+            createFogOverlay();
         }
         sunCounter.setText("     🌞50");
         gameGrid.setStyle("-fx-background-color: transparent;");
         backgroundImage.fitWidthProperty().bind(gameRoot.widthProperty());
         backgroundImage.fitHeightProperty().bind(gameRoot.heightProperty());
-
+        fogLayer = new Pane();
+        fogLayer.setStyle("-fx-background-color: rgba(0, 0, 0, 0.7);");
+        fogLayer.setMouseTransparent(true); // اجازه می‌دهد کلیک‌ها از آن عبور کنند
+        gamePane.getChildren().add(fogLayer);
 
         wallNutDamaged1 = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plants/Wallnut_cracked1.gif"));
         wallNutDamaged2 = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plants/Wallnut_cracked2.gif"));
+
+        chomperAttack = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plants/ChomperAttack.gif"));
+        chomperEat = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plants/ChomperDigest.gif"));
+
 
         peashooterImg = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plantscard/Peashooter.png"));
         peashooterGif = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plants/peashooter.gif"));
@@ -179,9 +187,7 @@ public class GameController {
 
         hypnoShroomImg = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plantscard/HypnoShroom.png"));
         hypnoShroomGif = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plants/HypnoShroom.gif"));
-        if (gameMode.equals("Fog")) {
-            setupFog();
-        }
+
 
         setBackgroundBasedOnMode();
         initGrid();
@@ -231,7 +237,29 @@ public class GameController {
         brainIcon2.setImage(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/brain.png")));
         brainIcon3.setImage(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/brain.png")));
 
+    }
 
+    private void createFogOverlay() {
+        fogPane.setMouseTransparent(true);
+
+        for (int row = 0; row < 5; row++) {
+            for (int col = 0; col < 10; col++) {
+                if(col==0 || col==1 || col==2 || col==3)
+                    continue;
+                ImageView fogCell = new ImageView(
+                        new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/fog00.png"))
+                );
+                fogCell.setFitWidth(250);
+                fogCell.setFitHeight(250);
+
+                fogCell.setLayoutX(col * 120);
+                fogCell.setLayoutY(100+row * 120);
+
+                fogPane.getChildren().add(fogCell);
+            }
+        }
+
+        gamePane.getChildren().add(fogPane);
     }
 
     private void spawnZombieBatch() {
@@ -350,6 +378,7 @@ public class GameController {
         System.out.println("Setting game mode to: " + mode);
         setBackgroundBasedOnMode();
         initGrid();
+
 
         if (zombieSpawner == null) {
             initialize();
@@ -545,20 +574,16 @@ public class GameController {
                 plantImage = new ImageView(planternGif);
                 plantImage.setFitHeight(100);
                 plantImage.setFitWidth(100);
-                clearFog();
-
-                // اگر Plantern توسط زامبی خورده شد، مه برگردد
-                plantImage.setUserData(new SimpleBooleanProperty(true));
-                plantImage.getProperties().put("isPlantern", true);
+                clearFogAroundCell(cell);
             }
             case "Chomper" -> {
                 plantImage = new ImageView(chomperGif);
-                plantImage.setFitHeight(100);
-                plantImage.setFitWidth(100);
+                plantImage.setFitHeight(140);
+                plantImage.setFitWidth(150);
                 startChomperEating(cell);
             }
 
-            case "HypnoShroom" ->{
+            case "HypnoShroom" -> {
                 plantImage = new ImageView(hypnoShroomGif);
                 plantImage.setFitHeight(90);
                 plantImage.setFitWidth(90);
@@ -972,6 +997,12 @@ public class GameController {
     }
 
     private void moveZombie(Zombie zombie) {
+        if (gameMode.equals("Fog")) {
+            gameGrid.toBack();
+            zombie.toFront();
+            fogPane.toFront();
+        }
+
         Timeline movement = new Timeline(new KeyFrame(Duration.millis(20), e -> {
             if (zombie.isAttacking() || zombie.isDead()) {
                 return;
@@ -1039,37 +1070,54 @@ public class GameController {
         int plantHealth = selectedPlant.getHealth();
         plant.setUserData(plantHealth);
 
-        if (plant.getProperties().containsKey("isPlantern")) {
+        boolean isWallNut = selectedPlant.getName().equals("WallNut");
+        boolean isChomper = selectedPlant.getName().equals("Chomper");
+        boolean isPlantern = plant.getProperties().containsKey("isPlantern");
+        ImageView plantImageView = (ImageView) plant;
+
+        if (isChomper) {
+            // متوقف کردن حرکت زامبی
+            zombie.setAttacking(true);
+            zombie.setSpeed(0);
+
+            // تغییر تصویر به حالت حمله
+            plantImageView.setImage(chomperAttack);
+            plantImageView.setFitHeight(140);
+            plantImageView.setFitWidth(150);
+
+            // انیمیشن خوردن
+            PauseTransition eatingPause = new PauseTransition(Duration.seconds(1));
+            eatingPause.setOnFinished(_ -> {
+                // تغییر به حالت هضم
+                plantImageView.setImage(chomperEat);
+
+                // کشتن زامبی
+                zombie.takeDamage(500);
+                showZombieDeath(zombie);
+                zombies.remove(zombie);
+                killedZombies++;
+
+                // تاخیر قبل از بازگشت به حالت عادی
+                PauseTransition digestPause = new PauseTransition(Duration.seconds(20));
+                digestPause.setOnFinished(__ -> {
+                    plantImageView.setImage(chomperGif);
+                    plantImageView.setFitHeight(140);
+                    plantImageView.setFitWidth(150);
+                });
+                digestPause.play();
+            });
+            eatingPause.play();
+        }
+        else if (isWallNut) {
             Timeline eating = new Timeline(new KeyFrame(Duration.seconds(1), _ -> {
                 int currentHealth = (int) plant.getUserData();
                 currentHealth -= 20;
                 plant.setUserData(currentHealth);
 
-                if (currentHealth <= 0) {
-                    pane.getChildren().remove(plant);
-                    zombie.setAttacking(false);
-                    restoreFog(); // برگرداندن مه وقتی Plantern از بین رفت
-                }
-            }));
-            eating.setCycleCount(Timeline.INDEFINITE);
-            eating.play();
-            playEatingSound();
-        } else {
-            boolean isWallNut = selectedPlant.getName().equals("WallNut");
-            ImageView plantImageView = isWallNut ? (ImageView) plant : null;
-
-            Timeline eating = new Timeline(new KeyFrame(Duration.seconds(1), _ -> {
-                int currentHealth = (int) plant.getUserData();
-                currentHealth -= 20; // آسیب هر بار گاز زدن
-                plant.setUserData(currentHealth);
-
-                // تغییر تصویر WallNut بر اساس سلامتی
-                if (isWallNut) {
-                    if (currentHealth <= 250 && currentHealth > 100) {
-                        plantImageView.setImage(wallNutDamaged1);
-                    } else if (currentHealth <= 100 && currentHealth > 0) {
-                        plantImageView.setImage(wallNutDamaged2);
-                    }
+                if (currentHealth <= 250 && currentHealth > 100) {
+                    plantImageView.setImage(wallNutDamaged1);
+                } else if (currentHealth <= 100 && currentHealth > 0) {
+                    plantImageView.setImage(wallNutDamaged2);
                 }
 
                 if (currentHealth <= 0) {
@@ -1081,6 +1129,41 @@ public class GameController {
             eating.play();
             playEatingSound();
         }
+        else if (isPlantern) {
+            Timeline eating = new Timeline(new KeyFrame(Duration.seconds(1), _ -> {
+                int currentHealth = (int) plant.getUserData();
+                currentHealth -= 20;
+                plant.setUserData(currentHealth);
+
+                if (currentHealth <= 0) {
+                    pane.getChildren().remove(plant);
+                    zombie.setAttacking(false);
+                    restoreFog();
+                }
+            }));
+            eating.setCycleCount(Timeline.INDEFINITE);
+            eating.play();
+            playEatingSound();
+        }
+        else {
+            Timeline eating = new Timeline(new KeyFrame(Duration.seconds(1), _ -> {
+                int currentHealth = (int) plant.getUserData();
+                currentHealth -= 20;
+                plant.setUserData(currentHealth);
+
+                if (currentHealth <= 0) {
+                    pane.getChildren().remove(plant);
+                    zombie.setAttacking(false);
+                }
+            }));
+            eating.setCycleCount(Timeline.INDEFINITE);
+            eating.play();
+            playEatingSound();
+        }
+    }
+
+    private void restoreFog() {
+        createFogOverlay();
     }
 
     private void playEatingSound() {
@@ -1553,6 +1636,8 @@ public class GameController {
     private void levelWon() {
         if (levelWonCalled) return;
         levelWonCalled = true;
+        System.out.println("Level won - Game Mode: " + gameMode + ", Stage: " + stageNumber); // دیباگ
+
 
         if (zombieSpawner != null) zombieSpawner.stop();
         currentUser.incrementWins();
@@ -1580,10 +1665,13 @@ public class GameController {
             currentUser.unlockPlant("DoomShroom");
             currentUser.unlockPlant("ScaredyShroom");
         }
-        if(gameMode.equals("Fog") && stageNumber==1){
+        if(gameMode.equals("Night") && stageNumber >= 3) {
+            currentUser.unlockPlant("Plantern");
+        }
+        if (gameMode.equals("Fog") && stageNumber == 1) {
             currentUser.unlockPlant("Chomper");
         }
-        if(gameMode.equals("Fog") && stageNumber==2){
+        if (gameMode.equals("Fog") && stageNumber == 2) {
             currentUser.unlockPlant("HypnoShroom");
         }
 
@@ -1693,10 +1781,10 @@ public class GameController {
                 addPlantToBar("Plantern", planternImg, 0, 0, 0, 100);
             }
 
-            if(currentUser.getUnlockedPlants().contains("Chomper")){
+            if (currentUser.getUnlockedPlants().contains("Chomper")) {
                 addPlantToBar("Chomper", chomperImg, 0, 0, 0, 100);
             }
-            if(currentUser.getUnlockedPlants().contains("HypnoShroom")){
+            if (currentUser.getUnlockedPlants().contains("HypnoShroom")) {
                 addPlantToBar("HypnoShroom", hypnoShroomImg, 0, 0, 0, 100);
             }
         }
@@ -2065,120 +2153,121 @@ public class GameController {
         gamePane.getChildren().remove(mower);
     }
 
-    private void setupFog() {
-        fogActive = true;
+    private boolean isZombieVisible(Pane plantCell, Zombie zombie) {
+        if (!gameMode.equals("Fog")) return true;
 
-        // روش 1: استفاده از Rectangle (ساده‌تر)
-        Rectangle fogRect = new Rectangle(
-                gamePane.getWidth() / 2,
-                gamePane.getHeight(),
-                Color.rgb(150, 150, 150, 0.6)
-        );
-        fogRect.setLayoutX(gamePane.getWidth() / 2);
+        Bounds plantBounds = plantCell.localToScene(plantCell.getBoundsInLocal());
+        double plantRightEdge = plantBounds.getMaxX();
 
-        // افزودن افکت محو شدن
-        GaussianBlur blur = new GaussianBlur(15);
-        fogRect.setEffect(blur);
+        Bounds zombieBounds = zombie.localToScene(zombie.getBoundsInLocal());
+        double zombieX = zombieBounds.getMinX();
 
-        fogLayer = fogRect;
-        gamePane.getChildren().add(fogLayer);
-        fogLayer.toBack();
-
-        // ایجاد حرکت طبیعی برای مه
-        startFogMovement();
+        // فقط زامبی‌های در محدوده 3 خانه جلوتر دیده می‌شوند
+        return zombieX < plantRightEdge + (3 * 120) && zombieX > plantRightEdge;
     }
 
-    private void startFogMovement() {
-        if (fogLayer == null) return;
-
-        Timeline movement = new Timeline(
-                new KeyFrame(Duration.ZERO, new KeyValue(fogLayer.opacityProperty(), 0.6)),
-                new KeyFrame(Duration.seconds(10), new KeyValue(fogLayer.opacityProperty(), 0.4)),
-                new KeyFrame(Duration.seconds(20), new KeyValue(fogLayer.opacityProperty(), 0.6))
-        );
-
-        movement.setAutoReverse(true);
-        movement.setCycleCount(Timeline.INDEFINITE);
-        movement.play();
-    }
-
-    private void clearFog() {
-        if (fogLayer != null) {
-            FadeTransition fadeOut = new FadeTransition(Duration.seconds(1), fogLayer);
-            fadeOut.setFromValue(fogLayer.getOpacity());
-            fadeOut.setToValue(0);
-            fadeOut.setOnFinished(e -> {
-                fogActive = false;
-                // fogLayer.setVisible(false);
-            });
-            fadeOut.play();
-        }
-    }
-
-    private void restoreFog() {
-        if (fogLayer != null && gameMode.equals("Fog")) {
-            FadeTransition fadeIn = new FadeTransition(Duration.seconds(2), fogLayer);
-            fadeIn.setFromValue(fogLayer.getOpacity());
-            fadeIn.setToValue(0.6);
-            fadeIn.setOnFinished(e -> {
-                fogActive = true;
-                // fogLayer.setVisible(true);
-            });
-            fadeIn.play();
-        }
-    }
-
-    private void updateFog() {
-        if (gameMode.equals("Fog") && fogActive) {
-            // افزایش تدریجی مه در طول بازی
-            double newOpacity = Math.min(0.8, fogOverlay.getOpacity() + 0.01);
-            fogOverlay.setOpacity(newOpacity);
-
-            // کاهش سرعت زامبی‌ها در مه
-            zombies.forEach(z -> {
-                if (z.getLayoutX() > gamePane.getWidth()/2) {
-                    z.setSpeed(z.getOriginalSpeed() * 0.7);
-                } else {
-                    z.setSpeed(z.getOriginalSpeed());
-                }
-            });
-        }
-    }
 
     private void startChomperEating(Pane cell) {
-        Timeline eatingTimeline = new Timeline(new KeyFrame(Duration.seconds(5), _ -> {
-            Integer rowIndex = GridPane.getRowIndex(cell);
-            final int rowIndexFinal = (rowIndex == null) ? 0 : rowIndex;
+        // استفاده از آرایه برای دور زدن محدودیت final/effectively final
+        final Zombie[] closestZombieHolder = new Zombie[1];
+
+        Timeline checkForZombies = new Timeline(new KeyFrame(Duration.seconds(0.5), event -> {
+            Integer row = GridPane.getRowIndex(cell);
+            if (row == null) row = 0;
 
             // پیدا کردن نزدیک‌ترین زامبی در ردیف
-            Optional<Zombie> closestZombie = zombies.stream()
-                    .filter(z -> {
-                        int zombieRow = (int) ((z.getLayoutY() - 60) / 120);
-                        return zombieRow == rowIndexFinal && !z.isDead();
-                    })
-                    .min(Comparator.comparingDouble(z -> z.getLayoutX()));
+            closestZombieHolder[0] = null;
+            double minDistance = Double.MAX_VALUE;
 
-            if (closestZombie.isPresent()) {
-                Zombie z = closestZombie.get();
-                // انیمیشن خوردن زامبی
-                TranslateTransition eatAnimation = new TranslateTransition(Duration.seconds(1), z);
-                eatAnimation.setToX(cell.getLayoutX() + gameGrid.getLayoutX());
-                eatAnimation.setOnFinished(_ -> {
-                    showZombieDeath(z);
-                    // تاخیر قبل از هضم
-                    PauseTransition digest = new PauseTransition(Duration.seconds(10));
-                    digest.setOnFinished(__ -> {
-                        // گیاه آماده خوردن زامبی بعدی می‌شود
+            for (Zombie zombie : zombies) {
+                int zombieRow = (int) ((zombie.getLayoutY() - 60) / 120);
+                if (zombieRow == row && !zombie.isDead() && !zombie.isAttacking()) {
+                    double distance = zombie.getLayoutX();
+                    if (distance < minDistance && distance < 200) {
+                        minDistance = distance;
+                        closestZombieHolder[0] = zombie;
+                    }
+                }
+            }
+
+            if (closestZombieHolder[0] != null) {
+                // متوقف کردن تایمر بررسی
+                Timeline timeline = (Timeline) event.getSource();
+                timeline.stop();
+
+                // شروع فرآیند خوردن
+                ImageView plant = (ImageView) cell.getChildren().getFirst();
+                plant.setImage(chomperAttack);
+
+                // متوقف کردن زامبی
+                closestZombieHolder[0].setAttacking(true);
+                closestZombieHolder[0].setSpeed(0);
+
+                // انیمیشن خوردن
+                PauseTransition eatingPause = new PauseTransition(Duration.seconds(1));
+                eatingPause.setOnFinished(e -> {
+                    plant.setImage(chomperEat);
+
+                    // کشتن زامبی
+                    closestZombieHolder[0].takeDamage(500);
+                    showZombieDeath(closestZombieHolder[0]);
+                    zombies.remove(closestZombieHolder[0]);
+                    killedZombies++;
+
+                    // تاخیر قبل از بازگشت به حالت عادی
+                    PauseTransition digestPause = new PauseTransition(Duration.seconds(20));
+                    digestPause.setOnFinished(e2 -> {
+                        plant.setImage(chomperGif);
+
+                        // شروع مجدد بررسی برای زامبی‌های جدید
+                        startChomperEating(cell);
                     });
-                    digest.play();
+                    digestPause.play();
                 });
-                eatAnimation.play();
+                eatingPause.play();
             }
         }));
-        eatingTimeline.setCycleCount(Timeline.INDEFINITE);
-        eatingTimeline.play();
+        checkForZombies.setCycleCount(Timeline.INDEFINITE);
+        checkForZombies.play();
     }
 
 
+    private void clearFogAroundCell(Pane cell) {
+        if (!gameMode.equals("Fog")) return;
+
+        // محاسبه موقعیت سلول در صفحه
+        Bounds cellBounds = cell.localToScene(cell.getBoundsInLocal());
+        double centerX = cellBounds.getMinX() + cellBounds.getWidth() / 2;
+        double centerY = cellBounds.getMinY() + cellBounds.getHeight() / 2;
+        double radius = 200; // شعاع حذف مه
+
+        // ایجاد لیست موقت برای جلوگیری از ConcurrentModificationException
+        List<Node> fogNodesToRemove = new ArrayList<>();
+
+        // پیدا کردن تمام تصاویر مه که باید حذف شوند
+        for (Node node : fogPane.getChildren()) {
+            if (node instanceof ImageView) {
+                Bounds nodeBounds = node.localToScene(node.getBoundsInLocal());
+                double nodeX = nodeBounds.getMinX() + nodeBounds.getWidth() / 2;
+                double nodeY = nodeBounds.getMinY() + nodeBounds.getHeight() / 2;
+
+                double distance = Math.sqrt(Math.pow(nodeX - centerX, 2) + Math.pow(nodeY - centerY, 2));
+
+                if (distance <= radius) {
+                    fogNodesToRemove.add(node);
+                }
+            }
+        }
+
+        // حذف تصاویر مه
+        fogPane.getChildren().removeAll(fogNodesToRemove);
+
+
+        for (Node node : cell.getChildren()) {
+            if (node instanceof ImageView) {
+                node.getProperties().put("isPlantern", true);
+            }
+        }
+    }
 }
 
