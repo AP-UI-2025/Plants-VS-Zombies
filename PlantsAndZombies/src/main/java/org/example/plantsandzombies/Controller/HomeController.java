@@ -64,16 +64,31 @@ public class HomeController {
         }
         showLevels("Night");
     }
+
     @FXML
-    public void handleFogMode() {
+    public void handlePoolMode() {
         int unlockedNightLevel = currentUser.getHighestLevel("Night");
         System.out.println("Night Level: " + unlockedNightLevel);
-        System.out.println("Fog Level: " + currentUser.getHighestLevel("Fog"));
+        System.out.println("Pool Level: " + currentUser.getHighestLevel("Pool"));
         if (unlockedNightLevel <= 3) {
+            javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
+            alert.setTitle("Pool Mode Locked 💧");
+            alert.setHeaderText(null);
+            alert.setContentText("Finish Night -Level 3 to unlock Fog mode!");
+            alert.showAndWait();
+            return;
+        }
+        showLevels("Pool");
+    }
+
+    @FXML
+    public void handleFogMode() {
+        int unlockedPoolLevel = currentUser.getHighestLevel("Pool");
+        if (unlockedPoolLevel <= 3) {
             javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
             alert.setTitle("Fog Mode Locked ☁️");
             alert.setHeaderText(null);
-            alert.setContentText("Finish Night -Level 3 to unlock Fog mode!");
+            alert.setContentText("Finish Pool -Level 3 to unlock Pool mode!");
             alert.showAndWait();
             return;
         }
@@ -91,12 +106,21 @@ public class HomeController {
             stageBox.setStyle("-fx-alignment: center;");
             String imagePath;
 
-            if (mode.equals("Day")) {
-                imagePath = "/org/example/plantsandzombies/images/level" + i + "day.jpg";
-            } else if (mode.equals("Night")) {
-                imagePath = "/org/example/plantsandzombies/images/level" + i + "night.jpg";
-            } else {
-                imagePath="/org/example/plantsandzombies/images/level" + i + "fog.jpg";
+            switch (mode) {
+                case "Day":
+                    imagePath = "/org/example/plantsandzombies/images/level" + i + "day.jpg";
+                    break;
+                case "Night":
+                    imagePath = "/org/example/plantsandzombies/images/level" + i + "night.jpg";
+                    break;
+                case "Pool":
+                    imagePath = "/org/example/plantsandzombies/images/level" + i + "pool.jpg";
+                    break;
+                case "Fog":
+                    imagePath = "/org/example/plantsandzombies/images/level" + i + "fog.jpg";
+                    break;
+                default:
+                    imagePath = "/org/example/plantsandzombies/images/level1day.jpg";
             }
 
             ImageView levelImage = new ImageView(new Image(getClass().getResourceAsStream(imagePath)));
@@ -108,8 +132,10 @@ public class HomeController {
 
             Button playButton = new Button("Play");
             playButton.setStyle("-fx-background-color: #3cb043; -fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold; -fx-cursor: hand;");
-            if(!mode.equals("Fog"))
-                playButton.setDisable(i > unlockedLevel);
+            playButton.setDisable(i > unlockedLevel);
+            if((mode.equals("Pool")|| mode.equals("Fog")) && unlockedLevel==0) {
+                playButton.setDisable(false);
+            }
 
             int finalI = i;
             playButton.setOnAction(e -> startLevel(mode, finalI));

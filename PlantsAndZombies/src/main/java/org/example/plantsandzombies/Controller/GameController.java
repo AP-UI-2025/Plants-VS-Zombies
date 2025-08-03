@@ -1,4 +1,5 @@
 package org.example.plantsandzombies.Controller;
+
 import javafx.animation.*;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -18,6 +19,7 @@ import javafx.util.Duration;
 import org.example.plantsandzombies.Model.*;
 import org.example.plantsandzombies.Model.Shoot.*;
 import org.example.plantsandzombies.Model.Zombie.*;
+
 import java.util.*;
 import java.io.IOException;
 
@@ -71,6 +73,10 @@ public class GameController {
     private Image scaredyShroomImg, scaredyShroomGif;
     private Image scaredyShroomScaredGif;
     private Image hypnoShroomImg, hypnoShroomGif;
+    private Image lilyPadImg, lilyPadGif;
+    private Image planternImg, planternGif;
+    private Image chomperImg, chomperGif, chomperAttack, chomperEat;
+
 
     private User currentUser;
     private int currentSun = 50;
@@ -94,8 +100,7 @@ public class GameController {
     private boolean initialZombiesSpawned = false;
     private Timeline initialZombieSpawner;
     private final List<MediaPlayer> activeMediaPlayers = new ArrayList<>();
-    private Image planternImg, planternGif;
-    private Image chomperImg, chomperGif,chomperAttack,chomperEat;
+
     private Pane fogLayer;
     Pane fogPane = new Pane();
 
@@ -183,6 +188,8 @@ public class GameController {
         hypnoShroomImg = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plantscard/HypnoShroom.png"));
         hypnoShroomGif = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plants/HypnoShroom.gif"));
 
+        lilyPadImg = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plantscard/LilyPad.png"));
+        lilyPadGif = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plants/LilyPad.gif"));
 
         setBackgroundBasedOnMode();
         initGrid();
@@ -239,7 +246,7 @@ public class GameController {
 
         for (int row = 0; row < 5; row++) {
             for (int col = 0; col < 10; col++) {
-                if(col==0 || col==1 || col==2 || col==3)
+                if (col == 0 || col == 1 || col == 2 || col == 3)
                     continue;
                 ImageView fogCell = new ImageView(
                         new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/fog00.png"))
@@ -248,7 +255,7 @@ public class GameController {
                 fogCell.setFitHeight(250);
 
                 fogCell.setLayoutX(col * 120);
-                fogCell.setLayoutY(100+row * 120);
+                fogCell.setLayoutY(100 + row * 120);
 
                 fogPane.getChildren().add(fogCell);
             }
@@ -356,8 +363,12 @@ public class GameController {
     private void setBackgroundBasedOnMode() {
         try {
             String imagePath;
-            if (gameMode.equals("Night") || gameMode.equals("Fog")) {
+            if (gameMode.equals("Night")) {
                 imagePath = "/org/example/plantsandzombies/images/night.jpg";
+            } else if (gameMode.equals("Fog")) {
+                imagePath = "/org/example/plantsandzombies/images/night.jpg";
+            } else if (gameMode.equals("Pool")) {
+                imagePath = "/org/example/plantsandzombies/images/day.jpg";
             } else {
                 imagePath = "/org/example/plantsandzombies/images/day.jpg";
             }
@@ -443,17 +454,29 @@ public class GameController {
         int rows = 5;
         int cols = 9;
         boolean isNightMode = "Night".equalsIgnoreCase(gameMode);
+        boolean isPoolMode = "Pool".equalsIgnoreCase(gameMode);
 
         for (int i = 0; i < rows; i++) {
             for (int j = 0; j < cols; j++) {
                 Pane cell = new Pane();
                 String color;
-                if (isNightMode) {
-                    color = (i + j) % 2 == 0 ? "#2d4a2d" : "green";
+
+                if (isPoolMode && (i == 2 || i == 3)) {
+                    ImageView water = new ImageView(
+                            new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/water.gif"))
+                    );
+                    water.setFitWidth(120);
+                    water.setFitHeight(130);
+                    cell.getChildren().add(water);
                 } else {
-                    color = (i + j) % 2 == 0 ? "green" : "#006400";
+                    if (isNightMode || isPoolMode) {
+                        color = (i + j) % 2 == 0 ? "#2d4a2d" : "green";
+                    } else {
+                        color = (i + j) % 2 == 0 ? "green" : "#006400";
+                    }
+                    cell.setStyle("-fx-background-color: " + color + "; -fx-border-color: #567d46;");
                 }
-                cell.setStyle("-fx-background-color: " + color + "; -fx-border-color: #567d46;");
+
                 cell.setPrefSize(120, 120);
                 cell.setOnMouseClicked(_ -> handleCellClick(cell));
 
@@ -461,10 +484,41 @@ public class GameController {
             }
         }
     }
+    private void showCannotPlantAlert(String message) {
+        javafx.scene.control.Alert alert = new javafx.scene.control.Alert(
+                javafx.scene.control.Alert.AlertType.INFORMATION);
+        alert.setTitle("Cannot plant here");
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
 
     private void handleCellClick(Pane cell) {
         if (selectedPlant == null) return;
-        if (!cell.getChildren().isEmpty()) return;
+        boolean isWaterCell = gameMode.equals("Pool") &&
+                GridPane.getRowIndex(cell) != null &&
+                GridPane.getRowIndex(cell) == 2;
+
+        if (isWaterCell && !selectedPlant.getName().equals("LilyPad")) {
+            boolean hasLilyPad = cell.getChildren().stream()
+                    .anyMatch(node -> node instanceof ImageView &&
+                            ((ImageView)node).getImage().equals(lilyPadGif));
+
+            if (!hasLilyPad) {
+                showCannotPlantAlert("You must plant a LilyPad first!");
+                return;
+            }
+        }
+
+        if (!isWaterCell && selectedPlant.getName().equals("LilyPad")) {
+            showCannotPlantAlert("LilyPad can only be planted on water!");
+            return;
+        }
+
+        if (!cell.getChildren().isEmpty() &&
+                !(selectedPlant.getName().equals("LilyPad") && isWaterCell)) {
+            return;
+        }
         if (currentSun < selectedPlant.getCost()) {
             javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
             alert.setTitle("Not enough Sun");
@@ -583,6 +637,11 @@ public class GameController {
                 plantImage.setFitHeight(90);
                 plantImage.setFitWidth(90);
                 startHypnotizing(cell, plantImage);
+            }
+            case "LilyPad" -> {
+                plantImage = new ImageView(lilyPadGif);
+                plantImage.setFitHeight(90);
+                plantImage.setFitWidth(90);
             }
             default -> plantImage = new ImageView(selectedPlant.getIcon());
         }
@@ -1103,8 +1162,7 @@ public class GameController {
                 digestPause.play();
             });
             eatingPause.play();
-        }
-        else if (isWallNut) {
+        } else if (isWallNut) {
             Timeline eating = new Timeline(new KeyFrame(Duration.seconds(1), _ -> {
                 int currentHealth = (int) plant.getUserData();
                 currentHealth -= 20;
@@ -1124,8 +1182,7 @@ public class GameController {
             eating.setCycleCount(Timeline.INDEFINITE);
             eating.play();
             playEatingSound();
-        }
-        else if (isPlantern) {
+        } else if (isPlantern) {
             Timeline eating = new Timeline(new KeyFrame(Duration.seconds(1), _ -> {
                 int currentHealth = (int) plant.getUserData();
                 currentHealth -= 20;
@@ -1140,8 +1197,7 @@ public class GameController {
             eating.setCycleCount(Timeline.INDEFINITE);
             eating.play();
             playEatingSound();
-        }
-        else {
+        } else {
             Timeline eating = new Timeline(new KeyFrame(Duration.seconds(1), _ -> {
                 int currentHealth = (int) plant.getUserData();
                 currentHealth -= 20;
@@ -1658,7 +1714,10 @@ public class GameController {
             currentUser.unlockPlant("DoomShroom");
             currentUser.unlockPlant("ScaredyShroom");
         }
-        if(gameMode.equals("Night") && stageNumber >= 3) {
+        if (gameMode.equals("Night") && stageNumber >= 3) {
+            currentUser.unlockPlant("LilyPad");
+        }
+        if(gameMode.equals("Pool") && stageNumber >= 3) {
             currentUser.unlockPlant("Plantern");
         }
         if (gameMode.equals("Fog") && stageNumber == 1) {
@@ -1773,7 +1832,6 @@ public class GameController {
             if (currentUser.getUnlockedPlants().contains("Plantern")) {
                 addPlantToBar("Plantern", planternImg, 0, 0, 0, 100);
             }
-
             if (currentUser.getUnlockedPlants().contains("Chomper")) {
                 addPlantToBar("Chomper", chomperImg, 0, 0, 0, 100);
             }

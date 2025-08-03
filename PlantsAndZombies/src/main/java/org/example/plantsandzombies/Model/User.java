@@ -19,6 +19,7 @@ public class User {
     private int losses = 0;
     private int stagesCompleted = 0;
     private int fogLevel = 0;
+    private int poolLevel = 0;
 
     public int getWins() {
         return wins;
@@ -67,6 +68,7 @@ public class User {
     public int getId() {
         return id;
     }
+
     public void setId(int id) {
         this.id = id;
     }
@@ -78,6 +80,8 @@ public class User {
                 return dayLevel;
             case "Night":
                 return nightLevel;
+            case "Pool":
+                return poolLevel;
             case "Fog":
                 return fogLevel;
             default:
@@ -90,6 +94,8 @@ public class User {
             dayLevel = level;
         } else if (mode.equals("Night") && level > nightLevel) {
             nightLevel = level;
+        } else if (mode.equals("Pool") && level > poolLevel) {
+            poolLevel = level;
         } else if (mode.equals("Fog") && level > fogLevel) {
             fogLevel = level;
         }
@@ -107,9 +113,11 @@ public class User {
     public String getEmail() {
         return email;
     }
+
     public int getAge() {
         return age;
     }
+
     public void setUsername(String username) {
         this.username = username;
     }
@@ -117,9 +125,11 @@ public class User {
     public void setEmail(String email) {
         this.email = email;
     }
+
     public void setAge(int age) {
         this.age = age;
     }
+
     public void setPassword(String password) {
         this.password = password;
     }
@@ -147,16 +157,16 @@ public class User {
     }
 
 
-
     public String getUnlockedPlantsCSV() {
         return String.join(",", unlockedPlants);
     }
+
 
     public void saveProgressToDB() {
         try (Connection conn = Database.connect()) {
             PreparedStatement stmt = conn.prepareStatement(
                     "UPDATE users SET unlocked_plants = ?, score = ?, current_level = ?, " +
-                            "day_level = ?, night_level = ?, fog_level = ?, " +
+                            "day_level = ?, night_level = ?,pool_level = ?, fog_level = ?,  " + // اضافه کردن pool_level
                             "current_stage = ?, wins = ?, losses = ?, stages_completed = ? WHERE id = ?"
             );
             stmt.setString(1, getUnlockedPlantsCSV());
@@ -164,12 +174,13 @@ public class User {
             stmt.setInt(3, getCurrentLevel());
             stmt.setInt(4, dayLevel);
             stmt.setInt(5, nightLevel);
-            stmt.setInt(6, fogLevel);
-            stmt.setInt(7, getCurrentStage());
-            stmt.setInt(8, getWins());
-            stmt.setInt(9, getLosses());
-            stmt.setInt(10, getStagesCompleted());
-            stmt.setInt(11, getId());
+            stmt.setInt(6, poolLevel);
+            stmt.setInt(7, fogLevel);
+            stmt.setInt(8, getCurrentStage());
+            stmt.setInt(9, getWins());
+            stmt.setInt(10, getLosses());
+            stmt.setInt(11, getStagesCompleted());
+            stmt.setInt(12, getId());
 
             int rowsUpdated = stmt.executeUpdate();
             if (rowsUpdated == 0) {
@@ -180,11 +191,10 @@ public class User {
         }
     }
 
-
     public void loadUserDataFromDB() {
         try (Connection conn = Database.connect()) {
             PreparedStatement stmt = conn.prepareStatement(
-                    "SELECT score, current_level, day_level, night_level, fog_level, " +
+                    "SELECT score, current_level, day_level, night_level,pool_level, fog_level,  " +
                             "current_stage, unlocked_plants, wins, losses, stages_completed FROM users WHERE id = ?");
             stmt.setInt(1, this.id);
             ResultSet rs = stmt.executeQuery();
@@ -193,6 +203,7 @@ public class User {
                 this.currentLevel = rs.getInt("current_level");
                 this.dayLevel = rs.getInt("day_level");
                 this.nightLevel = rs.getInt("night_level");
+                this.poolLevel = rs.getInt("pool_level");
                 this.fogLevel = rs.getInt("fog_level");
                 this.currentStage = rs.getInt("current_stage");
                 this.wins = rs.getInt("wins");
@@ -208,13 +219,6 @@ public class User {
             e.printStackTrace();
         }
     }
-
-    public void printUserStatus() {
-        System.out.println("User Status:");
-        System.out.println("Day Level: " + dayLevel);
-        System.out.println("Night Level: " + nightLevel);
-        System.out.println("Fog Level: " + fogLevel);
-        System.out.println("Unlocked Plants: " + unlockedPlants);
-    }
 }
+
 
