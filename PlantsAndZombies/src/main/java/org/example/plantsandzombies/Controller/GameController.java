@@ -7,9 +7,11 @@ import javafx.geometry.Bounds;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.effect.ColorAdjust;
+import javafx.scene.effect.DropShadow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
@@ -325,6 +327,10 @@ public class GameController {
 
     private void spawnSingleZombie() {
         int row = new Random().nextInt(5);
+        if (gameMode.equals("Pool") && (row == 2 || row == 3)) {
+            spawnWaterZombie(row);
+            return;
+        }
         Image zombieImage;
         Zombie zombie;
 
@@ -347,6 +353,9 @@ public class GameController {
         }
 
         if (zombie != null) {
+            if ((row == 2 || row == 3) && gameMode.equals("Pool")) {
+                return;
+            }
             zombie.setLayoutY(60 + row * 120);
             zombie.setLayoutX(1100);
             gamePane.getChildren().add(zombie);
@@ -354,6 +363,31 @@ public class GameController {
             zombies.add(zombie);
             moveZombie(zombie);
         }
+    }
+
+    private void spawnWaterZombie(int row) {
+        if (!gameMode.equals("Pool") || !(row == 2 || row == 3)) {
+            return;
+        }
+
+        Image zombieImage;
+        Zombie zombie;
+        double rand = Math.random();
+
+        if (rand < 0.5) {
+            zombieImage = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/snorkel.gif"));
+            zombie = new SnorkelZombie(zombieImage);
+        } else {
+            zombieImage = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/Walk2dolphin.gif"));
+            zombie = new DolphinRiderZombie(zombieImage);
+        }
+        // اضافه کردن زامبی
+        zombie.setLayoutX(0);
+        zombie.setLayoutY(0);
+
+        zombies.add(zombie);
+
+        moveZombie(zombie);
     }
 
     public void manualInitialize() {
@@ -484,6 +518,7 @@ public class GameController {
             }
         }
     }
+
     private void showCannotPlantAlert(String message) {
         javafx.scene.control.Alert alert = new javafx.scene.control.Alert(
                 javafx.scene.control.Alert.AlertType.INFORMATION);
@@ -495,166 +530,266 @@ public class GameController {
 
     private void handleCellClick(Pane cell) {
         if (selectedPlant == null) return;
-        boolean isWaterCell = gameMode.equals("Pool") &&
-                GridPane.getRowIndex(cell) != null &&
-                GridPane.getRowIndex(cell) == 2;
 
-        if (isWaterCell && !selectedPlant.getName().equals("LilyPad")) {
-            boolean hasLilyPad = cell.getChildren().stream()
-                    .anyMatch(node -> node instanceof ImageView &&
-                            ((ImageView)node).getImage().equals(lilyPadGif));
+        Integer row = GridPane.getRowIndex(cell);
+        if (row == null) row = 0;
+        boolean isWaterCell = gameMode.equals("Pool") && (row == 2 || row == 3);
 
-            if (!hasLilyPad) {
-                showCannotPlantAlert("You must plant a LilyPad first!");
-                return;
+        // 1. بررسی وجود LilyPad
+        Pane lilyPadContainer = null;
+        for (Node node : cell.getChildren()) {
+            if (node instanceof Pane container) {
+                for (Node child : container.getChildren()) {
+                    if (child instanceof ImageView imgView &&
+                            imgView.getImage().equals(lilyPadGif)) {
+                        lilyPadContainer = container;
+                        break;
+                    }
+                }
             }
         }
 
-        if (!isWaterCell && selectedPlant.getName().equals("LilyPad")) {
+        // 2. بررسی شرایط کاشت
+        if (isWaterCell && !selectedPlant.getName().equals("LilyPad") && lilyPadContainer == null) {
+            showCannotPlantAlert("You must plant a LilyPad first on water!");
+            return;
+        }
+
+        if (selectedPlant.getName().equals("LilyPad") && !isWaterCell) {
             showCannotPlantAlert("LilyPad can only be planted on water!");
             return;
         }
 
-        if (!cell.getChildren().isEmpty() &&
-                !(selectedPlant.getName().equals("LilyPad") && isWaterCell)) {
+        if (!cell.getChildren().isEmpty() && !selectedPlant.getName().equals("LilyPad") && lilyPadContainer == null) {
             return;
         }
+
+        // 3. کاشت گیاه
         if (currentSun < selectedPlant.getCost()) {
-            javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
-            alert.setTitle("Not enough Sun");
-            alert.setHeaderText(null);
-            alert.setContentText("Collect more sun honey:)");
-            alert.showAndWait();
+            showAlert("Not enough Sun", "Collect more sun honey:)");
             return;
         }
 
-        ImageView plantImage;
-        switch (selectedPlant.getName()) {
-            case "Peashooter" -> {
-                plantImage = new ImageView(peashooterGif);
-                plantImage.setFitHeight(100);
-                plantImage.setFitWidth(100);
-                startShooting(cell);
-            }
-            case "Sunflower" -> {
-                plantImage = new ImageView(sunflowerGif);
-                plantImage.setFitHeight(100);
-                plantImage.setFitWidth(100);
-                startSunProduction(cell);
-            }
-            case "Repeater" -> {
-                plantImage = new ImageView(repeaterGif);
-                plantImage.setFitHeight(100);
-                plantImage.setFitWidth(100);
-                startShootingRepeater(cell);
-            }
-            case "WallNut" -> {
-                plantImage = new ImageView(wallNutGif);
-                plantImage.setFitHeight(90);
-                plantImage.setFitWidth(90);
-                plantImage.setUserData(selectedPlant.getHealth());
-            }
-            case "SnowPea" -> {
-                plantImage = new ImageView(snowPeaGif);
-                plantImage.setFitHeight(98);
-                plantImage.setFitWidth(98);
-                startShootingSnow(cell);
-            }
-            case "CherryBomb" -> {
-                plantImage = new ImageView(cherryBombGif);
-                plantImage.setFitHeight(80);
-                plantImage.setFitWidth(80);
-                startCherryBombExplosion(cell, plantImage);
-            }
-            case "PuffShroom" -> {
-                plantImage = new ImageView(puffShroomGif);
-                plantImage.setFitHeight(90);
-                plantImage.setFitWidth(60);
-                startPuffShooting(cell);
-            }
-            case "SunShroom" -> {
-                plantImage = new ImageView(sunShroomGif);
-                plantImage.setFitHeight(60);
-                plantImage.setFitWidth(57);
-                startSunShroom(cell);
-                PauseTransition growDelay = new PauseTransition(Duration.seconds(30));
-                growDelay.setOnFinished(_ -> {
-                    plantImage.setImage(sunShroomGif);
-                    plantImage.setFitHeight(65);
-                    plantImage.setFitWidth(60);
-                    cell.getProperties().put("isBigShroom", true);
+        ImageView plantImage = createPlantImage(selectedPlant.getName(), cell);
+        if (plantImage == null) return;
 
-                    ScaleTransition grow = new ScaleTransition(Duration.seconds(1), plantImage);
-                    grow.setFromX(1);
-                    grow.setFromY(1);
-                    grow.setToX(1.5);
-                    grow.setToY(1.5);
-                    grow.play();
-
-                });
-                growDelay.play();
-            }
-            case "FumeShroom" -> {
-                plantImage = new ImageView(fumeShroomGif);
-                plantImage.setFitHeight(110);
-                plantImage.setFitWidth(100);
-                startFumeShooting(cell);
-            }
-            case "IceShroom" -> {
-                plantImage = new ImageView(iceShroomGif);
-                plantImage.setFitHeight(90);
-                plantImage.setFitWidth(90);
-                freezeAllZombies(cell, plantImage);
-            }
-            case "DoomShroom" -> {
-                plantImage = new ImageView(doomShroomGif);
-                plantImage.setFitHeight(90);
-                plantImage.setFitWidth(90);
-                startDoomShroomExplosion(cell, plantImage);
-            }
-            case "ScaredyShroom" -> {
-                plantImage = new ImageView(scaredyShroomGif);
-                plantImage.setFitHeight(110);
-                plantImage.setFitWidth(90);
-                startScaredyShooting(cell);
-                checkScaredyShroomFear(cell, plantImage);
-            }
-            case "Plantern" -> {
-                plantImage = new ImageView(planternGif);
-                plantImage.setFitHeight(100);
-                plantImage.setFitWidth(100);
-                clearFogAroundCell(cell);
-            }
-            case "Chomper" -> {
-                plantImage = new ImageView(chomperGif);
-                plantImage.setFitHeight(140);
-                plantImage.setFitWidth(150);
-                startChomperEating(cell);
-            }
-
-            case "HypnoShroom" -> {
-                plantImage = new ImageView(hypnoShroomGif);
-                plantImage.setFitHeight(90);
-                plantImage.setFitWidth(90);
-                startHypnotizing(cell, plantImage);
-            }
-            case "LilyPad" -> {
-                plantImage = new ImageView(lilyPadGif);
-                plantImage.setFitHeight(90);
-                plantImage.setFitWidth(90);
-            }
-            default -> plantImage = new ImageView(selectedPlant.getIcon());
+        if (lilyPadContainer != null) {
+            // کاشت روی LilyPad موجود
+            plantImage.setLayoutX((lilyPadContainer.getWidth() - plantImage.getFitWidth()) / 2);
+            plantImage.setLayoutY((lilyPadContainer.getHeight() - plantImage.getFitHeight()) / 2 - 25);
+            lilyPadContainer.getChildren().add(plantImage);
         }
-
-        if (plantImage != null) {
-            plantImage.setLayoutX((cell.getPrefWidth() - plantImage.getFitWidth()) / 2);
-            plantImage.setLayoutY((cell.getPrefHeight() - plantImage.getFitHeight()) / 2);
+        else if (selectedPlant.getName().equals("LilyPad")) {
+            // ایجاد LilyPad جدید
+            Pane lilyPadPane = new Pane();
+            plantImage.setLayoutX((cell.getWidth() - plantImage.getFitWidth()) / 2);
+            plantImage.setLayoutY((cell.getHeight() - plantImage.getFitHeight()) / 2);
+            lilyPadPane.getChildren().add(plantImage);
+            cell.getChildren().add(lilyPadPane);
+        }
+        else {
+            // کاشت عادی
             cell.getChildren().add(plantImage);
         }
 
         currentSun -= selectedPlant.getCost();
         updateSunCounter();
-        System.out.println("Clicked on grid cell. Selected plant: " + (selectedPlant == null ? "null" : selectedPlant.getName()));
+    }
+
+
+    private ImageView createPlantImage(String plantName, Pane cell) {
+        ImageView plantImage;
+        switch (plantName) {
+            case "Peashooter":
+                plantImage = new ImageView(peashooterGif);
+                plantImage.setFitHeight(100);
+                plantImage.setFitWidth(100);
+                startShooting(cell);
+                break;
+
+            case "Sunflower":
+                plantImage = new ImageView(sunflowerGif);
+                plantImage.setFitHeight(100);
+                plantImage.setFitWidth(100);
+                startSunProduction(cell);
+                break;
+
+            case "Repeater":
+                plantImage = new ImageView(repeaterGif);
+                plantImage.setFitHeight(100);
+                plantImage.setFitWidth(100);
+                startShootingRepeater(cell);
+                break;
+
+            case "WallNut":
+                plantImage = new ImageView(wallNutGif);
+                plantImage.setFitHeight(90);
+                plantImage.setFitWidth(90);
+                plantImage.setUserData(selectedPlant.getHealth());
+                break;
+
+            case "SnowPea":
+                plantImage = new ImageView(snowPeaGif);
+                plantImage.setFitHeight(98);
+                plantImage.setFitWidth(98);
+                startShootingSnow(cell);
+                break;
+
+            case "CherryBomb":
+                plantImage = new ImageView(cherryBombGif);
+                plantImage.setFitHeight(80);
+                plantImage.setFitWidth(80);
+                startCherryBombExplosion(cell, plantImage);
+                break;
+
+            case "PuffShroom":
+                plantImage = new ImageView(puffShroomGif);
+                plantImage.setFitHeight(90);
+                plantImage.setFitWidth(60);
+                startPuffShooting(cell);
+                break;
+
+            case "SunShroom":
+                ImageView sunShroomImage = new ImageView(sunShroomGif);  // متغیر نهایی
+                sunShroomImage.setFitHeight(60);
+                sunShroomImage.setFitWidth(57);
+                startSunShroom(cell);
+
+                PauseTransition growDelay = new PauseTransition(Duration.seconds(30));
+                growDelay.setOnFinished(_ -> {
+                    sunShroomImage.setImage(sunShroomGif);
+                    sunShroomImage.setFitHeight(65);
+                    sunShroomImage.setFitWidth(60);
+                    cell.getProperties().put("isBigShroom", true);
+
+                    ScaleTransition grow = new ScaleTransition(Duration.seconds(1), sunShroomImage);
+                    grow.setFromX(1);
+                    grow.setFromY(1);
+                    grow.setToX(1.5);
+                    grow.setToY(1.5);
+                    grow.play();
+                });
+                growDelay.play();
+                plantImage = sunShroomImage;
+                break;
+
+            case "FumeShroom":
+                plantImage = new ImageView(fumeShroomGif);
+                plantImage.setFitHeight(110);
+                plantImage.setFitWidth(100);
+                startFumeShooting(cell);
+                break;
+
+            case "IceShroom":
+                plantImage = new ImageView(iceShroomGif);
+                plantImage.setFitHeight(90);
+                plantImage.setFitWidth(90);
+                freezeAllZombies(cell, plantImage);
+                break;
+
+            case "DoomShroom":
+                plantImage = new ImageView(doomShroomGif);
+                plantImage.setFitHeight(90);
+                plantImage.setFitWidth(90);
+                startDoomShroomExplosion(cell, plantImage);
+                break;
+
+            case "ScaredyShroom":
+                plantImage = new ImageView(scaredyShroomGif);
+                plantImage.setFitHeight(110);
+                plantImage.setFitWidth(90);
+                startScaredyShooting(cell);
+                checkScaredyShroomFear(cell, plantImage);
+                break;
+
+            case "Plantern":
+                plantImage = new ImageView(planternGif);
+                plantImage.setFitHeight(100);
+                plantImage.setFitWidth(100);
+                clearFogAroundCell(cell);
+                break;
+
+            case "Chomper":
+                plantImage = new ImageView(chomperGif);
+                plantImage.setFitHeight(140);
+                plantImage.setFitWidth(150);
+                startChomperEating(cell);
+                break;
+
+            case "HypnoShroom":
+                plantImage = new ImageView(hypnoShroomGif);
+                plantImage.setFitHeight(90);
+                plantImage.setFitWidth(90);
+                startHypnotizing(cell, plantImage);
+                break;
+
+            case "LilyPad":
+                plantImage = new ImageView(lilyPadGif);
+                plantImage.setFitHeight(90);
+                plantImage.setFitWidth(90);
+                plantImage.setUserData(selectedPlant.getHealth());
+
+                // افکت موج برای LilyPad
+                Timeline waveEffect = new Timeline(
+                        new KeyFrame(Duration.seconds(0), new KeyValue(plantImage.scaleYProperty(), 1)),
+                        new KeyFrame(Duration.seconds(0.5), new KeyValue(plantImage.scaleYProperty(), 0.95)),
+                        new KeyFrame(Duration.seconds(1), new KeyValue(plantImage.scaleYProperty(), 1))
+                );
+                waveEffect.setCycleCount(Timeline.INDEFINITE);
+                waveEffect.play();
+                plantImage.getProperties().put("waveEffect", waveEffect);
+                break;
+            default:
+                return new ImageView(selectedPlant.getIcon());
+
+        }
+        return plantImage;
+    }
+
+    private void positionPlantOnCell(ImageView plantImage, Pane cell, boolean isWaterCell) {
+        double centerX = (cell.getWidth() - plantImage.getFitWidth()) / 2;
+        double centerY = (cell.getHeight() - plantImage.getFitHeight()) / 2;
+
+        plantImage.setLayoutX(centerX);
+        plantImage.setLayoutY(centerY);
+
+        // تنظیمات اضافی برای گیاهان روی آب
+        if (isWaterCell) {
+            plantImage.setLayoutY(centerY - 15);
+        }
+    }
+
+    private void adjustPlantOnLilyPad(ImageView plantImage, Pane cell) {
+        // پیدا کردن LilyPad در سلول
+        Optional<Node> lilyPad = cell.getChildren().stream()
+                .filter(node -> node instanceof ImageView &&
+                        ((ImageView) node).getImage().equals(lilyPadGif))
+                .findFirst();
+
+        if (lilyPad.isPresent()) {
+            // تنظیم موقعیت گیاه نسبت به LilyPad
+            plantImage.setLayoutY(plantImage.getLayoutY() - 25); // بالاتر از LilyPad
+            plantImage.toFront(); // گیاه باید بالای LilyPad باشد
+
+            // تنظیم شفافیت برای گیاهان روی آب
+            plantImage.setOpacity(0.95);
+
+            // تنظیم سایه برای ایجاد عمق
+            DropShadow shadow = new DropShadow();
+            shadow.setRadius(5);
+            shadow.setOffsetY(3);
+            plantImage.setEffect(shadow);
+        }
+    }
+
+
+    private void showAlert(String title, String message) {
+        javafx.scene.control.Alert alert = new javafx.scene.control.Alert(
+                javafx.scene.control.Alert.AlertType.INFORMATION);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
     }
 
     private void freezeAllZombies(Pane cell, ImageView plantImage) {
@@ -1016,6 +1151,7 @@ public class GameController {
         }
     }
 
+
     private void startNextWave() {
         if (!initialZombiesSpawned) return;
         updateStageAndWaveLabels();
@@ -1052,6 +1188,21 @@ public class GameController {
     }
 
     private void moveZombie(Zombie zombie) {
+        int row = (int) ((zombie.getLayoutY() - 60) / 120);
+
+        if ((zombie instanceof SnorkelZombie || zombie instanceof DolphinRiderZombie) &&
+                !(row == 2 || row == 3)) {
+            gamePane.getChildren().remove(zombie);
+            zombies.remove(zombie);
+            return;
+        }
+
+        if (!(zombie instanceof SnorkelZombie || zombie instanceof DolphinRiderZombie) &&
+                (row == 2 || row == 3) && gameMode.equals("Pool")) {
+            gamePane.getChildren().remove(zombie);
+            zombies.remove(zombie);
+            return;
+        }
         if (gameMode.equals("Fog")) {
             gameGrid.toBack();
             zombie.toFront();
@@ -1094,23 +1245,36 @@ public class GameController {
         int zombieRow = (int) ((zombie.getLayoutY() - 60) / 120);
 
         for (Node node : gameGrid.getChildren()) {
-            if (node instanceof Pane pane && !pane.getChildren().isEmpty()) {
-                Integer plantRow = GridPane.getRowIndex(pane);
+            if (node instanceof Pane cell && !cell.getChildren().isEmpty()) {
+                Integer plantRow = GridPane.getRowIndex(cell);
                 if (plantRow == null) plantRow = 0;
 
                 if (zombieRow != plantRow) continue;
 
-                Node plant = pane.getChildren().getFirst();
+                // بررسی همه گره‌های داخل سلول
+                for (Node plantNode : cell.getChildren()) {
+                    Node plantToCheck = plantNode;
 
-                double zombieX = zombie.getLayoutX();
-                double plantX = plant.getParent().getLayoutX() + plant.getLayoutX();
-
-                if (isNear(zombieX, plantX)) {
-                    if (!zombie.isAttacking()) {
-                        zombie.setAttacking(true);
-                        startEating(zombie, pane, plant);
+                    // اگر گیاه روی LilyPad باشد
+                    if (plantNode instanceof Pane) {
+                        Pane container = (Pane) plantNode;
+                        if (!container.getChildren().isEmpty()) {
+                            plantToCheck = container.getChildren().get(0);
+                        }
                     }
-                    return;
+
+                    if (plantToCheck instanceof ImageView) {
+                        double zombieX = zombie.getLayoutX();
+                        double plantX = cell.getLayoutX() + plantToCheck.getLayoutX();
+
+                        if (isNear(zombieX, plantX)) {
+                            if (!zombie.isAttacking()) {
+                                zombie.setAttacking(true);
+                                startEating(zombie, cell, plantToCheck);
+                            }
+                            return;
+                        }
+                    }
                 }
             }
         }
@@ -1713,18 +1877,18 @@ public class GameController {
         if (gameMode.equals("Night") && stageNumber == 2) {
             currentUser.unlockPlant("DoomShroom");
             currentUser.unlockPlant("ScaredyShroom");
+            currentUser.unlockPlant("HypnoShroom");
+
         }
         if (gameMode.equals("Night") && stageNumber >= 3) {
             currentUser.unlockPlant("LilyPad");
         }
-        if(gameMode.equals("Pool") && stageNumber >= 3) {
+        if (gameMode.equals("Pool") && stageNumber >= 3) {
             currentUser.unlockPlant("Plantern");
         }
+
         if (gameMode.equals("Fog") && stageNumber == 1) {
             currentUser.unlockPlant("Chomper");
-        }
-        if (gameMode.equals("Fog") && stageNumber == 2) {
-            currentUser.unlockPlant("HypnoShroom");
         }
 
 
@@ -1826,17 +1990,23 @@ public class GameController {
             if (currentUser.getUnlockedPlants().contains("ScaredyShroom")) {
                 addPlantToBar("ScaredyShroom", scaredyShroomImg, 0, 2, 20, 120);
             }
+            if (currentUser.getUnlockedPlants().contains("HypnoShroom")) {
+                addPlantToBar("HypnoShroom", hypnoShroomImg, 0, 0, 0, 100);
+            }
         }
 
         if (gameMode.equals("Fog")) {
             if (currentUser.getUnlockedPlants().contains("Plantern")) {
                 addPlantToBar("Plantern", planternImg, 0, 0, 0, 100);
             }
-            if (currentUser.getUnlockedPlants().contains("Chomper")) {
-                addPlantToBar("Chomper", chomperImg, 0, 0, 0, 100);
-            }
-            if (currentUser.getUnlockedPlants().contains("HypnoShroom")) {
-                addPlantToBar("HypnoShroom", hypnoShroomImg, 0, 0, 0, 100);
+        }
+        if (currentUser.getUnlockedPlants().contains("Chomper")) {
+            addPlantToBar("Chomper", chomperImg, 0, 0, 0, 100);
+        }
+
+        if (gameMode.equals("Pool")) {
+            if (currentUser.getUnlockedPlants().contains("LilyPad")) {
+                addPlantToBar("LilyPad", lilyPadImg, 0, 0, 0, 100);
             }
         }
 
@@ -1993,7 +2163,6 @@ public class GameController {
 
         PauseTransition delay = new PauseTransition(Duration.seconds(1));
         delay.setOnFinished(_ -> {
-            // انیمیشن انفجار نهایی
             ImageView finalExplosion = new ImageView(new Image(getClass().getResourceAsStream(
                     "/org/example/plantsandzombies/plants/Boom.gif")));
             finalExplosion.setFitWidth(150);
@@ -2005,7 +2174,6 @@ public class GameController {
             cell.getChildren().remove(plantImage);
             cell.getChildren().remove(explosionImage);
 
-            // نابود کردن زامبی‌ها در محدوده
             destroyZombiesInRange(cell);
             playExplosionSound();
 
@@ -2042,8 +2210,8 @@ public class GameController {
     private void showCherryBombDeath(Zombie z) {
         Image charredZombie = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/deadZombie.gif"));
         z.setImage(charredZombie);
-        z.setFitWidth(190);
-        z.setFitHeight(120);
+        z.setFitWidth(250);
+        z.setFitHeight(200);
 
         FadeTransition fadeOut = new FadeTransition(Duration.seconds(1), z);
         fadeOut.setFromValue(1.0);

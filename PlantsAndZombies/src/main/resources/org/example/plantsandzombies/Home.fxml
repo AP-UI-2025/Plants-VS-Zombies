@@ -10,15 +10,11 @@
 
 <AnchorPane prefHeight="725.0" prefWidth="1164.0" style="-fx-background-color: #3a3a3a;" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.plantsandzombies.Controller.HomeController">
     <children>
-      <ImageView fitHeight="193.0" fitWidth="158.0" layoutX="992.0" layoutY="68.0">
-         <image>
-            <Image url="@images/grave.jpg" />
-         </image>
-      </ImageView>
-        <Label fx:id="welcomeLabel" layoutX="20" layoutY="20" style="-fx-font-size: 18; -fx-text-fill: white;" />
-
-        <HBox fx:id="levelsBox" alignment="CENTER" layoutX="250" layoutY="345" spacing="40" visible="false" />
-
+        <ImageView fitHeight="193.0" fitWidth="158.0" layoutX="992.0" layoutY="68.0">
+            <image>
+                <Image url="@images/grave.jpg" />
+            </image>
+        </ImageView>
         <ImageView fitHeight="193.0" fitWidth="158.0" layoutX="609.0" layoutY="68.0">
             <image>
                 <Image url="@images/grave.jpg" />
@@ -39,44 +35,49 @@
                 <Image url="@images/grave.jpg" />
             </image>
         </ImageView>
+        <ImageView fitHeight="193.0" fitWidth="158.0" layoutX="804.0" layoutY="68.0">
+            <image>
+                <Image url="@images/grave.jpg" />
+            </image>
+        </ImageView>
 
-        <!-- دکمه‌های بالا -->
-        <Button fx:id="btnDayMode" layoutX="62.0" layoutY="54.0" onAction="#handleDayMode" prefHeight="27.0" prefWidth="94.0" text="Day🌞">
+        <Label fx:id="welcomeLabel" layoutX="20" layoutY="20" style="-fx-font-size: 18; -fx-text-fill: #f8d485; -fx-font-weight: bold; -fx-effect: dropshadow(gaussian, #5a3d1e, 5, 0.5, 0, 1);" />
+
+        <HBox fx:id="levelsBox" alignment="CENTER" layoutX="250" layoutY="345" spacing="40" visible="false" />
+
+        <Button fx:id="btnDayMode" layoutX="54.0" layoutY="54.0" onAction="#handleDayMode" prefHeight="35.0" prefWidth="110.0" style="-fx-background-color: #f8d485; -fx-background-radius: 15; -fx-border-color: #5a3d1e; -fx-border-width: 3; -fx-border-radius: 15; -fx-text-fill: #5a3d1e; -fx-font-weight: bold; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 5, 0.5, 0, 1);" text="Day Mode 🌞">
             <font>
-                <Font name="Copperplate Gothic Light" size="13.0" />
+                <Font name="Cooper Black" size="14.0" />
             </font>
         </Button>
 
-        <Button fx:id="btnNightMode" layoutX="254.0" layoutY="54.0" onAction="#handleNightMode" prefHeight="27.0" prefWidth="94.0" text="Night🌙">
+        <Button fx:id="btnNightMode" layoutX="236.0" layoutY="56.0" onAction="#handleNightMode" prefHeight="35.0" prefWidth="130.0" style="-fx-background-color: #7a9cc6; -fx-background-radius: 15; -fx-border-color: #2a3d5a; -fx-border-width: 3; -fx-border-radius: 15; -fx-text-fill: #e6e6fa; -fx-font-weight: bold; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 5, 0.5, 0, 1);" text="Night Mode 🌙">
             <font>
-                <Font name="Copperplate Gothic Light" size="13.0" />
+                <Font name="Cooper Black" size="14.0" />
             </font>
         </Button>
 
-        <Button fx:id="btnSettings" layoutX="1024.0" layoutY="56.0" onAction="#handleSettings" prefHeight="23.0" prefWidth="94.0" text="Setting">
+        <Button fx:id="Poolmade" layoutX="437.0" layoutY="56.0" onAction="#handlePoolMode" prefHeight="35.0" prefWidth="130.0" style="-fx-background-color: #6bb8d6; -fx-background-radius: 15; -fx-border-color: #1a4a6a; -fx-border-width: 3; -fx-border-radius: 15; -fx-text-fill: #e6f7ff; -fx-font-weight: bold; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 5, 0.5, 0, 1);" text="Pool Mode 💧">
             <font>
-                <Font name="Copperplate Gothic Light" size="13.0" />
+                <Font name="Cooper Black" size="14.0" />
             </font>
         </Button>
-      <ImageView fitHeight="193.0" fitWidth="158.0" layoutX="804.0" layoutY="68.0">
-         <image>
-            <Image url="@images/grave.jpg" />
-         </image>
-      </ImageView>
-      <Button fx:id="Poolmade" layoutX="455.0" layoutY="54.0" onAction="#handlePoolMode" prefHeight="27.0" prefWidth="94.0" text="Pool💧">
-         <font>
-            <Font name="Copperplate Gothic Light" size="13.0" />
-         </font>
-      </Button>
-      <Button fx:id="Fogmade" layoutX="641.0" layoutY="54.0" onAction="#handleFogMode" prefHeight="27.0" prefWidth="94.0" text="Fog☁️">
-         <font>
-            <Font name="Copperplate Gothic Light" size="13.0" />
-         </font>
-      </Button>
 
-        <Button fx:id="btnScores" layoutX="822.0" layoutY="56.0" onAction="#handleScoreTable" prefHeight="23.0" prefWidth="122.0" text="Scoreboard 📊">
+        <Button fx:id="Fogmade" layoutX="623.0" layoutY="54.0" onAction="#handleFogMode" prefHeight="35.0" prefWidth="130.0" style="-fx-background-color: #b8b8b8; -fx-background-radius: 15; -fx-border-color: #5a5a5a; -fx-border-width: 3; -fx-border-radius: 15; -fx-text-fill: #3a3a3a; -fx-font-weight: bold; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 5, 0.5, 0, 1);" text="Fog Mode ☁️">
             <font>
-                <Font name="Copperplate Gothic Light" size="13.0" />
+                <Font name="Cooper Black" size="14.0" />
+            </font>
+        </Button>
+
+        <Button fx:id="btnSettings" layoutX="1024.0" layoutY="56.0" onAction="#handleSettings" prefHeight="35.0" prefWidth="110.0" style="-fx-background-color: #a5d6a7; -fx-background-radius: 15; -fx-border-color: #2e7d32; -fx-border-width: 3; -fx-border-radius: 15; -fx-text-fill: #1b5e20; -fx-font-weight: bold; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 5, 0.5, 0, 1);" text="Settings ⚙️">
+            <font>
+                <Font name="Cooper Black" size="14.0" />
+            </font>
+        </Button>
+
+        <Button fx:id="btnScores" layoutX="822.0" layoutY="56.0" onAction="#handleScoreTable" prefHeight="35.0" prefWidth="130.0" style="-fx-background-color: #ffcc80; -fx-background-radius: 15; -fx-border-color: #e65100; -fx-border-width: 3; -fx-border-radius: 15; -fx-text-fill: #bf360c; -fx-font-weight: bold; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 5, 0.5, 0, 1);" text="Scoreboard 📊">
+            <font>
+                <Font name="Cooper Black" size="14.0" />
             </font>
         </Button>
     </children>

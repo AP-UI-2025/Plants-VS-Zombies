@@ -9,6 +9,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.text.Font?>
 
 <StackPane fx:id="gameRoot" prefHeight="768" prefWidth="1400" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.plantsandzombies.Controller.GameController">
 
@@ -17,7 +18,11 @@
 
     <AnchorPane fx:id="gamePane" prefHeight="838.0" prefWidth="1466.0">
         <GridPane fx:id="gameGrid" layoutX="122.0" layoutY="156.0" prefHeight="670.0" prefWidth="1118.0" AnchorPane.bottomAnchor="-58.0" AnchorPane.leftAnchor="122.0" AnchorPane.rightAnchor="236.0" AnchorPane.topAnchor="156.0" />
-        <Button fx:id="btnBack" layoutX="1373.0" layoutY="6.0" onAction="#handleBack" text="← Back" />
+        <Button fx:id="btnBack" layoutX="1373.0" layoutY="6.0" onAction="#handleBack" prefHeight="40.0" prefWidth="120.0" style="-fx-background-color: white; -fx-background-radius: 20; -fx-border-color: green; -fx-border-width: 3; -fx-border-radius: 20; -fx-text-fill: #5d4037; -fx-font-weight: bold; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 5, 0.5, 0, 1);" text="← Back to Menu">
+            <font>
+                <Font name="Cooper Black" size="16.0" />
+            </font>
+        </Button>
 
 
         <HBox fx:id="plantBar" alignment="CENTER" layoutX="106.0" prefHeight="95.0" prefWidth="23.0" spacing="15" style="-fx-background-color: linear-gradient(to bottom, #8B4513 0%, #A0522D 50%, #8B4513 100%); -fx-border-color: #5D2906; -fx-border-width: 4.5; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.8), 10, 0, 0, 0);">
