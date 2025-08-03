@@ -587,6 +587,7 @@ public class GameController {
                 plantImage = new ImageView(hypnoShroomGif);
                 plantImage.setFitHeight(90);
                 plantImage.setFitWidth(90);
+                startHypnotizing(cell, plantImage);
             }
             default -> plantImage = new ImageView(selectedPlant.getIcon());
         }
@@ -1232,7 +1233,6 @@ public class GameController {
             Integer rowIndex = GridPane.getRowIndex(cell);
             final int rowIndexFinal = (rowIndex == null) ? 0 : rowIndex;
 
-            // پیدا کردن زامبی‌های نزدیک (در محدوده 3 خانه)
             List<Zombie> nearbyZombies = zombies.stream()
                     .filter(z -> {
                         int zombieRow = (int) ((z.getLayoutY() - 60) / 120);
@@ -1281,15 +1281,13 @@ public class GameController {
 
     private boolean isZombieNear(Pane cell, Zombie zombie) {
         Bounds cellBounds = cell.localToScene(cell.getBoundsInLocal());
-        double cellRightEdge = cellBounds.getMaxX(); // لبه راست سلول گیاه
+        double cellRightEdge = cellBounds.getMaxX();
 
         Bounds zombieBounds = zombie.localToScene(zombie.getBoundsInLocal());
-        double zombieX = zombieBounds.getMinX(); // موقعیت X زامبی
+        double zombieX = zombieBounds.getMinX();
 
-        // فاصله زامبی از گیاه (بر حسب تعداد خانه‌ها)
         double distance = (zombieX - cellRightEdge) / 120;
 
-        // اگر زامبی در maxCells خانه جلوتر باشد
         return distance <= 3 && distance >= 0;
     }
 
@@ -2153,22 +2151,7 @@ public class GameController {
         gamePane.getChildren().remove(mower);
     }
 
-    private boolean isZombieVisible(Pane plantCell, Zombie zombie) {
-        if (!gameMode.equals("Fog")) return true;
-
-        Bounds plantBounds = plantCell.localToScene(plantCell.getBoundsInLocal());
-        double plantRightEdge = plantBounds.getMaxX();
-
-        Bounds zombieBounds = zombie.localToScene(zombie.getBoundsInLocal());
-        double zombieX = zombieBounds.getMinX();
-
-        // فقط زامبی‌های در محدوده 3 خانه جلوتر دیده می‌شوند
-        return zombieX < plantRightEdge + (3 * 120) && zombieX > plantRightEdge;
-    }
-
-
     private void startChomperEating(Pane cell) {
-        // استفاده از آرایه برای دور زدن محدودیت final/effectively final
         final Zombie[] closestZombieHolder = new Zombie[1];
 
         Timeline checkForZombies = new Timeline(new KeyFrame(Duration.seconds(0.5), event -> {
@@ -2191,35 +2174,28 @@ public class GameController {
             }
 
             if (closestZombieHolder[0] != null) {
-                // متوقف کردن تایمر بررسی
                 Timeline timeline = (Timeline) event.getSource();
                 timeline.stop();
 
-                // شروع فرآیند خوردن
                 ImageView plant = (ImageView) cell.getChildren().getFirst();
                 plant.setImage(chomperAttack);
 
-                // متوقف کردن زامبی
                 closestZombieHolder[0].setAttacking(true);
                 closestZombieHolder[0].setSpeed(0);
 
-                // انیمیشن خوردن
-                PauseTransition eatingPause = new PauseTransition(Duration.seconds(1));
+                PauseTransition eatingPause = new PauseTransition(Duration.seconds(4));
                 eatingPause.setOnFinished(e -> {
                     plant.setImage(chomperEat);
 
-                    // کشتن زامبی
                     closestZombieHolder[0].takeDamage(500);
                     showZombieDeath(closestZombieHolder[0]);
                     zombies.remove(closestZombieHolder[0]);
                     killedZombies++;
 
-                    // تاخیر قبل از بازگشت به حالت عادی
                     PauseTransition digestPause = new PauseTransition(Duration.seconds(20));
                     digestPause.setOnFinished(e2 -> {
                         plant.setImage(chomperGif);
 
-                        // شروع مجدد بررسی برای زامبی‌های جدید
                         startChomperEating(cell);
                     });
                     digestPause.play();
@@ -2235,16 +2211,13 @@ public class GameController {
     private void clearFogAroundCell(Pane cell) {
         if (!gameMode.equals("Fog")) return;
 
-        // محاسبه موقعیت سلول در صفحه
         Bounds cellBounds = cell.localToScene(cell.getBoundsInLocal());
         double centerX = cellBounds.getMinX() + cellBounds.getWidth() / 2;
         double centerY = cellBounds.getMinY() + cellBounds.getHeight() / 2;
-        double radius = 200; // شعاع حذف مه
+        double radius = 200;
 
-        // ایجاد لیست موقت برای جلوگیری از ConcurrentModificationException
         List<Node> fogNodesToRemove = new ArrayList<>();
 
-        // پیدا کردن تمام تصاویر مه که باید حذف شوند
         for (Node node : fogPane.getChildren()) {
             if (node instanceof ImageView) {
                 Bounds nodeBounds = node.localToScene(node.getBoundsInLocal());
@@ -2259,13 +2232,86 @@ public class GameController {
             }
         }
 
-        // حذف تصاویر مه
         fogPane.getChildren().removeAll(fogNodesToRemove);
 
 
         for (Node node : cell.getChildren()) {
             if (node instanceof ImageView) {
                 node.getProperties().put("isPlantern", true);
+            }
+        }
+    }
+
+    private void startHypnotizing(Pane cell, ImageView plantImage) {
+        Timeline hypnoChecker = new Timeline(new KeyFrame(Duration.seconds(0.3), event -> {
+            Integer row = GridPane.getRowIndex(cell);
+            if (row == null) row = 0;
+
+            for (Zombie zombie : new ArrayList<>(zombies)) {
+                int zombieRow = (int) ((zombie.getLayoutY() - 60) / 120);
+
+                if (zombieRow == row && !zombie.isDead() && !zombie.isHypnotized() &&
+                        zombie.getBoundsInParent().intersects(cell.getBoundsInParent())) {
+
+                    hypnotizeZombie(zombie);
+
+                    cell.getChildren().remove(plantImage);
+                    return;
+                }
+            }
+        }));
+        hypnoChecker.setCycleCount(Timeline.INDEFINITE);
+        hypnoChecker.play();
+
+        plantImage.getProperties().put("hypnoChecker", hypnoChecker);
+    }
+
+    private void hypnotizeZombie(Zombie zombie) {
+        zombie.setHypnotized(true);
+
+        ColorAdjust purpleEffect = new ColorAdjust();
+        purpleEffect.setHue(0.7564);
+        zombie.setEffect(purpleEffect);
+        zombie.setScaleX(-1);
+
+        double originalSpeed = zombie.getSpeed();
+        double hypnoSpeed = originalSpeed * 1.5;
+        zombie.setSpeed(hypnoSpeed);
+
+        // معکوس کردن جهت حرکت
+        Timeline originalMovement = (Timeline) zombie.getProperties().get("movementTimeline");
+        if (originalMovement != null) {
+            originalMovement.stop();
+        }
+
+        // ایجاد حرکت معکوس
+        Timeline reversedMovement = new Timeline(new KeyFrame(Duration.millis(20), e -> {
+            zombie.setLayoutX(zombie.getLayoutX() + zombie.getSpeed()); // حرکت به راست
+
+            if (zombie.getLayoutX() > 1400) {
+                gamePane.getChildren().remove(zombie);
+                zombies.remove(zombie);
+            }
+
+            checkHypnoZombieCollisions(zombie);
+        }));
+        reversedMovement.setCycleCount(Timeline.INDEFINITE);
+        reversedMovement.play();
+
+        zombie.getProperties().put("movementTimeline", reversedMovement);
+    }
+
+    private void checkHypnoZombieCollisions(Zombie hypnoZombie) {
+        for (Zombie zombie : new ArrayList<>(zombies)) {
+            if (!zombie.isHypnotized() && !zombie.isDead() &&
+                    zombie.getBoundsInParent().intersects(hypnoZombie.getBoundsInParent())) {
+
+                zombie.takeDamage(10);
+
+                if (zombie.isDead()) {
+                    showZombieDeath(zombie);
+                    zombies.remove(zombie);
+                }
             }
         }
     }

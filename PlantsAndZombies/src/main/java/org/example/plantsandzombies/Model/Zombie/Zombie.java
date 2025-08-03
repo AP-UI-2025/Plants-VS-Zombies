@@ -8,6 +8,7 @@ public class Zombie extends ImageView {
     private double speed;
     private boolean isAttacking;
     private double originalSpeed;
+    private boolean hypnotized = false;
 
 
     public Zombie(Image image, int health, double speed) {
@@ -52,5 +53,14 @@ public class Zombie extends ImageView {
 
     public double getOriginalSpeed() {
         return originalSpeed;
+    }
+
+
+    public boolean isHypnotized() {
+        return hypnotized;
+    }
+
+    public void setHypnotized(boolean hypnotized) {
+        this.hypnotized = hypnotized;
     }
 }
