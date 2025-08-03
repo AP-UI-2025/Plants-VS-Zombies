@@ -1,7 +1,5 @@
 package org.example.plantsandzombies.Controller;
-
 import javafx.animation.*;
-import javafx.beans.property.SimpleBooleanProperty;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Bounds;
@@ -15,8 +13,6 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.media.MediaPlayer;
-import javafx.scene.paint.Color;
-import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import org.example.plantsandzombies.Model.*;
@@ -101,7 +97,6 @@ public class GameController {
     private Image planternImg, planternGif;
     private Image chomperImg, chomperGif,chomperAttack,chomperEat;
     private Pane fogLayer;
-    private ImageView fogOverlay; // تصویر مه برای حالت Fog
     Pane fogPane = new Pane();
 
 
@@ -267,7 +262,7 @@ public class GameController {
             return;
         }
 
-        int batchSize = 2 + currentWave; // موج اول: 3 زامبی، موج دوم: 4 زامبی و ...
+        int batchSize = 2 + currentWave;
 
         for (int i = 0; i < batchSize && zombiesSpawnedInWave < zombiesInCurrentWave; i++) {
             spawnSingleZombie();
@@ -387,9 +382,9 @@ public class GameController {
 
     public void setLevel(int stage) {
         this.stageNumber = stage;
-        this.waveCount = Math.min(3, stageNumber); // تعداد موج‌ها برابر با شماره مرحله (حداکثر ۳)
+        this.waveCount = Math.min(3, stageNumber);
         updateStageAndWaveLabels();
-        // محاسبه تعداد کل زامبی‌ها بر اساس تعداد موج‌ها
+
         this.totalZombiesToSpawn = 0;
         for (int wave = 1; wave <= waveCount; wave++) {
             this.totalZombiesToSpawn += 7 + wave * 3; // تعداد زامبی‌ها در هر موج
