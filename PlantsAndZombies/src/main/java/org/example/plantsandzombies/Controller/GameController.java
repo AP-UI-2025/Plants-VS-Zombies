@@ -195,7 +195,7 @@ public class GameController {
         lilyPadImg = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plantscard/LilyPad.png"));
         lilyPadGif = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plants/LilyPad.gif"));
 
-        JalapenoImg= new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plantscard/Jalapeno.png"));
+        JalapenoImg = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plantscard/Jalapeno.png"));
         JalapenoGif = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plants/Jalapeno.gif"));
         JalapenoFireGif = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plants/JalapenoAttack.gif"));
 
@@ -365,7 +365,7 @@ public class GameController {
             if ((row == 2 || row == 3) && gameMode.equals("Pool")) {
                 return;
             }
-            zombie.setLayoutY(row * 120+60);
+            zombie.setLayoutY(row * 120 + 60);
             zombie.setLayoutX(1100);
             gamePane.getChildren().add(zombie);
             zombie.toFront();
@@ -388,7 +388,7 @@ public class GameController {
             zombieImage = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/Walk2dolphin.gif"));
             zombie = new DolphinRiderZombie(zombieImage);
         }
-        zombie.setLayoutY(row * 120-30);
+        zombie.setLayoutY(row * 120 - 30);
         zombie.setLayoutX(1100);
 
         gamePane.getChildren().add(zombie);
@@ -514,7 +514,7 @@ public class GameController {
                 } else {
                     if (isNightMode || isPoolMode) {
                         color = (i + j) % 2 == 0 ? "#2d4a2d" : "green";
-                    } else  {
+                    } else {
                         color = (i + j) % 2 == 0 ? "green" : "#006400";
                     }
                     cell.setStyle("-fx-background-color: " + color + "; -fx-border-color: #567d46;");
@@ -587,16 +587,14 @@ public class GameController {
             plantImage.setLayoutX((lilyPadContainer.getWidth() - plantImage.getFitWidth()) / 2);
             plantImage.setLayoutY((lilyPadContainer.getHeight() - plantImage.getFitHeight()) / 2 - 25);
             lilyPadContainer.getChildren().add(plantImage);
-        }
-        else if (selectedPlant.getName().equals("LilyPad")) {
+        } else if (selectedPlant.getName().equals("LilyPad")) {
             // ایجاد LilyPad جدید
             Pane lilyPadPane = new Pane();
             plantImage.setLayoutX((cell.getWidth() - plantImage.getFitWidth()) / 2);
             plantImage.setLayoutY((cell.getHeight() - plantImage.getFitHeight()) / 2);
             lilyPadPane.getChildren().add(plantImage);
             cell.getChildren().add(lilyPadPane);
-        }
-        else {
+        } else {
             // کاشت عادی
             cell.getChildren().add(plantImage);
         }
@@ -749,15 +747,17 @@ public class GameController {
                 plantImage.getProperties().put("waveEffect", waveEffect);
                 break;
             case "Jalapeno":
-                plantImage =new ImageView(JalapenoGif);
+                plantImage = new ImageView(JalapenoGif);
                 plantImage.setFitHeight(90);
                 plantImage.setFitWidth(90);
                 startJalapenoExplosion(cell, plantImage);
+                break;
             case "StarFruit":
                 plantImage = new ImageView(starFruitGif);
                 plantImage.setFitHeight(90);
                 plantImage.setFitWidth(90);
                 startStarFruitShooting(cell);
+                break;
 
             default:
                 return new ImageView(selectedPlant.getIcon());
@@ -2106,7 +2106,7 @@ public class GameController {
             addPlantToBar("Jalapeno", JalapenoImg, 0, 0, 0, 80);
         }
         if (currentUser.getUnlockedPlants().contains("StarFruit")) {
-            addPlantToBar("StarFruit", starFruitImg, 0, 0, 0, 80);
+            addPlantToBar("StarFruit", starFruitImg, 0, 1, 0, 80);
         }
 
         if (currentUser.getUnlockedPlants().size() >= 4) {
@@ -2641,46 +2641,63 @@ public class GameController {
             }
         }
     }
+
     private void startJalapenoExplosion(Pane cell, ImageView plantImage) {
-        // انیمیشن آماده‌شدن
+        // 1. انیمیشن آماده شدن گیاه
         ScaleTransition prepare = new ScaleTransition(Duration.seconds(1), plantImage);
         prepare.setByX(0.2);
         prepare.setByY(0.2);
 
-        // تغییر به گیف آتش
         prepare.setOnFinished(_ -> {
+            // 2. تغییر تصویر به حالت آتش
             plantImage.setImage(JalapenoFireGif);
 
-            // انیمیشن حرکت آتش در طول ردیف
-            Integer row = GridPane.getRowIndex(cell);
-            if (row == null) row = 0;
+            // 3. پیدا کردن ردیف مربوطه
+            Integer rowIndex = GridPane.getRowIndex(cell);
+            if (rowIndex == null) rowIndex = 0;
 
-            ImageView fire = new ImageView(JalapenoFireGif);
-            fire.setFitHeight(120);
-            fire.setFitWidth(120);
-            fire.setLayoutX(plantImage.getLayoutX());
-            fire.setLayoutY(plantImage.getLayoutY());
-            cell.getChildren().add(fire);
+            // 4. محاسبه موقعیت و ابعاد ردیف
+            double startX = 0;
+            double endX = gameGrid.getWidth();
+            double centerY = 60 + rowIndex * 120;
 
-            Timeline fireMovement = new Timeline(
-                    new KeyFrame(Duration.ZERO, new KeyValue(fire.layoutXProperty(), fire.getLayoutX())),
-                    new KeyFrame(Duration.seconds(2), new KeyValue(fire.layoutXProperty(), 1400))
-            );
+            // 5. ایجاد یک تصویر آتش بزرگ برای کل ردیف
+            ImageView fireWall = new ImageView(JalapenoFireGif);
+            fireWall.setFitHeight(120);
+            fireWall.setFitWidth(endX - startX);
+            fireWall.setLayoutX(startX);
+            fireWall.setLayoutY(centerY - 60);
 
-            fireMovement.setOnFinished(e -> {
-                cell.getChildren().remove(plantImage);
-                cell.getChildren().remove(fire);
-            });
+            // 6. اضافه کردن به صحنه
+            gamePane.getChildren().add(fireWall);
+            fireWall.toFront();
 
-            fireMovement.play();
+            // 7. افکت چشمک زدن آتش
+            FadeTransition flicker = new FadeTransition(Duration.seconds(0.2), fireWall);
+            flicker.setFromValue(0.8);
+            flicker.setToValue(1.0);
+            flicker.setCycleCount(Animation.INDEFINITE);
+            flicker.setAutoReverse(true);
+            flicker.play();
 
-            // از بین بردن تمام زامبی‌های ردیف
-            killAllZombiesInRow(row);
+            // 8. پخش صدای انفجار
             playJalapenoSound();
+
+            // 9. نابودی فوری تمام زامبی‌های ردیف
+            killAllZombiesInRow(rowIndex);
+
+            // 10. مکث 4 ثانیه و سپس حذف
+            PauseTransition duration = new PauseTransition(Duration.seconds(4));
+            duration.setOnFinished(__ -> {
+                gamePane.getChildren().remove(fireWall);
+                cell.getChildren().remove(plantImage);
+            });
+            duration.play();
         });
 
         prepare.play();
     }
+
     private void killAllZombiesInRow(int row) {
         List<Zombie> zombiesToRemove = new ArrayList<>();
 
@@ -2699,13 +2716,14 @@ public class GameController {
             levelWon();
         }
     }
+
     private void showJalapenoDeath(Zombie z) {
         // تغییر تصویر زامبی به حالت سوخته
         Image charredZombie = new Image(getClass().getResourceAsStream(
                 "/org/example/plantsandzombies/zombies/deadZombie.gif"));
         z.setImage(charredZombie);
-        z.setFitWidth(180);
-        z.setFitHeight(150);
+        z.setFitWidth(250);
+        z.setFitHeight(200);
 
         // مکث 2 ثانیه قبل از شروع fade out
         PauseTransition pause = new PauseTransition(Duration.seconds(2));
@@ -2728,6 +2746,7 @@ public class GameController {
         });
         pause.play();
     }
+
     private void playJalapenoSound() {
         String soundPath = getClass().getResource("/org/example/plantsandzombies/music/jalapeno.mp3").toString();
         Media media = new Media(soundPath);

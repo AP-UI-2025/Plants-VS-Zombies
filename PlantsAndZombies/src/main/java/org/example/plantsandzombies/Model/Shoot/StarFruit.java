@@ -10,8 +10,8 @@ public class StarFruit extends ImageView {
 
     public StarFruit() {
         super(new Image(Bullet.class.getResourceAsStream("/org/example/plantsandzombies/images/Star.gif")));
-        setFitWidth(55);
-        setFitHeight(55);
+        setFitWidth(35);
+        setFitHeight(35);
     }
 
     public void shoot(double fromX, double fromY, Runnable onHit) {
