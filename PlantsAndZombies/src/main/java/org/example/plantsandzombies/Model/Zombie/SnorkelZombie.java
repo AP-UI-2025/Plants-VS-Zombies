@@ -6,9 +6,9 @@ public class SnorkelZombie extends Zombie {
     private boolean isUnderwater = true;
 
     public SnorkelZombie(Image image) {
-        super(image, 200, 0.7);
+        super(image, 200, 0.5);
         setFitWidth(250);
-        setFitHeight(250);
+        setFitHeight(270);
     }
 
     @Override

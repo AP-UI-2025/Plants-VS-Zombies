@@ -7,7 +7,6 @@ import javafx.geometry.Bounds;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.effect.ColorAdjust;
@@ -15,6 +14,7 @@ import javafx.scene.effect.DropShadow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
+import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import javafx.stage.Stage;
 import javafx.util.Duration;
@@ -78,6 +78,8 @@ public class GameController {
     private Image lilyPadImg, lilyPadGif;
     private Image planternImg, planternGif;
     private Image chomperImg, chomperGif, chomperAttack, chomperEat;
+    private Image JalapenoImg, JalapenoGif, JalapenoFireGif;
+    private Image starFruitImg, starFruitGif;
 
 
     private User currentUser;
@@ -192,6 +194,13 @@ public class GameController {
 
         lilyPadImg = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plantscard/LilyPad.png"));
         lilyPadGif = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plants/LilyPad.gif"));
+
+        JalapenoImg= new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plantscard/Jalapeno.png"));
+        JalapenoGif = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plants/Jalapeno.gif"));
+        JalapenoFireGif = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plants/JalapenoAttack.gif"));
+
+        starFruitImg = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plantscard/Starfruit.png"));
+        starFruitGif = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plants/Starfruit.gif"));
 
         setBackgroundBasedOnMode();
         initGrid();
@@ -356,7 +365,7 @@ public class GameController {
             if ((row == 2 || row == 3) && gameMode.equals("Pool")) {
                 return;
             }
-            zombie.setLayoutY(60 + row * 120);
+            zombie.setLayoutY(row * 120+60);
             zombie.setLayoutX(1100);
             gamePane.getChildren().add(zombie);
             zombie.toFront();
@@ -366,27 +375,25 @@ public class GameController {
     }
 
     private void spawnWaterZombie(int row) {
-        if (!gameMode.equals("Pool") || !(row == 2 || row == 3)) {
-            return;
-        }
+        if (!gameMode.equals("Pool") || !(row == 2 || row == 3)) return;
 
         Image zombieImage;
         Zombie zombie;
         double rand = Math.random();
 
         if (rand < 0.5) {
-            zombieImage = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/snorkel.gif"));
+            zombieImage = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/Snorkel.gif"));
             zombie = new SnorkelZombie(zombieImage);
         } else {
             zombieImage = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/Walk2dolphin.gif"));
             zombie = new DolphinRiderZombie(zombieImage);
         }
-        // اضافه کردن زامبی
-        zombie.setLayoutX(0);
-        zombie.setLayoutY(0);
+        zombie.setLayoutY(row * 120-30);
+        zombie.setLayoutX(1100);
 
+        gamePane.getChildren().add(zombie);
+        zombie.toFront();
         zombies.add(zombie);
-
         moveZombie(zombie);
     }
 
@@ -499,13 +506,15 @@ public class GameController {
                     ImageView water = new ImageView(
                             new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/water.gif"))
                     );
-                    water.setFitWidth(120);
+                    water.setFitWidth(130);
                     water.setFitHeight(130);
                     cell.getChildren().add(water);
+                    water.toBack();
+                    gameGrid.toBack();
                 } else {
                     if (isNightMode || isPoolMode) {
                         color = (i + j) % 2 == 0 ? "#2d4a2d" : "green";
-                    } else {
+                    } else  {
                         color = (i + j) % 2 == 0 ? "green" : "#006400";
                     }
                     cell.setStyle("-fx-background-color: " + color + "; -fx-border-color: #567d46;");
@@ -739,6 +748,17 @@ public class GameController {
                 waveEffect.play();
                 plantImage.getProperties().put("waveEffect", waveEffect);
                 break;
+            case "Jalapeno":
+                plantImage =new ImageView(JalapenoGif);
+                plantImage.setFitHeight(90);
+                plantImage.setFitWidth(90);
+                startJalapenoExplosion(cell, plantImage);
+            case "StarFruit":
+                plantImage = new ImageView(starFruitGif);
+                plantImage.setFitHeight(90);
+                plantImage.setFitWidth(90);
+                startStarFruitShooting(cell);
+
             default:
                 return new ImageView(selectedPlant.getIcon());
 
@@ -1189,20 +1209,20 @@ public class GameController {
 
     private void moveZombie(Zombie zombie) {
         int row = (int) ((zombie.getLayoutY() - 60) / 120);
-
-        if ((zombie instanceof SnorkelZombie || zombie instanceof DolphinRiderZombie) &&
-                !(row == 2 || row == 3)) {
-            gamePane.getChildren().remove(zombie);
-            zombies.remove(zombie);
-            return;
+        if ((zombie instanceof SnorkelZombie || zombie instanceof DolphinRiderZombie)) {
+            if (!(row == 2 || row == 3)) {
+                gamePane.getChildren().remove(zombie);
+                zombies.remove(zombie);
+                return;
+            }
+        } else {
+            if ((row == 2 || row == 3) && gameMode.equals("Pool")) {
+                gamePane.getChildren().remove(zombie);
+                zombies.remove(zombie);
+                return;
+            }
         }
 
-        if (!(zombie instanceof SnorkelZombie || zombie instanceof DolphinRiderZombie) &&
-                (row == 2 || row == 3) && gameMode.equals("Pool")) {
-            gamePane.getChildren().remove(zombie);
-            zombies.remove(zombie);
-            return;
-        }
         if (gameMode.equals("Fog")) {
             gameGrid.toBack();
             zombie.toFront();
@@ -1243,36 +1263,52 @@ public class GameController {
 
     private void checkCollisionWithPlant(Zombie zombie) {
         int zombieRow = (int) ((zombie.getLayoutY() - 60) / 120);
-
-        for (Node node : gameGrid.getChildren()) {
-            if (node instanceof Pane cell && !cell.getChildren().isEmpty()) {
-                Integer plantRow = GridPane.getRowIndex(cell);
-                if (plantRow == null) plantRow = 0;
-
-                if (zombieRow != plantRow) continue;
-
-                // بررسی همه گره‌های داخل سلول
-                for (Node plantNode : cell.getChildren()) {
-                    Node plantToCheck = plantNode;
-
-                    // اگر گیاه روی LilyPad باشد
-                    if (plantNode instanceof Pane) {
-                        Pane container = (Pane) plantNode;
-                        if (!container.getChildren().isEmpty()) {
-                            plantToCheck = container.getChildren().get(0);
+        if ((zombie instanceof SnorkelZombie || zombie instanceof DolphinRiderZombie)) {
+            for (Node node : gameGrid.getChildren()) {
+                if (node instanceof Pane cell && GridPane.getRowIndex(cell) == zombieRow) {
+                    for (Node plantNode : cell.getChildren()) {
+                        if (plantNode instanceof Pane lilyPadContainer) {
+                            for (Node plant : lilyPadContainer.getChildren()) {
+                                if (plant instanceof ImageView) {
+                                    // کد برخورد با گیاه
+                                }
+                            }
                         }
                     }
+                }
+            }
+        } else {
 
-                    if (plantToCheck instanceof ImageView) {
-                        double zombieX = zombie.getLayoutX();
-                        double plantX = cell.getLayoutX() + plantToCheck.getLayoutX();
+            for (Node node : gameGrid.getChildren()) {
+                if (node instanceof Pane cell && !cell.getChildren().isEmpty()) {
+                    Integer plantRow = GridPane.getRowIndex(cell);
+                    if (plantRow == null) plantRow = 0;
 
-                        if (isNear(zombieX, plantX)) {
-                            if (!zombie.isAttacking()) {
-                                zombie.setAttacking(true);
-                                startEating(zombie, cell, plantToCheck);
+                    if (zombieRow != plantRow) continue;
+
+                    // بررسی همه گره‌های داخل سلول
+                    for (Node plantNode : cell.getChildren()) {
+                        Node plantToCheck = plantNode;
+
+                        // اگر گیاه روی LilyPad باشد
+                        if (plantNode instanceof Pane) {
+                            Pane container = (Pane) plantNode;
+                            if (!container.getChildren().isEmpty()) {
+                                plantToCheck = container.getChildren().get(0);
                             }
-                            return;
+                        }
+
+                        if (plantToCheck instanceof ImageView) {
+                            double zombieX = zombie.getLayoutX();
+                            double plantX = cell.getLayoutX() + plantToCheck.getLayoutX();
+
+                            if (isNear(zombieX, plantX)) {
+                                if (!zombie.isAttacking()) {
+                                    zombie.setAttacking(true);
+                                    startEating(zombie, cell, plantToCheck);
+                                }
+                                return;
+                            }
                         }
                     }
                 }
@@ -1738,6 +1774,56 @@ public class GameController {
         shooter.play();
     }
 
+    private void startStarFruitShooting(Pane cell) {
+        double shootingInterval = selectedPlant.getAttackSpeed();
+        Timeline shooter = new Timeline(new KeyFrame(Duration.seconds(shootingInterval), _ -> {
+            Integer rowIndex = GridPane.getRowIndex(cell);
+            final int rowIndexFinal = (rowIndex == null) ? 0 : rowIndex;
+
+            boolean hasZombieInRow = zombies.stream().anyMatch(z -> {
+                int zombieRow = (int) ((z.getLayoutY() - 60) / 120);
+                return zombieRow == rowIndexFinal && !z.isDead();
+            });
+
+            if (!hasZombieInRow) return;
+
+            StarFruit bullet = new StarFruit();
+            bullet.setLayoutX(cell.getLayoutX() + gameGrid.getLayoutX() + 5);
+            bullet.setLayoutY(cell.getLayoutY() + gameGrid.getLayoutY());
+            gamePane.getChildren().add(bullet);
+
+            Timeline move = new Timeline(new KeyFrame(Duration.millis(20), _ -> {
+                bullet.setLayoutX(bullet.getLayoutX() + 3);
+
+                for (Zombie z : new ArrayList<>(zombies)) {
+                    if (!bullet.hasHit() && z.getBoundsInParent().intersects(bullet.getBoundsInParent())) {
+                        playPengShoot();
+                        bullet.markHit();
+                        z.takeDamage(10);
+                        gamePane.getChildren().remove(bullet);
+
+                        if (z.isDead()) {
+                            showZombieDeath(z);
+                        }
+
+
+                        return;
+                    }
+                }
+
+
+                if (bullet.getLayoutX() > 1400) {
+                    gamePane.getChildren().remove(bullet);
+
+                }
+            }));
+            move.setCycleCount(Timeline.INDEFINITE);
+            move.play();
+        }));
+        shooter.setCycleCount(Timeline.INDEFINITE);
+        shooter.play();
+    }
+
 
     private void startShootingRepeater(Pane cell) {
 
@@ -1886,6 +1972,12 @@ public class GameController {
         if (gameMode.equals("Pool") && stageNumber >= 3) {
             currentUser.unlockPlant("Plantern");
         }
+        if (gameMode.equals("Pool") && stageNumber == 1) {
+            currentUser.unlockPlant("Jalapeno");
+        }
+        if (gameMode.equals("Pool") && stageNumber == 2) {
+            currentUser.unlockPlant("StarFruit");
+        }
 
         if (gameMode.equals("Fog") && stageNumber == 1) {
             currentUser.unlockPlant("Chomper");
@@ -2010,6 +2102,12 @@ public class GameController {
             }
         }
 
+        if (currentUser.getUnlockedPlants().contains("Jalapeno")) {
+            addPlantToBar("Jalapeno", JalapenoImg, 0, 0, 0, 80);
+        }
+        if (currentUser.getUnlockedPlants().contains("StarFruit")) {
+            addPlantToBar("StarFruit", starFruitImg, 0, 0, 0, 80);
+        }
 
         if (currentUser.getUnlockedPlants().size() >= 4) {
             plantBar.setPrefHeight(110);
@@ -2213,18 +2311,23 @@ public class GameController {
         z.setFitWidth(250);
         z.setFitHeight(200);
 
-        FadeTransition fadeOut = new FadeTransition(Duration.seconds(1), z);
-        fadeOut.setFromValue(1.0);
-        fadeOut.setToValue(0.0);
-        fadeOut.setOnFinished(_ -> {
-            gamePane.getChildren().remove(z);
-            zombies.remove(z);
-            killedZombies++;
-            if (killedZombies >= totalZombiesToSpawn) {
-                levelWon();
-            }
+        PauseTransition pauseBeforeFade = new PauseTransition(Duration.seconds(2));
+        pauseBeforeFade.setOnFinished(_ -> {
+            FadeTransition fadeOut = new FadeTransition(Duration.seconds(1), z);
+            fadeOut.setFromValue(1.0);
+            fadeOut.setToValue(0.0);
+
+            fadeOut.setOnFinished(__ -> {
+                gamePane.getChildren().remove(z);
+                zombies.remove(z);
+                killedZombies++;
+                if (killedZombies >= totalZombiesToSpawn) {
+                    levelWon();
+                }
+            });
+            fadeOut.play();
         });
-        fadeOut.play();
+        pauseBeforeFade.play();
     }
 
     private void playExplosionSound() {
@@ -2293,18 +2396,22 @@ public class GameController {
         z.setFitWidth(190);
         z.setFitHeight(120);
 
-        FadeTransition fadeOut = new FadeTransition(Duration.seconds(1), z);
-        fadeOut.setFromValue(1.0);
-        fadeOut.setToValue(0.0);
-        fadeOut.setOnFinished(_ -> {
-            gamePane.getChildren().remove(z);
-            zombies.remove(z);
-            killedZombies++;
-            if (killedZombies >= totalZombiesToSpawn) {
-                levelWon();
-            }
+        PauseTransition pause = new PauseTransition(Duration.seconds(2));
+        pause.setOnFinished(_ -> {
+            FadeTransition fadeOut = new FadeTransition(Duration.seconds(1), z);
+            fadeOut.setFromValue(1.0);
+            fadeOut.setToValue(0.0);
+            fadeOut.setOnFinished(__ -> {
+                gamePane.getChildren().remove(z);
+                zombies.remove(z);
+                killedZombies++;
+                if (killedZombies >= totalZombiesToSpawn) {
+                    levelWon();
+                }
+            });
+            fadeOut.play();
         });
-        fadeOut.play();
+        pause.play();
     }
 
     private void createCrater(Pane cell) {
@@ -2498,8 +2605,6 @@ public class GameController {
         double originalSpeed = zombie.getSpeed();
         double hypnoSpeed = originalSpeed * 1.5;
         zombie.setSpeed(hypnoSpeed);
-
-        // معکوس کردن جهت حرکت
         Timeline originalMovement = (Timeline) zombie.getProperties().get("movementTimeline");
         if (originalMovement != null) {
             originalMovement.stop();
@@ -2535,6 +2640,101 @@ public class GameController {
                 }
             }
         }
+    }
+    private void startJalapenoExplosion(Pane cell, ImageView plantImage) {
+        // انیمیشن آماده‌شدن
+        ScaleTransition prepare = new ScaleTransition(Duration.seconds(1), plantImage);
+        prepare.setByX(0.2);
+        prepare.setByY(0.2);
+
+        // تغییر به گیف آتش
+        prepare.setOnFinished(_ -> {
+            plantImage.setImage(JalapenoFireGif);
+
+            // انیمیشن حرکت آتش در طول ردیف
+            Integer row = GridPane.getRowIndex(cell);
+            if (row == null) row = 0;
+
+            ImageView fire = new ImageView(JalapenoFireGif);
+            fire.setFitHeight(120);
+            fire.setFitWidth(120);
+            fire.setLayoutX(plantImage.getLayoutX());
+            fire.setLayoutY(plantImage.getLayoutY());
+            cell.getChildren().add(fire);
+
+            Timeline fireMovement = new Timeline(
+                    new KeyFrame(Duration.ZERO, new KeyValue(fire.layoutXProperty(), fire.getLayoutX())),
+                    new KeyFrame(Duration.seconds(2), new KeyValue(fire.layoutXProperty(), 1400))
+            );
+
+            fireMovement.setOnFinished(e -> {
+                cell.getChildren().remove(plantImage);
+                cell.getChildren().remove(fire);
+            });
+
+            fireMovement.play();
+
+            // از بین بردن تمام زامبی‌های ردیف
+            killAllZombiesInRow(row);
+            playJalapenoSound();
+        });
+
+        prepare.play();
+    }
+    private void killAllZombiesInRow(int row) {
+        List<Zombie> zombiesToRemove = new ArrayList<>();
+
+        for (Zombie zombie : zombies) {
+            int zombieRow = (int) ((zombie.getLayoutY() - 60) / 120);
+            if (zombieRow == row) {
+                zombiesToRemove.add(zombie);
+                showJalapenoDeath(zombie);
+            }
+        }
+
+        zombies.removeAll(zombiesToRemove);
+        killedZombies += zombiesToRemove.size();
+
+        if (killedZombies >= totalZombiesToSpawn && zombies.isEmpty()) {
+            levelWon();
+        }
+    }
+    private void showJalapenoDeath(Zombie z) {
+        // تغییر تصویر زامبی به حالت سوخته
+        Image charredZombie = new Image(getClass().getResourceAsStream(
+                "/org/example/plantsandzombies/zombies/deadZombie.gif"));
+        z.setImage(charredZombie);
+        z.setFitWidth(180);
+        z.setFitHeight(150);
+
+        // مکث 2 ثانیه قبل از شروع fade out
+        PauseTransition pause = new PauseTransition(Duration.seconds(2));
+        pause.setOnFinished(_ -> {
+            // انیمیشن محو شدن
+            FadeTransition fadeOut = new FadeTransition(Duration.seconds(2), z);
+            fadeOut.setFromValue(1.0);
+            fadeOut.setToValue(0.0);
+            fadeOut.setOnFinished(__ -> {
+                gamePane.getChildren().remove(z);
+                zombies.remove(z);
+                killedZombies++; // افزایش شمارنده زامبی‌های کشته شده
+
+                // بررسی پایان سطح
+                if (killedZombies >= totalZombiesToSpawn && zombies.isEmpty()) {
+                    levelWon();
+                }
+            });
+            fadeOut.play();
+        });
+        pause.play();
+    }
+    private void playJalapenoSound() {
+        String soundPath = getClass().getResource("/org/example/plantsandzombies/music/jalapeno.mp3").toString();
+        Media media = new Media(soundPath);
+        MediaPlayer player = new MediaPlayer(media);
+        activeMediaPlayers.add(player);
+        player.play();
+        player.setOnEndOfMedia(() -> activeMediaPlayers.remove(player));
     }
 }
 

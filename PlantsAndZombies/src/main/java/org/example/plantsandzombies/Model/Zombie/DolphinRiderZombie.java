@@ -9,9 +9,9 @@ public class DolphinRiderZombie extends Zombie {
     private boolean hasDolphin = true;
 
     public DolphinRiderZombie(Image image) {
-        super(image, 150, 1.2);
-        setFitWidth(350);
-        setFitHeight(300);
+        super(image, 150, 0.5);
+        setFitWidth(400);
+        setFitHeight(350);
         setupJumpAnimation();
     }
 
