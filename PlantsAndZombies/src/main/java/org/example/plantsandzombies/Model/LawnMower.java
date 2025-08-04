@@ -35,11 +35,8 @@ public class LawnMower extends ImageView {
     }
 
     private void moveAndKillZombies() {
-        // حرکت تراکتور به سمت راست
         TranslateTransition move = new TranslateTransition(Duration.seconds(4), this);
-        move.setByX(1400); // حرکت تا انتهای صفحه
-
-        // کشتن زامبی‌های همردیف
+        move.setByX(1400);
         move.setOnFinished(event -> {
             isActive = false;
             gameController.killZombiesInRow((int) ((getLayoutY() - 170) / 120));
