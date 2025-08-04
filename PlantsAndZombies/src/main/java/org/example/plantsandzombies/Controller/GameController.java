@@ -447,7 +447,6 @@ public class GameController {
         Label costLabel = new Label("☀" + cost);
         costLabel.setStyle("-fx-text-fill: yellow; -fx-font-weight: bold;");
 
-        // لایه طوسی
         Rectangle overlay = new Rectangle(65, 70, javafx.scene.paint.Color.rgb(128, 128, 128, 0.5));
         overlay.setVisible(false);
 
@@ -456,11 +455,11 @@ public class GameController {
         box.setSpacing(5);
         box.setStyle("-fx-alignment: center; -fx-border-color: transparent; -fx-border-width: 3; -fx-border-radius: 10;");
 
-        plantCooldownMap.put(name, false);  // مقدار اولیه
+        plantCooldownMap.put(name, false);
 
         box.setOnMouseClicked(_ -> {
             if (Boolean.TRUE.equals(plantCooldownMap.get(name))) {
-                showCannotPlantAlert("صبر کن تا گیاه آماده کاشت شود...");
+                showCannotPlantAlert("Wait!");
                 return;
             }
 
@@ -473,7 +472,6 @@ public class GameController {
 
             box.setStyle("-fx-alignment: center; -fx-border-color: yellow; -fx-border-width: 1; -fx-border-radius: 5; -fx-effect: dropshadow(gaussian, yellow, 1, 0.8, 0, 0);");
 
-            // فعال‌سازی cooldown
             overlay.setVisible(true);
             plantCooldownMap.put(name, true);
 
@@ -566,9 +564,6 @@ public class GameController {
         }
 
         if (!cell.getChildren().isEmpty() && !selectedPlant.getName().equals("LilyPad") && lilyPadContainer == null) {
-            return;
-        }
-        if (!cell.getChildren().isEmpty() && !selectedPlant.getName().equals("LilyPad")) {
             return;
         }
 
@@ -774,7 +769,7 @@ public class GameController {
     }
 
     private void freezeAllZombies(Pane cell, ImageView plantImage) {
-        ScaleTransition explode = new ScaleTransition(Duration.seconds(1), plantImage);
+        ScaleTransition explode = new ScaleTransition(Duration.seconds(6), plantImage);
         explode.setByX(0.25);
         explode.setByY(0.25);
         explode.setOnFinished(_ -> {
