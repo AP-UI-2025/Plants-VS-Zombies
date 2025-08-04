@@ -10,7 +10,6 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.effect.ColorAdjust;
-import javafx.scene.effect.DropShadow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
@@ -21,12 +20,10 @@ import javafx.util.Duration;
 import org.example.plantsandzombies.Model.*;
 import org.example.plantsandzombies.Model.Shoot.*;
 import org.example.plantsandzombies.Model.Zombie.*;
-
 import java.util.*;
 import java.io.IOException;
 
 public class GameController {
-
     @FXML
     public StackPane waveBarStack;
     @FXML
@@ -68,7 +65,7 @@ public class GameController {
     private Image snowPeaImg, snowPeaGif;
     private Image cherryBombImg, cherryBombGif;
     private Image puffShroomImg, puffShroomGif;
-    private Image sunShroomImg, sunShroomGif, sunShroomBigGif;
+    private Image sunShroomImg, sunShroomGif;
     private Image fumeShroomImg, fumeShroomGif;
     private Image iceShroomImg, iceShroomGif;
     private Image doomShroomImg, doomShroomGif;
@@ -82,9 +79,9 @@ public class GameController {
     private Image starFruitImg, starFruitGif;
 
 
-    private User currentUser;
+    private Player currentUser;
     private int currentSun = 50;
-    private PlantChoice selectedPlant = null;
+    private Plant selectedPlant = null;
     private Image peashooterImg;
     private Image peashooterGif;
     private Image sunflowerImg;
@@ -136,7 +133,7 @@ public class GameController {
         backgroundImage.fitHeightProperty().bind(gameRoot.heightProperty());
         fogLayer = new Pane();
         fogLayer.setStyle("-fx-background-color: rgba(0, 0, 0, 0.7);");
-        fogLayer.setMouseTransparent(true); // اجازه می‌دهد کلیک‌ها از آن عبور کنند
+        fogLayer.setMouseTransparent(true);
         gamePane.getChildren().add(fogLayer);
 
         wallNutDamaged1 = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/plants/Wallnut_cracked1.gif"));
@@ -214,7 +211,7 @@ public class GameController {
         });
         waveStarter.play();
 
-        PauseTransition initialZombies = new PauseTransition(Duration.seconds(10));
+        PauseTransition initialZombies = new PauseTransition(Duration.seconds(15));
         initialZombies.setOnFinished(_ -> {
             for (int i = 0; i < 1 + new Random().nextInt(2); i++) {
                 PauseTransition delay = new PauseTransition(Duration.seconds(i * 2));
@@ -439,14 +436,14 @@ public class GameController {
 
         this.totalZombiesToSpawn = 0;
         for (int wave = 1; wave <= waveCount; wave++) {
-            this.totalZombiesToSpawn += 7 + wave * 3; // تعداد زامبی‌ها در هر موج
+            this.totalZombiesToSpawn += 7 + wave * 3;
         }
 
         System.out.println("Total zombies to spawn: " + totalZombiesToSpawn);
     }
 
-    public void setUser(User user) {
-        this.currentUser = user;
+    public void setUser(Player player) {
+        this.currentUser = player;
         this.currentUser.loadUserDataFromDB();
         loadUnlockedPlants();
         updateSunCounter();
@@ -476,7 +473,7 @@ public class GameController {
         box.setStyle("-fx-alignment: center; -fx-border-color: transparent; -fx-border-width: 3; -fx-border-radius: 10;");
 
         box.setOnMouseClicked(_ -> {
-            selectedPlant = new PlantChoice(name, icon, cost, attackSpeed, attackPower, health);
+            selectedPlant = new Plant(name, icon, cost, attackSpeed, attackPower, health);
 
             for (Node child : plantBar.getChildren()) {
                 if (child instanceof VBox) {
@@ -544,7 +541,6 @@ public class GameController {
         if (row == null) row = 0;
         boolean isWaterCell = gameMode.equals("Pool") && (row == 2 || row == 3);
 
-        // 1. بررسی وجود LilyPad
         Pane lilyPadContainer = null;
         for (Node node : cell.getChildren()) {
             if (node instanceof Pane container) {
@@ -558,7 +554,6 @@ public class GameController {
             }
         }
 
-        // 2. بررسی شرایط کاشت
         if (isWaterCell && !selectedPlant.getName().equals("LilyPad") && lilyPadContainer == null) {
             showCannotPlantAlert("You must plant a LilyPad first on water!");
             return;
@@ -573,7 +568,6 @@ public class GameController {
             return;
         }
 
-        // 3. کاشت گیاه
         if (currentSun < selectedPlant.getCost()) {
             showAlert("Not enough Sun", "Collect more sun honey:)");
             return;
@@ -583,19 +577,16 @@ public class GameController {
         if (plantImage == null) return;
 
         if (lilyPadContainer != null) {
-            // کاشت روی LilyPad موجود
-            plantImage.setLayoutX((lilyPadContainer.getWidth() - plantImage.getFitWidth()) / 2);
+            plantImage.setLayoutX((lilyPadContainer.getWidth() - plantImage.getFitWidth()) / 2+10);
             plantImage.setLayoutY((lilyPadContainer.getHeight() - plantImage.getFitHeight()) / 2 - 25);
             lilyPadContainer.getChildren().add(plantImage);
         } else if (selectedPlant.getName().equals("LilyPad")) {
-            // ایجاد LilyPad جدید
             Pane lilyPadPane = new Pane();
             plantImage.setLayoutX((cell.getWidth() - plantImage.getFitWidth()) / 2);
             plantImage.setLayoutY((cell.getHeight() - plantImage.getFitHeight()) / 2);
             lilyPadPane.getChildren().add(plantImage);
             cell.getChildren().add(lilyPadPane);
         } else {
-            // کاشت عادی
             cell.getChildren().add(plantImage);
         }
 
@@ -657,7 +648,7 @@ public class GameController {
                 break;
 
             case "SunShroom":
-                ImageView sunShroomImage = new ImageView(sunShroomGif);  // متغیر نهایی
+                ImageView sunShroomImage = new ImageView(sunShroomGif);
                 sunShroomImage.setFitHeight(60);
                 sunShroomImage.setFitWidth(57);
                 startSunShroom(cell);
@@ -736,7 +727,6 @@ public class GameController {
                 plantImage.setFitWidth(90);
                 plantImage.setUserData(selectedPlant.getHealth());
 
-                // افکت موج برای LilyPad
                 Timeline waveEffect = new Timeline(
                         new KeyFrame(Duration.seconds(0), new KeyValue(plantImage.scaleYProperty(), 1)),
                         new KeyFrame(Duration.seconds(0.5), new KeyValue(plantImage.scaleYProperty(), 0.95)),
@@ -764,42 +754,6 @@ public class GameController {
 
         }
         return plantImage;
-    }
-
-    private void positionPlantOnCell(ImageView plantImage, Pane cell, boolean isWaterCell) {
-        double centerX = (cell.getWidth() - plantImage.getFitWidth()) / 2;
-        double centerY = (cell.getHeight() - plantImage.getFitHeight()) / 2;
-
-        plantImage.setLayoutX(centerX);
-        plantImage.setLayoutY(centerY);
-
-        // تنظیمات اضافی برای گیاهان روی آب
-        if (isWaterCell) {
-            plantImage.setLayoutY(centerY - 15);
-        }
-    }
-
-    private void adjustPlantOnLilyPad(ImageView plantImage, Pane cell) {
-        // پیدا کردن LilyPad در سلول
-        Optional<Node> lilyPad = cell.getChildren().stream()
-                .filter(node -> node instanceof ImageView &&
-                        ((ImageView) node).getImage().equals(lilyPadGif))
-                .findFirst();
-
-        if (lilyPad.isPresent()) {
-            // تنظیم موقعیت گیاه نسبت به LilyPad
-            plantImage.setLayoutY(plantImage.getLayoutY() - 25); // بالاتر از LilyPad
-            plantImage.toFront(); // گیاه باید بالای LilyPad باشد
-
-            // تنظیم شفافیت برای گیاهان روی آب
-            plantImage.setOpacity(0.95);
-
-            // تنظیم سایه برای ایجاد عمق
-            DropShadow shadow = new DropShadow();
-            shadow.setRadius(5);
-            shadow.setOffsetY(3);
-            plantImage.setEffect(shadow);
-        }
     }
 
 
@@ -865,7 +819,7 @@ public class GameController {
     private void startSunDrops() {
         Timeline timeline = new Timeline(
                 new KeyFrame(Duration.seconds(15), _ -> {
-                    if (!isSunDropping && gameMode.equals("Day")) {
+                    if (!isSunDropping && (gameMode.equals("Day")|| gameMode.equals("Pool"))) {
                         dropSun();
                     }
                 })
@@ -879,10 +833,10 @@ public class GameController {
     //خورشید هایی که در طول روز پایین می ابند
     private void dropSun() {
         if (isSunDropping) return;
-        isSunDropping = true;
-        if (gameMode.equals("Night")) {
+        if (gameMode.equals("Night")|| gameMode.equals("Fog")) {
             return;
         }
+        isSunDropping = true;
         ImageView sun = new ImageView(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/sun.gif")));
         sun.setFitWidth(90);
         sun.setFitHeight(90);
@@ -963,7 +917,6 @@ public class GameController {
             }
         }
 
-        // توقف تولید خورشید
         for (Node node : gamePane.getChildren()) {
             if (node.getProperties().containsKey("sunProductionTimeline")) {
                 Timeline timeline = (Timeline) node.getProperties().get("sunProductionTimeline");
@@ -973,7 +926,6 @@ public class GameController {
             }
         }
 
-        // توقف افتادن خورشیدها
         for (Node node : gamePane.getChildren()) {
             if (node instanceof ImageView && node.getProperties().containsKey("sunTransition")) {
                 TranslateTransition transition = (TranslateTransition) node.getProperties().get("sunTransition");
@@ -983,7 +935,6 @@ public class GameController {
             }
         }
 
-        // توقف چک‌کننده ترس ScaredyShroom
         for (Node node : gameGrid.getChildren()) {
             if (node instanceof Pane pane) {
                 for (Node child : pane.getChildren()) {
@@ -1044,8 +995,7 @@ public class GameController {
         Timeline timeline = new Timeline(new KeyFrame(Duration.seconds(10), _ -> {
             boolean isBig = cell.getProperties().containsKey("isBigShroom");
 
-            // تنظیم سایز خورشید بر اساس وضعیت گیاه
-            double sunSize = isBig ? 90 : 65; // اگر بزرگ شده، خورشید بزرگتر
+            double sunSize = isBig ? 90 : 65;
             int sunAmount = isBig ? 25 : 15;
             ImageView sun = new ImageView(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/sun.gif")));
             sun.setFitWidth(sunSize);
@@ -1121,7 +1071,6 @@ public class GameController {
         spawnedZombies++;
         updateWaveProgressBar();
 
-        // حمله گروهی - تعداد زامبی‌های همزمان
         int batchSize = 2 + (currentWave - 1); //
         for (int i = 0; i < batchSize && zombiesSpawnedInWave < zombiesInCurrentWave; i++) {
             spawnedZombies++;
@@ -1163,7 +1112,6 @@ public class GameController {
 
         updateWaveProgressBar();
 
-        // اگر تمام زامبی‌های این موج ایجاد شده‌اند و موج بعدی وجود دارد
         if (zombiesSpawnedInWave >= zombiesInCurrentWave && currentWave < waveCount) {
             PauseTransition waveDelay = new PauseTransition(Duration.seconds(10));
             waveDelay.setOnFinished(_ -> startNextWave());
@@ -1179,7 +1127,6 @@ public class GameController {
         zombiesInCurrentWave = 7 + currentWave * 3;
         zombiesSpawnedInWave = 0;
 
-        // نمایش اعلان موج
         if (currentWave == stageNumber && !finalWaveSoundPlayed) {
             playFinalWaveSound();
             finalWaveSoundPlayed = true;
@@ -1235,8 +1182,8 @@ public class GameController {
             }
 
             zombie.setLayoutX(zombie.getLayoutX() - zombie.getSpeed());
+            updateWaveProgressBar();
 
-            // بررسی برخورد با چمن‌زن
             int rowIndex = (int) ((zombie.getLayoutY() - 60) / 120);
             if (rowIndex >= 0 && rowIndex < lawnMowers.size()) {
                 LawnMower mower = lawnMowers.get(rowIndex);
@@ -1286,11 +1233,9 @@ public class GameController {
 
                     if (zombieRow != plantRow) continue;
 
-                    // بررسی همه گره‌های داخل سلول
                     for (Node plantNode : cell.getChildren()) {
                         Node plantToCheck = plantNode;
 
-                        // اگر گیاه روی LilyPad باشد
                         if (plantNode instanceof Pane) {
                             Pane container = (Pane) plantNode;
                             if (!container.getChildren().isEmpty()) {
@@ -1331,46 +1276,44 @@ public class GameController {
         ImageView plantImageView = (ImageView) plant;
 
         if (isChomper) {
-            // متوقف کردن حرکت زامبی
             zombie.setAttacking(true);
             zombie.setSpeed(0);
 
-            // تغییر تصویر به حالت حمله
             plantImageView.setImage(chomperAttack);
             plantImageView.setFitHeight(140);
             plantImageView.setFitWidth(150);
 
-            // انیمیشن خوردن
-            PauseTransition eatingPause = new PauseTransition(Duration.seconds(1));
-            eatingPause.setOnFinished(_ -> {
-                // تغییر به حالت هضم
-                plantImageView.setImage(chomperEat);
+            PauseTransition attackPause = new PauseTransition(Duration.seconds(1.5));
+            attackPause.setOnFinished(_ -> {
+                PauseTransition eatingPause = new PauseTransition(Duration.seconds(1));
+                eatingPause.setOnFinished(_ -> {
+                    plantImageView.setImage(chomperEat);
 
-                // کشتن زامبی
-                zombie.takeDamage(500);
-                showZombieDeath(zombie);
-                zombies.remove(zombie);
-                killedZombies++;
+                    zombie.takeDamage(500);
+                    showZombieDeath(zombie);
+                    zombies.remove(zombie);
+                    killedZombies++;
 
-                // تاخیر قبل از بازگشت به حالت عادی
-                PauseTransition digestPause = new PauseTransition(Duration.seconds(20));
-                digestPause.setOnFinished(__ -> {
-                    plantImageView.setImage(chomperGif);
-                    plantImageView.setFitHeight(140);
-                    plantImageView.setFitWidth(150);
+                    PauseTransition digestPause = new PauseTransition(Duration.seconds(20));
+                    digestPause.setOnFinished(___ -> {
+                        plantImageView.setImage(chomperGif);
+                        plantImageView.setFitHeight(140);
+                        plantImageView.setFitWidth(150);
+                    });
+                    digestPause.play();
                 });
-                digestPause.play();
+                eatingPause.play();
             });
-            eatingPause.play();
+            attackPause.play();
         } else if (isWallNut) {
             Timeline eating = new Timeline(new KeyFrame(Duration.seconds(1), _ -> {
                 int currentHealth = (int) plant.getUserData();
                 currentHealth -= 20;
                 plant.setUserData(currentHealth);
 
-                if (currentHealth <= 250 && currentHealth > 100) {
+                if (currentHealth <= 400 && currentHealth > 250) {
                     plantImageView.setImage(wallNutDamaged1);
-                } else if (currentHealth <= 100 && currentHealth > 0) {
+                } else if (currentHealth <= 250 && currentHealth > 0) {
                     plantImageView.setImage(wallNutDamaged2);
                 }
 
@@ -1546,7 +1489,6 @@ public class GameController {
         double shootingInterval = selectedPlant.getAttackSpeed();
 
         Timeline shooter = new Timeline(new KeyFrame(Duration.seconds(shootingInterval), _ -> {
-            // فقط اگر گیاه در حالت عادی است شلیک کند
             for (Node node : cell.getChildren()) {
                 if (node instanceof ImageView imgView && imgView.getImage().equals(scaredyShroomGif)) {
                     Integer rowIndex = GridPane.getRowIndex(cell);
@@ -1596,7 +1538,6 @@ public class GameController {
         shooter.setCycleCount(Timeline.INDEFINITE);
         shooter.play();
 
-        // ذخیره تایمر شلیک در properties سلول
         cell.getProperties().put("shootingTimeline", shooter);
     }
 
@@ -1607,7 +1548,6 @@ public class GameController {
             Bounds plantBounds = plantImage.localToScene(plantImage.getBoundsInLocal());
             double plantRightEdge = plantBounds.getMaxX();
 
-            // بررسی وجود زامبی در محدوده دو خانه (حدود 120 پیکسل)
             boolean zombieNearby = zombies.stream()
                     .filter(z -> !z.isDead())
                     .anyMatch(z -> {
@@ -1617,12 +1557,10 @@ public class GameController {
                     });
 
             if (zombieNearby) {
-                // حالت ترسیده - تغییر به تصویر نشسته
                 if (!plantImage.getImage().equals(scaredyShroomScaredGif)) {
                     plantImage.setImage(scaredyShroomScaredGif);
-                    plantImage.setFitHeight(80); // ارتفاع کمتر برای حالت نشسته
+                    plantImage.setFitHeight(80);
 
-                    // توقف شلیک
                     if (cell.getProperties().containsKey("shootingTimeline")) {
                         Timeline shootingTimeline = (Timeline) cell.getProperties().get("shootingTimeline");
                         shootingTimeline.stop();
@@ -1630,12 +1568,9 @@ public class GameController {
                     }
                 }
             } else {
-                // حالت عادی - بازگشت به تصویر ایستاده
                 if (!plantImage.getImage().equals(scaredyShroomGif)) {
                     plantImage.setImage(scaredyShroomGif);
-                    plantImage.setFitHeight(110); // ارتفاع اصلی
-
-                    // شروع مجدد شلیک فقط اگر قبلاً شلیک نمی‌کرده
+                    plantImage.setFitHeight(110);
                     if (!cell.getProperties().containsKey("shootingTimeline")) {
                         startScaredyShooting(cell);
                     }
@@ -1645,7 +1580,6 @@ public class GameController {
         fearChecker.setCycleCount(Timeline.INDEFINITE);
         fearChecker.play();
 
-        // ذخیره تایمر برای مدیریت بعدی
         plantImage.getProperties().put("fearCheckerTimeline", fearChecker);
     }
 
@@ -1728,25 +1662,21 @@ public class GameController {
                         playPengShoot();
                         bullet.markHit();
 
-                        // آسیب به زامبی
                         z.takeDamage(selectedPlant.getAttackPower());
 
-                        // کاهش سرعت + تغییر رنگ به آبی
                         double originalSpeed = z.getOriginalSpeed();
                         z.setSpeed(originalSpeed * 0.1);
 
-                        // ایجاد افکت رنگ آبی
                         ColorAdjust freezeEffect = new ColorAdjust();
                         freezeEffect.setHue(-0.7);
                         freezeEffect.setSaturation(0.5);
                         z.setEffect(freezeEffect);
 
-                        // بازگشت به حالت عادی بعد از 10 ثانیه
                         PauseTransition resetSpeed = new PauseTransition(Duration.seconds(10));
                         resetSpeed.setOnFinished(_ -> {
                             if (!z.isDead()) {
                                 z.setSpeed(originalSpeed);
-                                z.setEffect(null); // حذف افکت رنگ
+                                z.setEffect(null);
                             }
                         });
                         resetSpeed.play();
@@ -2046,67 +1976,67 @@ public class GameController {
         plantBar.getChildren().clear();
 
         if (currentUser.getUnlockedPlants().contains("Peashooter")) {
-            addPlantToBar("Peashooter", peashooterImg, 0, 3, 10, 100);
+            addPlantToBar("Peashooter", peashooterImg, 100, 3, 25, 100);
         }
         if (currentUser.getUnlockedPlants().contains("Sunflower")) {
-            addPlantToBar("Sunflower", sunflowerImg, 0, 0, 0, 80);
+            addPlantToBar("Sunflower", sunflowerImg, 50, 0, 0, 80);
         }
         if (currentUser.getUnlockedPlants().contains("Repeater")) {
-            addPlantToBar("Repeater", repeaterImg, 0, 1, 20, 120);
+            addPlantToBar("Repeater", repeaterImg, 200, 2, 35, 120);
         }
         if (currentUser.getUnlockedPlants().contains("WallNut")) {
-            addPlantToBar("WallNut", wallNutImg, 0, 0, 0, 400);
+            addPlantToBar("WallNut", wallNutImg, 50, 0, 0, 600);
         }
         if (currentUser.getUnlockedPlants().contains("SnowPea")) {
-            addPlantToBar("SnowPea", snowPeaImg, 0, 4, 5, 90);
+            addPlantToBar("SnowPea", snowPeaImg, 175, 4, 15, 90);
         }
         if (currentUser.getUnlockedPlants().contains("CherryBomb")) {
-            addPlantToBar("CherryBomb", cherryBombImg, 0, 0, 100, 1);
+            addPlantToBar("CherryBomb", cherryBombImg, 150, 0, 150, 1);
         }
         if ("Night".equalsIgnoreCase(gameMode)) {
             if (currentUser.getUnlockedPlants().contains("PuffShroom")) {
-                addPlantToBar("PuffShroom", puffShroomImg, 0, 2, 5, 90);
+                addPlantToBar("PuffShroom", puffShroomImg, 0, 1, 10, 90);
             }
             if (currentUser.getUnlockedPlants().contains("SunShroom")) {
-                addPlantToBar("SunShroom", sunShroomImg, 0, 0, 0, 80);
+                addPlantToBar("SunShroom", sunShroomImg, 25, 0, 0, 80);
             }
             if (currentUser.getUnlockedPlants().contains("FumeShroom")) {
-                addPlantToBar("FumeShroom", fumeShroomImg, 0, 3, 15, 100);
+                addPlantToBar("FumeShroom", fumeShroomImg, 75, 3, 30, 100);
             }
             if (currentUser.getUnlockedPlants().contains("IceShroom")) {
-                addPlantToBar("IceShroom", iceShroomImg, 0, 0, 0, 1);
+                addPlantToBar("IceShroom", iceShroomImg, 75, 0, 50, 1);
             }
             if (currentUser.getUnlockedPlants().contains("DoomShroom")) {
-                addPlantToBar("DoomShroom", doomShroomImg, 0, 0, 150, 1);
+                addPlantToBar("DoomShroom", doomShroomImg, 125, 0, 200, 1);
             }
             if (currentUser.getUnlockedPlants().contains("ScaredyShroom")) {
-                addPlantToBar("ScaredyShroom", scaredyShroomImg, 0, 2, 20, 120);
+                addPlantToBar("ScaredyShroom", scaredyShroomImg, 125, 1, 30, 120);
             }
             if (currentUser.getUnlockedPlants().contains("HypnoShroom")) {
-                addPlantToBar("HypnoShroom", hypnoShroomImg, 0, 0, 0, 100);
+                addPlantToBar("HypnoShroom", hypnoShroomImg, 75, 0, 0, 100);
             }
         }
 
         if (gameMode.equals("Fog")) {
             if (currentUser.getUnlockedPlants().contains("Plantern")) {
-                addPlantToBar("Plantern", planternImg, 0, 0, 0, 100);
+                addPlantToBar("Plantern", planternImg, 25, 0, 0, 100);
             }
         }
         if (currentUser.getUnlockedPlants().contains("Chomper")) {
-            addPlantToBar("Chomper", chomperImg, 0, 0, 0, 100);
+            addPlantToBar("Chomper", chomperImg, 150, 40, 0, 100);
         }
 
         if (gameMode.equals("Pool")) {
             if (currentUser.getUnlockedPlants().contains("LilyPad")) {
-                addPlantToBar("LilyPad", lilyPadImg, 0, 0, 0, 100);
+                addPlantToBar("LilyPad", lilyPadImg, 25, 0, 0, 100);
             }
         }
 
         if (currentUser.getUnlockedPlants().contains("Jalapeno")) {
-            addPlantToBar("Jalapeno", JalapenoImg, 0, 0, 0, 80);
+            addPlantToBar("Jalapeno", JalapenoImg, 125, 0, 150, 80);
         }
         if (currentUser.getUnlockedPlants().contains("StarFruit")) {
-            addPlantToBar("StarFruit", starFruitImg, 0, 1, 0, 80);
+            addPlantToBar("StarFruit", starFruitImg, 125, 2, 0, 80);
         }
 
         if (currentUser.getUnlockedPlants().size() >= 4) {
@@ -2149,8 +2079,7 @@ public class GameController {
         brainIcon2.setVisible(false);
         brainIcon3.setVisible(false);
 
-        // فقط بعد از شروع موج‌ها پیشرفت را نشان بده
-        if (initialZombiesSpawned) {
+
             int currentWave = (int) Math.ceil((double) (spawnedZombies - 5) / ((double) (totalZombiesToSpawn - 5) / 3));
 
             brainIcon1.setVisible(currentWave >= 1);
@@ -2165,10 +2094,8 @@ public class GameController {
             double waveProgress = (double) zombiesSpawnedInWave / zombiesInCurrentWave;
             double totalProgress = ((currentWave - 1) + waveProgress) / waveCount;
 
-            // محاسبه عرض جدید نوار پر شدن (از راست به چپ)
             double newWidth = totalProgress * 300;
 
-            // محاسبه موقعیت جدید برای حفظ نقطه ثابت در سمت راست
             double newX = 300 - newWidth;
 
             Timeline timeline = new Timeline(
@@ -2178,7 +2105,7 @@ public class GameController {
                     )
             );
             timeline.play();
-        }
+
     }
 
     private boolean finalWaveSoundPlayed = false;
@@ -2187,7 +2114,6 @@ public class GameController {
         waveAnnouncementLabel.setText(message);
         waveAnnouncementLabel.setStyle("-fx-font-size: 36px; -fx-text-fill: red; -fx-font-weight: bold;");
 
-        // Center the label
         waveAnnouncementLabel.setLayoutX((gamePane.getWidth() - waveAnnouncementLabel.getWidth()) / 2);
         waveAnnouncementLabel.setLayoutY(100);
 
@@ -2237,7 +2163,6 @@ public class GameController {
     private void startCherryBombExplosion(Pane cell, ImageView plantImage) {
         plantImage.setVisible(false);
 
-        // ایجاد تصویر انفجار
         ImageView explosionImage = new ImageView(new Image(getClass().getResourceAsStream(
                 "/org/example/plantsandzombies/plants/cherryBomb.gif")));
         explosionImage.setFitWidth(50);
@@ -2246,12 +2171,10 @@ public class GameController {
         explosionImage.setLayoutY((cell.getPrefHeight() - 50) / 2);
         cell.getChildren().add(explosionImage);
 
-        // انیمیشن بزرگ شدن
         ScaleTransition grow = new ScaleTransition(Duration.seconds(0.5), explosionImage);
         grow.setByX(1);
         grow.setByY(1);
 
-        // انیمیشن لرزش
         Timeline shakeTimeline = new Timeline(
                 new KeyFrame(Duration.millis(50), new KeyValue(explosionImage.translateXProperty(), 5)),
                 new KeyFrame(Duration.millis(100), new KeyValue(explosionImage.translateXProperty(), -5)),
@@ -2422,7 +2345,6 @@ public class GameController {
         crater.setLayoutX(0);
         crater.setLayoutY(0);
 
-        // غیرفعال کردن سلول برای کاشت گیاه جدید
         cell.setDisable(true);
         cell.getChildren().add(crater);
 
@@ -2486,7 +2408,6 @@ public class GameController {
             Integer row = GridPane.getRowIndex(cell);
             if (row == null) row = 0;
 
-            // پیدا کردن نزدیک‌ترین زامبی در ردیف
             closestZombieHolder[0] = null;
             double minDistance = Double.MAX_VALUE;
 
@@ -2610,7 +2531,6 @@ public class GameController {
             originalMovement.stop();
         }
 
-        // ایجاد حرکت معکوس
         Timeline reversedMovement = new Timeline(new KeyFrame(Duration.millis(20), e -> {
             zombie.setLayoutX(zombie.getLayoutX() + zombie.getSpeed()); // حرکت به راست
 
@@ -2643,36 +2563,29 @@ public class GameController {
     }
 
     private void startJalapenoExplosion(Pane cell, ImageView plantImage) {
-        // 1. انیمیشن آماده شدن گیاه
         ScaleTransition prepare = new ScaleTransition(Duration.seconds(1), plantImage);
         prepare.setByX(0.2);
         prepare.setByY(0.2);
 
         prepare.setOnFinished(_ -> {
-            // 2. تغییر تصویر به حالت آتش
             plantImage.setImage(JalapenoFireGif);
 
-            // 3. پیدا کردن ردیف مربوطه
             Integer rowIndex = GridPane.getRowIndex(cell);
             if (rowIndex == null) rowIndex = 0;
 
-            // 4. محاسبه موقعیت و ابعاد ردیف
             double startX = 0;
             double endX = gameGrid.getWidth();
             double centerY = 60 + rowIndex * 120;
 
-            // 5. ایجاد یک تصویر آتش بزرگ برای کل ردیف
             ImageView fireWall = new ImageView(JalapenoFireGif);
             fireWall.setFitHeight(120);
             fireWall.setFitWidth(endX - startX);
             fireWall.setLayoutX(startX);
             fireWall.setLayoutY(centerY - 60);
 
-            // 6. اضافه کردن به صحنه
             gamePane.getChildren().add(fireWall);
             fireWall.toFront();
 
-            // 7. افکت چشمک زدن آتش
             FadeTransition flicker = new FadeTransition(Duration.seconds(0.2), fireWall);
             flicker.setFromValue(0.8);
             flicker.setToValue(1.0);
@@ -2680,13 +2593,10 @@ public class GameController {
             flicker.setAutoReverse(true);
             flicker.play();
 
-            // 8. پخش صدای انفجار
             playJalapenoSound();
 
-            // 9. نابودی فوری تمام زامبی‌های ردیف
             killAllZombiesInRow(rowIndex);
 
-            // 10. مکث 4 ثانیه و سپس حذف
             PauseTransition duration = new PauseTransition(Duration.seconds(4));
             duration.setOnFinished(__ -> {
                 gamePane.getChildren().remove(fireWall);
@@ -2718,26 +2628,21 @@ public class GameController {
     }
 
     private void showJalapenoDeath(Zombie z) {
-        // تغییر تصویر زامبی به حالت سوخته
         Image charredZombie = new Image(getClass().getResourceAsStream(
                 "/org/example/plantsandzombies/zombies/deadZombie.gif"));
         z.setImage(charredZombie);
         z.setFitWidth(250);
         z.setFitHeight(200);
 
-        // مکث 2 ثانیه قبل از شروع fade out
         PauseTransition pause = new PauseTransition(Duration.seconds(2));
         pause.setOnFinished(_ -> {
-            // انیمیشن محو شدن
             FadeTransition fadeOut = new FadeTransition(Duration.seconds(2), z);
             fadeOut.setFromValue(1.0);
             fadeOut.setToValue(0.0);
             fadeOut.setOnFinished(__ -> {
                 gamePane.getChildren().remove(z);
                 zombies.remove(z);
-                killedZombies++; // افزایش شمارنده زامبی‌های کشته شده
-
-                // بررسی پایان سطح
+                killedZombies++;
                 if (killedZombies >= totalZombiesToSpawn && zombies.isEmpty()) {
                     levelWon();
                 }

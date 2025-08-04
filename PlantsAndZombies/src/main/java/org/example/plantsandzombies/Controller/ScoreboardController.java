@@ -7,7 +7,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 import org.example.plantsandzombies.Model.Database;
-import org.example.plantsandzombies.Model.User;
+import org.example.plantsandzombies.Model.Player;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -34,7 +34,7 @@ public class ScoreboardController {
     @FXML
     private TableColumn<UserScore, Integer> stagesCompletedColumn;
 
-    private User currentUser;
+    private Player currentUser;
 
     public void initialize() {
         rankColumn.setCellValueFactory(new PropertyValueFactory<>("rank"));
@@ -46,10 +46,6 @@ public class ScoreboardController {
         stagesCompletedColumn.setCellValueFactory(new PropertyValueFactory<>("stagesCompleted"));
 
         loadScoreboardData();
-    }
-
-    public void setUser(User user) {
-        this.currentUser = user;
     }
 
     private void loadScoreboardData() {
@@ -106,14 +102,5 @@ public class ScoreboardController {
             this.stagesCompleted = stagesCompleted;
             this.isCurrentUser = isCurrentUser;
         }
-
-        public int getRank() { return rank; }
-        public String getUsername() { return username; }
-        public int getScore() { return score; }
-        public int getWins() { return wins; }
-        public int getLosses() { return losses; }
-        public int getUnlockedPlantsCount() { return unlockedPlantsCount; }
-        public int getStagesCompleted() { return stagesCompleted; }
-        public boolean isIsCurrentUser() { return isCurrentUser; }
     }
 }

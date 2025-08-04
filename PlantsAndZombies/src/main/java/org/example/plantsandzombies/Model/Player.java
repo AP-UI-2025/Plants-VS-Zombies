@@ -7,7 +7,18 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-public class User {
+public class Player {
+
+    public Player(String username, String password, int id, int age, String email, int score) {
+        this.username = username;
+        this.password = password;
+        this.id = id;
+        this.age = age;
+        this.email = email;
+        this.score = score;
+        unlockedPlants.add("Peashooter");
+        unlockedPlants.add("Sunflower");
+    }
     private String username, password, email;
     private int age, id, score;
     private int dayLevel = 1;
@@ -46,16 +57,6 @@ public class User {
     }
 
 
-    public User(String username, String password, int id, int age, String email, int score) {
-        this.username = username;
-        this.password = password;
-        this.id = id;
-        this.age = age;
-        this.email = email;
-        this.score = score;
-        unlockedPlants.add("Peashooter");
-        unlockedPlants.add("Sunflower");
-    }
 
     public String getUsername() {
         return username;

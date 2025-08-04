@@ -9,7 +9,7 @@ import javafx.scene.control.*;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import org.example.plantsandzombies.Model.Database;
-import org.example.plantsandzombies.Model.User;
+import org.example.plantsandzombies.Model.Player;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -56,7 +56,7 @@ public class LoginController {
 
                     try {
 
-                        User user = new User(username, storedPassword, id, age, email, score);
+                        Player user = new Player(username, storedPassword, id, age, email, score);
                         user.loadUserDataFromDB();
 
                         FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/plantsandzombies/Home.fxml"));

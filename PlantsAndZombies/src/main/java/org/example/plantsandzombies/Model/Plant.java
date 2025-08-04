@@ -2,7 +2,7 @@ package org.example.plantsandzombies.Model;
 
 import javafx.scene.image.Image;
 
-public class PlantChoice {
+public class Plant {
     private final String name;
     private final Image icon;
     private final int cost;
@@ -11,7 +11,7 @@ public class PlantChoice {
     private final int health;
 
 
-    public PlantChoice(String name, Image icon, int cost, double attackSpeed,int attackPower, int health) {
+    public Plant(String name, Image icon, int cost, double attackSpeed,int attackPower, int health) {
         this.name = name;
         this.icon = icon;
         this.cost = cost;

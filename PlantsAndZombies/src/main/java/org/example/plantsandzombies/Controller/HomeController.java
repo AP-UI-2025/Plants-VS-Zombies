@@ -13,7 +13,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import javafx.stage.Stage;
-import org.example.plantsandzombies.Model.User;
+import org.example.plantsandzombies.Model.Player;
 
 import java.io.IOException;
 
@@ -23,7 +23,7 @@ public class HomeController {
     @FXML
     private HBox levelsBox;
     @FXML
-    private User currentUser;
+    private Player currentUser;
     @FXML
     public static MediaPlayer mediaPlayer;
 
@@ -40,9 +40,9 @@ public class HomeController {
         }
     }
 
-    public void setUser(User user) {
-        this.currentUser = user;
-        welcomeLabel.setText("Hi " + user.getUsername() + " 🌟Score:  " + user.getScore());
+    public void setUser(Player player) {
+        this.currentUser = player;
+        welcomeLabel.setText("Hi " + player.getUsername() + " 🌟Score:  " + player.getScore());
     }
 
 

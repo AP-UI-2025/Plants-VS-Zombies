@@ -9,7 +9,7 @@ import javafx.scene.control.*;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import org.example.plantsandzombies.Model.Database;
-import org.example.plantsandzombies.Model.User;
+import org.example.plantsandzombies.Model.Player;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -38,7 +38,7 @@ public class SignUpController {
     @FXML
     private Label messageLabel;
 
-    public static Map<String, User> users = new HashMap<>();
+    public static Map<String, Player> users = new HashMap<>();
     private static int idCounter = 1000;
 
     public void handleSignUp(ActionEvent event) {
@@ -71,7 +71,7 @@ public class SignUpController {
             return;
         }
 
-        User user = new User(username, password, idCounter++, age, email, 0);
+        Player user = new Player(username, password, idCounter++, age, email, 0);
         try (Connection conn = Database.connect()) {
             String sql = "INSERT INTO users (username, password, age, email, score) VALUES (?, ?, ?, ?, ?)";
             PreparedStatement stmt = conn.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS);

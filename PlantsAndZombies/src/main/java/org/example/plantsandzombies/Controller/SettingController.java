@@ -4,7 +4,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.media.MediaPlayer;
 import org.example.plantsandzombies.Model.Database;
-import org.example.plantsandzombies.Model.User;
+import org.example.plantsandzombies.Model.Player;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
@@ -18,10 +18,10 @@ public class SettingController {
     @FXML private PasswordField passwordField;
 
 
-    private User currentUser;
+    private Player currentUser;
     private MediaPlayer mediaPlayer;
 
-    public void setUser(User user) {
+    public void setUser(Player user) {
         this.currentUser = user;
         usernameField.setText(user.getUsername());
         emailField.setText(user.getEmail());

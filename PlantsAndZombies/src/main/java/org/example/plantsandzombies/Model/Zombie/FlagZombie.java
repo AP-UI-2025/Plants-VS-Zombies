@@ -9,7 +9,7 @@ import javafx.util.Duration;
 
 public class FlagZombie extends Zombie {
     public FlagZombie(Image image) {
-        super(image, 150, 0.2);
+        super(image, 150, 0.4);
         setFitWidth(300);
         setFitHeight(200);
     }
