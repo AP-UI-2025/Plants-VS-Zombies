@@ -7,18 +7,7 @@
     <list default="true" id="a1a4694d-fff7-40cc-b446-2b07e0dbd327" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Controller/GameController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Controller/GameController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Controller/HomeController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Controller/HomeController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Controller/LoginController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Controller/LoginController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Controller/ScoreboardController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Controller/ScoreboardController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Controller/SettingController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Controller/SettingController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Controller/SignUpController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Controller/SignUpController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/PlantChoice.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Plant.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/User.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Player.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Zombie/ConeheadZombie.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Zombie/ConeheadZombie.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Zombie/DolphinRiderZombie.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Zombie/DolphinRiderZombie.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Zombie/FlagZombie.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Zombie/FlagZombie.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Zombie/ScreenDoorZombie.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Zombie/ScreenDoorZombie.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Zombie/SimpleZombie.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Zombie/SimpleZombie.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/game.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/org/example/plantsandzombies/game.fxml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -211,7 +200,7 @@
       <workItem from="1754195485653" duration="20106000" />
       <workItem from="1754253412939" duration="93000" />
       <workItem from="1754290818727" duration="2869000" />
-      <workItem from="1754293734442" duration="668000" />
+      <workItem from="1754293734442" duration="3608000" />
     </task>
     <servers />
   </component>

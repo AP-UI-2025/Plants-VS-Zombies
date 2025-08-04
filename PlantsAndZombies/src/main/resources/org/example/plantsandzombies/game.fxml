@@ -31,15 +31,7 @@
         <StackPane fx:id="waveBarStack" layoutX="1176.0" layoutY="114.0" prefHeight="30.0" prefWidth="300.0">
 
                      <HBox fx:id="brainIconsContainer" alignment="CENTER" prefHeight="21.0" prefWidth="300.0" spacing="10" style="-fx-background-color: gray;">
-                <ImageView fx:id="brainIcon2" fitHeight="30" fitWidth="30" visible="false">
-                    <Image url="@images/brain.png" />
-                </ImageView>
-                <ImageView fx:id="brainIcon3" fitHeight="30" fitWidth="30" visible="false">
-                    <Image url="@images/brain.png" />
-                </ImageView>
-                <ImageView fx:id="brainIcon1" fitHeight="30" fitWidth="30" visible="false">
-                    <Image url="@images/brain.png" />
-                </ImageView>
+
             </HBox>
             <Pane prefHeight="30.0" prefWidth="110.0" style="-fx-background-color: blue; -fx-border-color: black; -fx-border-width: 2;">
                 <Pane fx:id="waveBarFill" layoutX="300.0" prefHeight="30.0" prefWidth="6.0" style="-fx-background-color: green;" />

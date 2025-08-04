@@ -204,17 +204,17 @@ public class GameController {
         initLawnMowers();
         startSunDrops();
         spawnInitialZombies();
-        PauseTransition waveStarter = new PauseTransition(Duration.seconds(50));
+        PauseTransition waveStarter = new PauseTransition(Duration.seconds(70));
         waveStarter.setOnFinished(_ -> {
             initialZombiesSpawned = true;
             startNextWave();
         });
         waveStarter.play();
 
-        PauseTransition initialZombies = new PauseTransition(Duration.seconds(15));
+        PauseTransition initialZombies = new PauseTransition(Duration.seconds(25));
         initialZombies.setOnFinished(_ -> {
             for (int i = 0; i < 1 + new Random().nextInt(2); i++) {
-                PauseTransition delay = new PauseTransition(Duration.seconds(i * 2));
+                PauseTransition delay = new PauseTransition(Duration.seconds(i));
                 delay.setOnFinished(_ -> spawnSingleZombie());
                 delay.play();
             }
@@ -222,7 +222,7 @@ public class GameController {
         initialZombies.play();
 
         zombieSpawner = new Timeline(
-                new KeyFrame(Duration.seconds(10), _ -> {
+                new KeyFrame(Duration.seconds(40), _ -> {
                     if (currentWave > 0 && zombiesSpawnedInWave < zombiesInCurrentWave) {
                         spawnZombieBatch();
                     }
@@ -231,23 +231,8 @@ public class GameController {
         zombieSpawner.setCycleCount(Timeline.INDEFINITE);
         zombieSpawner.play();
         startZombieSpawner();
-
-
-        List<ImageView> brainIcons = List.of(brainIcon1, brainIcon2, brainIcon3);
-        for (ImageView brain : brainIcons) {
-            brain.setImage(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/brain.png")));
-        }
-        zombieIcon = new ImageView(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/waveZombie.png")));
-        zombieIcon.setFitWidth(38);
-        zombieIcon.setFitHeight(30);
-        zombieIcon.setLayoutX(1487);
-        zombieIcon.setLayoutY(114);
-        gamePane.getChildren().add(zombieIcon);
-        brainIcon1.setImage(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/brain.png")));
-        brainIcon2.setImage(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/brain.png")));
-        brainIcon3.setImage(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/brain.png")));
-
     }
+
 
     private void createFogOverlay() {
         fogPane.setMouseTransparent(true);
@@ -299,7 +284,7 @@ public class GameController {
     private void spawnInitialZombies() {
         initialZombieSpawner = new Timeline(
                 new KeyFrame(Duration.seconds(10), _ -> {
-                    if (spawnedZombies < 5) {
+                    if (spawnedZombies < 8) {
                         spawnSingleInitialZombie();
                     } else {
                         initialZombieSpawner.stop();
@@ -1029,7 +1014,7 @@ public class GameController {
 
     private void startZombieSpawner() {
         System.out.println("Starting zombie spawner");
-        zombieSpawner = new Timeline(new KeyFrame(Duration.seconds(8), _ -> {
+        zombieSpawner = new Timeline(new KeyFrame(Duration.seconds(10), _ -> {
             if (spawnedZombies < totalZombiesToSpawn) {
                 spawnZombie();
 
@@ -1046,6 +1031,7 @@ public class GameController {
     private void spawnZombieWrapper(javafx.event.ActionEvent e) {
         spawnZombie();
     }
+
 
     int sum = 0;
 
@@ -1122,9 +1108,8 @@ public class GameController {
 
     private void startNextWave() {
         if (!initialZombiesSpawned) return;
-        updateStageAndWaveLabels();
         currentWave++;
-        zombiesInCurrentWave = 7 + currentWave * 3;
+        zombiesInCurrentWave = 1 + currentWave * 3;
         zombiesSpawnedInWave = 0;
 
         if (currentWave == stageNumber && !finalWaveSoundPlayed) {
@@ -1147,7 +1132,6 @@ public class GameController {
         waveSpawner.setCycleCount(zombiesInCurrentWave);
         waveSpawner.play();
 
-        // اگر موج آخر است، صدای موج نهایی را پخش کن
         if (currentWave == waveCount && !finalWaveSoundPlayed) {
             playFinalWaveSound();
             finalWaveSoundPlayed = true;
@@ -1182,7 +1166,6 @@ public class GameController {
             }
 
             zombie.setLayoutX(zombie.getLayoutX() - zombie.getSpeed());
-            updateWaveProgressBar();
 
             int rowIndex = (int) ((zombie.getLayoutY() - 60) / 120);
             if (rowIndex >= 0 && rowIndex < lawnMowers.size()) {
@@ -2075,21 +2058,8 @@ public class GameController {
     }
 
     private void updateWaveProgressBar() {
-        brainIcon1.setVisible(false);
-        brainIcon2.setVisible(false);
-        brainIcon3.setVisible(false);
-
-
+        if (initialZombiesSpawned) {
             int currentWave = (int) Math.ceil((double) (spawnedZombies - 5) / ((double) (totalZombiesToSpawn - 5) / 3));
-
-            brainIcon1.setVisible(currentWave >= 1);
-            brainIcon2.setVisible(currentWave >= 2);
-            brainIcon3.setVisible(currentWave >= 3);
-
-            if (zombieIcon == null) {
-                System.err.println("zombieIcon is null!");
-                return;
-            }
 
             double waveProgress = (double) zombiesSpawnedInWave / zombiesInCurrentWave;
             double totalProgress = ((currentWave - 1) + waveProgress) / waveCount;
@@ -2105,7 +2075,7 @@ public class GameController {
                     )
             );
             timeline.play();
-
+        }
     }
 
     private boolean finalWaveSoundPlayed = false;
