@@ -1,6 +1,7 @@
 package org.example.plantsandzombies.Controller;
 
 import javafx.animation.*;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Bounds;
@@ -15,6 +16,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
+import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import org.example.plantsandzombies.Model.*;
@@ -49,17 +51,12 @@ public class GameController {
     private Label waveAnnouncementLabel;
 
     @FXML
-    private ImageView brainIcon1;
-    @FXML
-    private ImageView brainIcon2;
-    @FXML
-    private ImageView brainIcon3;
-    @FXML
     private Label stageLabel;
     @FXML
     private Label wavesRemainingLabel;
 
-
+    private Image peashooterImg,peashooterGif;
+    private Image sunflowerImg,sunflowerGif;
     private Image repeaterImg, repeaterGif;
     private Image wallNutImg, wallNutGif, wallNutDamaged1, wallNutDamaged2;
     private Image snowPeaImg, snowPeaGif;
@@ -78,14 +75,9 @@ public class GameController {
     private Image JalapenoImg, JalapenoGif, JalapenoFireGif;
     private Image starFruitImg, starFruitGif;
 
-
     private Player currentUser;
     private int currentSun = 50;
     private Plant selectedPlant = null;
-    private Image peashooterImg;
-    private Image peashooterGif;
-    private Image sunflowerImg;
-    private Image sunflowerGif;
     private final List<Zombie> zombies = new ArrayList<>();
     private Timeline zombieSpawner;
     private final List<LawnMower> lawnMowers = new ArrayList<>();
@@ -101,6 +93,8 @@ public class GameController {
     private boolean initialZombiesSpawned = false;
     private Timeline initialZombieSpawner;
     private final List<MediaPlayer> activeMediaPlayers = new ArrayList<>();
+    private final Map<Node, List<Timeline>> plantTimelines = new HashMap<>();
+    private final Map<String, Boolean> plantCooldownMap = new HashMap<>();
 
     private Pane fogLayer;
     Pane fogPane = new Pane();
@@ -204,14 +198,14 @@ public class GameController {
         initLawnMowers();
         startSunDrops();
         spawnInitialZombies();
-        PauseTransition waveStarter = new PauseTransition(Duration.seconds(70));
+        PauseTransition waveStarter = new PauseTransition(Duration.seconds(120));
         waveStarter.setOnFinished(_ -> {
             initialZombiesSpawned = true;
             startNextWave();
         });
         waveStarter.play();
 
-        PauseTransition initialZombies = new PauseTransition(Duration.seconds(25));
+        PauseTransition initialZombies = new PauseTransition(Duration.seconds(50));
         initialZombies.setOnFinished(_ -> {
             for (int i = 0; i < 1 + new Random().nextInt(2); i++) {
                 PauseTransition delay = new PauseTransition(Duration.seconds(i));
@@ -222,7 +216,7 @@ public class GameController {
         initialZombies.play();
 
         zombieSpawner = new Timeline(
-                new KeyFrame(Duration.seconds(40), _ -> {
+                new KeyFrame(Duration.seconds(70), _ -> {
                     if (currentWave > 0 && zombiesSpawnedInWave < zombiesInCurrentWave) {
                         spawnZombieBatch();
                     }
@@ -283,7 +277,7 @@ public class GameController {
 
     private void spawnInitialZombies() {
         initialZombieSpawner = new Timeline(
-                new KeyFrame(Duration.seconds(10), _ -> {
+                new KeyFrame(Duration.seconds(40), _ -> {
                     if (spawnedZombies < 8) {
                         spawnSingleInitialZombie();
                     } else {
@@ -447,19 +441,30 @@ public class GameController {
 
     private void addPlantToBar(String name, Image icon, int cost, double attackSpeed, int attackPower, int health) {
         ImageView imgView = new ImageView(icon);
-        imgView.setFitWidth(80);
+        imgView.setFitWidth(65);
         imgView.setFitHeight(70);
 
         Label costLabel = new Label("☀" + cost);
         costLabel.setStyle("-fx-text-fill: yellow; -fx-font-weight: bold;");
-        VBox box = new VBox(imgView, costLabel);
 
+        // لایه طوسی
+        Rectangle overlay = new Rectangle(65, 70, javafx.scene.paint.Color.rgb(128, 128, 128, 0.5));
+        overlay.setVisible(false);
+
+        StackPane imageStack = new StackPane(imgView, overlay);
+        VBox box = new VBox(imageStack, costLabel);
         box.setSpacing(5);
         box.setStyle("-fx-alignment: center; -fx-border-color: transparent; -fx-border-width: 3; -fx-border-radius: 10;");
 
-        box.setOnMouseClicked(_ -> {
-            selectedPlant = new Plant(name, icon, cost, attackSpeed, attackPower, health);
+        plantCooldownMap.put(name, false);  // مقدار اولیه
 
+        box.setOnMouseClicked(_ -> {
+            if (Boolean.TRUE.equals(plantCooldownMap.get(name))) {
+                showCannotPlantAlert("صبر کن تا گیاه آماده کاشت شود...");
+                return;
+            }
+
+            selectedPlant = new Plant(name, icon, cost, attackSpeed, attackPower, health, getCooldownFor(name));
             for (Node child : plantBar.getChildren()) {
                 if (child instanceof VBox) {
                     child.setStyle("-fx-alignment: center; -fx-border-color: transparent; -fx-border-width: 3; -fx-border-radius: 10;");
@@ -467,6 +472,17 @@ public class GameController {
             }
 
             box.setStyle("-fx-alignment: center; -fx-border-color: yellow; -fx-border-width: 1; -fx-border-radius: 5; -fx-effect: dropshadow(gaussian, yellow, 1, 0.8, 0, 0);");
+
+            // فعال‌سازی cooldown
+            overlay.setVisible(true);
+            plantCooldownMap.put(name, true);
+
+            PauseTransition cooldown = new PauseTransition(Duration.seconds(selectedPlant.getCooldownSeconds()));
+            cooldown.setOnFinished(__ -> {
+                overlay.setVisible(false);
+                plantCooldownMap.put(name, false);
+            });
+            cooldown.play();
         });
 
         plantBar.getChildren().add(box);
@@ -552,6 +568,9 @@ public class GameController {
         if (!cell.getChildren().isEmpty() && !selectedPlant.getName().equals("LilyPad") && lilyPadContainer == null) {
             return;
         }
+        if (!cell.getChildren().isEmpty() && !selectedPlant.getName().equals("LilyPad")) {
+            return;
+        }
 
         if (currentSun < selectedPlant.getCost()) {
             showAlert("Not enough Sun", "Collect more sun honey:)");
@@ -562,7 +581,7 @@ public class GameController {
         if (plantImage == null) return;
 
         if (lilyPadContainer != null) {
-            plantImage.setLayoutX((lilyPadContainer.getWidth() - plantImage.getFitWidth()) / 2+10);
+            plantImage.setLayoutX((lilyPadContainer.getWidth() - plantImage.getFitWidth()) / 2+ 10);
             plantImage.setLayoutY((lilyPadContainer.getHeight() - plantImage.getFitHeight()) / 2 - 25);
             lilyPadContainer.getChildren().add(plantImage);
         } else if (selectedPlant.getName().equals("LilyPad")) {
@@ -572,6 +591,8 @@ public class GameController {
             lilyPadPane.getChildren().add(plantImage);
             cell.getChildren().add(lilyPadPane);
         } else {
+            plantImage.setLayoutX((cell.getWidth() - plantImage.getFitWidth()) / 2);
+            plantImage.setLayoutY((cell.getHeight() - plantImage.getFitHeight()) / 2);
             cell.getChildren().add(plantImage);
         }
 
@@ -719,6 +740,7 @@ public class GameController {
                 );
                 waveEffect.setCycleCount(Timeline.INDEFINITE);
                 waveEffect.play();
+                plantTimelines.computeIfAbsent(cell, k -> new ArrayList<>()).add(waveEffect);
                 plantImage.getProperties().put("waveEffect", waveEffect);
                 break;
             case "Jalapeno":
@@ -932,6 +954,13 @@ public class GameController {
                 }
             }
         }
+        for (List<Timeline> timelines : plantTimelines.values()) {
+            for (Timeline timeline : timelines) {
+                timeline.stop();
+            }
+        }
+        plantTimelines.clear();
+
     }
 
     private void stopAllSounds() {
@@ -973,6 +1002,7 @@ public class GameController {
         }));
         timeline.setCycleCount(25);
         timeline.play();
+        plantTimelines.computeIfAbsent(cell, k -> new ArrayList<>()).add(timeline);
     }
 
     //برای گیاه قارچ
@@ -1010,6 +1040,7 @@ public class GameController {
         }));
         timeline.setCycleCount(15);
         timeline.play();
+        plantTimelines.computeIfAbsent(cell, k -> new ArrayList<>()).add(timeline);
     }
 
     private void startZombieSpawner() {
@@ -1179,7 +1210,6 @@ public class GameController {
 
             if (zombie.getLayoutX() < 30) {
                 gameOver();
-                ((Timeline) e.getSource()).stop();
                 return;
             }
 
@@ -1250,6 +1280,11 @@ public class GameController {
 
 
     private void startEating(Zombie zombie, Pane pane, Node plant) {
+        if (zombie.getNormalImage() == null) {
+            zombie.setNormalImage(zombie.getImage());
+        }
+        zombie.startEating();
+
         int plantHealth = selectedPlant.getHealth();
         plant.setUserData(plantHealth);
 
@@ -1302,7 +1337,7 @@ public class GameController {
 
                 if (currentHealth <= 0) {
                     pane.getChildren().remove(plant);
-                    zombie.setAttacking(false);
+                    zombie.stopEating();
                 }
             }));
             eating.setCycleCount(Timeline.INDEFINITE);
@@ -1316,7 +1351,7 @@ public class GameController {
 
                 if (currentHealth <= 0) {
                     pane.getChildren().remove(plant);
-                    zombie.setAttacking(false);
+                    zombie.stopEating();
                     restoreFog();
                 }
             }));
@@ -1330,8 +1365,9 @@ public class GameController {
                 plant.setUserData(currentHealth);
 
                 if (currentHealth <= 0) {
+                    stopPlantTimelines(plant);
                     pane.getChildren().remove(plant);
-                    zombie.setAttacking(false);
+                    zombie.stopEating();
                 }
             }));
             eating.setCycleCount(Timeline.INDEFINITE);
@@ -1339,6 +1375,14 @@ public class GameController {
             playEatingSound();
         }
     }
+    private void stopPlantTimelines(Node plant) {
+        List<Timeline> timelines = plantTimelines.getOrDefault(plant, new ArrayList<>());
+        for (Timeline t : timelines) {
+            t.stop();
+        }
+        plantTimelines.remove(plant);
+    }
+
 
     private void restoreFog() {
         createFogOverlay();
@@ -1402,6 +1446,7 @@ public class GameController {
         }));
         shooter.setCycleCount(Timeline.INDEFINITE);
         shooter.play();
+        plantTimelines.computeIfAbsent(cell, k -> new ArrayList<>()).add(shooter);
     }
 
     private void startPuffShooting(Pane cell) {
@@ -1454,6 +1499,7 @@ public class GameController {
         }));
         shooter.setCycleCount(Timeline.INDEFINITE);
         shooter.play();
+        plantTimelines.computeIfAbsent(cell, k -> new ArrayList<>()).add(shooter);
     }
 
     private boolean isZombieNear(Pane cell, Zombie zombie) {
@@ -1527,7 +1573,6 @@ public class GameController {
     private void checkScaredyShroomFear(Pane cell, ImageView plantImage) {
 
         Timeline fearChecker = new Timeline(new KeyFrame(Duration.seconds(0.3), _ -> {
-            // محاسبه موقعیت گیاه در صفحه
             Bounds plantBounds = plantImage.localToScene(plantImage.getBoundsInLocal());
             double plantRightEdge = plantBounds.getMaxX();
 
@@ -1564,6 +1609,7 @@ public class GameController {
         fearChecker.play();
 
         plantImage.getProperties().put("fearCheckerTimeline", fearChecker);
+        plantTimelines.computeIfAbsent(cell, k -> new ArrayList<>()).add(fearChecker);
     }
 
 
@@ -1616,6 +1662,7 @@ public class GameController {
         }));
         shooter.setCycleCount(Timeline.INDEFINITE);
         shooter.play();
+        plantTimelines.computeIfAbsent(cell, k -> new ArrayList<>()).add(shooter);
     }
 
     private void startShootingSnow(Pane cell) {
@@ -1685,6 +1732,7 @@ public class GameController {
         }));
         shooter.setCycleCount(Timeline.INDEFINITE);
         shooter.play();
+        plantTimelines.computeIfAbsent(cell, k -> new ArrayList<>()).add(shooter);
     }
 
     private void startStarFruitShooting(Pane cell) {
@@ -1735,6 +1783,7 @@ public class GameController {
         }));
         shooter.setCycleCount(Timeline.INDEFINITE);
         shooter.play();
+        plantTimelines.computeIfAbsent(cell, k -> new ArrayList<>()).add(shooter);
     }
 
 
@@ -1814,6 +1863,7 @@ public class GameController {
 
         shooter.setCycleCount(Timeline.INDEFINITE);
         shooter.play();
+        plantTimelines.computeIfAbsent(cell, k -> new ArrayList<>()).add(shooter);
     }
 
     private void showZombieDeath(Zombie z) {
@@ -1976,7 +2026,7 @@ public class GameController {
         if (currentUser.getUnlockedPlants().contains("CherryBomb")) {
             addPlantToBar("CherryBomb", cherryBombImg, 150, 0, 150, 1);
         }
-        if ("Night".equalsIgnoreCase(gameMode)) {
+        if (gameMode.equals("Night")|| gameMode.equals("Fog")) {
             if (currentUser.getUnlockedPlants().contains("PuffShroom")) {
                 addPlantToBar("PuffShroom", puffShroomImg, 0, 1, 10, 90);
             }
@@ -2005,9 +2055,6 @@ public class GameController {
                 addPlantToBar("Plantern", planternImg, 25, 0, 0, 100);
             }
         }
-        if (currentUser.getUnlockedPlants().contains("Chomper")) {
-            addPlantToBar("Chomper", chomperImg, 150, 40, 0, 100);
-        }
 
         if (gameMode.equals("Pool")) {
             if (currentUser.getUnlockedPlants().contains("LilyPad")) {
@@ -2021,12 +2068,44 @@ public class GameController {
         if (currentUser.getUnlockedPlants().contains("StarFruit")) {
             addPlantToBar("StarFruit", starFruitImg, 125, 2, 0, 80);
         }
+        if (currentUser.getUnlockedPlants().contains("Chomper")) {
+            addPlantToBar("Chomper", chomperImg, 150, 40, 0, 100);
+        }
 
         if (currentUser.getUnlockedPlants().size() >= 4) {
             plantBar.setPrefHeight(110);
             plantBar.setSpacing(20);
         }
+
+        plantCooldownMap.put("Peashooter", false);
+        plantCooldownMap.put("Sunflower", false);
+
     }
+
+    private int getCooldownFor(String name) {
+        return switch (name) {
+            case "Peashooter" -> 5;
+            case "Sunflower" -> 7;
+            case "WallNut" -> 20;
+            case "CherryBomb" -> 25;
+            case "Repeater" -> 7;
+            case "SnowPea" -> 8;
+            case "ScaredyShroom" -> 5;
+            case "Chomper" -> 10;
+            case "FumeShroom" -> 6;
+            case "IceShroom" -> 20;
+            case "DoomShroom" -> 30;
+            case "PuffShroom" -> 4;
+            case "SunShroom" -> 6;
+            case "Plantern" -> 15;
+            case "LilyPad" -> 5;
+            case "Jalapeno" -> 20;
+            case "HypnoShroom" -> 12;
+            case "StarFruit" -> 7;
+            default -> 5;
+        };
+    }
+
 
     private void playWinUser() {
         String soundPath = getClass().getResource("/org/example/plantsandzombies/music/winner.mp3").toString();
@@ -2630,5 +2709,6 @@ public class GameController {
         player.play();
         player.setOnEndOfMedia(() -> activeMediaPlayers.remove(player));
     }
+
 }
 

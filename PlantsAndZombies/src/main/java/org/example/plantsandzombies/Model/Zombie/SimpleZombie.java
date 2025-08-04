@@ -6,6 +6,10 @@ public class SimpleZombie extends Zombie {
 
     public SimpleZombie(Image image) {
         super(image, 100, 0.2);
+        setNormalImage(image);
+        Image eatingImage = new Image(getClass().getResourceAsStream(
+                "/org/example/plantsandzombies/zombies/ZombieAttack.gif"));
+        setEatingImage(eatingImage);
         setFitWidth(280);
         setFitHeight(190);
     }

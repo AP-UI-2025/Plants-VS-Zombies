@@ -9,15 +9,18 @@ public class Plant {
     private final double attackSpeed;
     private final int attackPower;
     private final int health;
+    private final int cooldownSeconds;
 
 
-    public Plant(String name, Image icon, int cost, double attackSpeed,int attackPower, int health) {
+    public Plant(String name, Image icon, int cost, double attackSpeed,int attackPower, int health,int cooldownSeconds) {
         this.name = name;
         this.icon = icon;
         this.cost = cost;
         this.attackSpeed = attackSpeed;
         this.attackPower=attackPower;
         this.health = health;
+        this.cooldownSeconds = cooldownSeconds;
+
     }
 
     public String getName() { return name; }
@@ -28,4 +31,7 @@ public class Plant {
         return attackPower;
     }
     public int getHealth() { return health; }
+    public int getCooldownSeconds() {
+        return cooldownSeconds;
+    }
 }

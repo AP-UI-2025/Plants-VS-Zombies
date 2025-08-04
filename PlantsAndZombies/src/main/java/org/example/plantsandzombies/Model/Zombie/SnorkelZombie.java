@@ -7,6 +7,10 @@ public class SnorkelZombie extends Zombie {
 
     public SnorkelZombie(Image image) {
         super(image, 200, 0.5);
+        setNormalImage(image);
+        Image eatingImage = new Image(getClass().getResourceAsStream(
+                "/org/example/plantsandzombies/zombies/snorkel.gif"));
+        setEatingImage(eatingImage);
         setFitWidth(250);
         setFitHeight(270);
     }
@@ -23,7 +27,7 @@ public class SnorkelZombie extends Zombie {
     public void surface() {
         this.isUnderwater = false;
         this.setImage(new Image(getClass().getResourceAsStream(
-                "/org/example/plantsandzombies/zombies/snorkel.gif")));
+                "/org/example/plantsandzombies/zombies/Sink.gif")));
     }
 
     public boolean isUnderwater() {

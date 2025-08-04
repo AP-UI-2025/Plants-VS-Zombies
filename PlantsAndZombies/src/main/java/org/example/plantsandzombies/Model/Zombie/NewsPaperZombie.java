@@ -9,6 +9,10 @@ public class NewsPaperZombie extends Zombie {
     private boolean isAngry = false;
     public NewsPaperZombie(Image image) {
         super(image, 400, 0.1);
+        setNormalImage(image);
+        Image eatingImage = new Image(getClass().getResourceAsStream(
+                "/org/example/plantsandzombies/zombies/HeadAttack1.gif"));
+        setEatingImage(eatingImage);
         setFitWidth(320);
         setFitHeight(220);
     }

@@ -10,6 +10,10 @@ public class DolphinRiderZombie extends Zombie {
 
     public DolphinRiderZombie(Image image) {
         super(image, 150, 0.6);
+        setNormalImage(image);
+        Image eatingImage = new Image(getClass().getResourceAsStream(
+                "/org/example/plantsandzombies/zombies/Attack.gif"));
+        setEatingImage(eatingImage);
         setFitWidth(400);
         setFitHeight(350);
         setupJumpAnimation();
