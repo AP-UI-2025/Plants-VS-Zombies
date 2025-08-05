@@ -188,14 +188,14 @@ public class GameController {
         initLawnMowers();
         startSunDrops();
         spawnInitialZombies();
-        PauseTransition waveStarter = new PauseTransition(Duration.seconds(120));
+        PauseTransition waveStarter = new PauseTransition(Duration.seconds(100));
         waveStarter.setOnFinished(_ -> {
             initialZombiesSpawned = true;
             startNextWave();
         });
         waveStarter.play();
 
-        PauseTransition initialZombies = new PauseTransition(Duration.seconds(50));
+        PauseTransition initialZombies = new PauseTransition(Duration.seconds(70));
         initialZombies.setOnFinished(_ -> {
             for (int i = 0; i < 1 + new Random().nextInt(2); i++) {
                 PauseTransition delay = new PauseTransition(Duration.seconds(i));
@@ -363,8 +363,8 @@ public class GameController {
                     ImageView water = new ImageView(
                             new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/water.gif"))
                     );
-                    water.setFitWidth(130);
-                    water.setFitHeight(130);
+                    water.setFitWidth(120);
+                    water.setFitHeight(120);
                     cell.getChildren().add(water);
                     water.toBack();
                     gameGrid.toBack();
@@ -675,7 +675,7 @@ public class GameController {
 
     private void startSunDrops() {
         Timeline timeline = new Timeline(
-                new KeyFrame(Duration.seconds(15), _ -> {
+                new KeyFrame(Duration.seconds(10), _ -> {
                     if (!isSunDropping && (gameMode.equals("Day")|| gameMode.equals("Pool"))) {
                         dropSun();
                     }
@@ -1135,7 +1135,7 @@ public class GameController {
 
     private void spawnInitialZombies() {
         initialZombieSpawner = new Timeline(
-                new KeyFrame(Duration.seconds(40), _ -> {
+                new KeyFrame(Duration.seconds(50), _ -> {
                     if (spawnedZombies < 8) {
                         spawnSingleInitialZombie();
                     } else {
@@ -1216,13 +1216,13 @@ public class GameController {
         double rand = Math.random();
 
         if (rand < 0.5) {
-            zombieImage = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/Snorkel.gif"));
+            zombieImage = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/snorkel.gif"));
             zombie = new SnorkelZombie(zombieImage);
         } else {
             zombieImage = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/Walk2dolphin.gif"));
             zombie = new DolphinRiderZombie(zombieImage);
         }
-        zombie.setLayoutY(row * 120 - 30);
+        zombie.setLayoutY(row * 120 + 60);
         zombie.setLayoutX(1100);
 
         gamePane.getChildren().add(zombie);
@@ -2119,7 +2119,7 @@ public class GameController {
             addPlantToBar("Jalapeno", JalapenoImg, 125, 0, 150, 80);
         }
         if (currentUser.getUnlockedPlants().contains("StarFruit")) {
-            addPlantToBar("StarFruit", starFruitImg, 125, 2, 0, 80);
+            addPlantToBar("StarFruit", starFruitImg, 125, 2, 20, 80);
         }
         if (currentUser.getUnlockedPlants().contains("Chomper")) {
             addPlantToBar("Chomper", chomperImg, 150, 40, 0, 100);
@@ -2282,8 +2282,8 @@ public class GameController {
         Image charredZombie = new Image(getClass().getResourceAsStream(
                 "/org/example/plantsandzombies/zombies/deadZombie.gif"));
         z.setImage(charredZombie);
-        z.setFitWidth(190);
-        z.setFitHeight(120);
+        z.setFitWidth(250);
+        z.setFitHeight(200);
 
         PauseTransition pause = new PauseTransition(Duration.seconds(2));
         pause.setOnFinished(_ -> {
@@ -2536,21 +2536,11 @@ public class GameController {
     }
 
     private void killAllZombiesInRow(int row) {
-        List<Zombie> zombiesToRemove = new ArrayList<>();
-
         for (Zombie zombie : zombies) {
             int zombieRow = (int) ((zombie.getLayoutY() - 60) / 120);
             if (zombieRow == row) {
-                zombiesToRemove.add(zombie);
                 showJalapenoDeath(zombie);
             }
-        }
-
-        zombies.removeAll(zombiesToRemove);
-        killedZombies += zombiesToRemove.size();
-
-        if (killedZombies >= totalZombiesToSpawn && zombies.isEmpty()) {
-            levelWon();
         }
     }
 

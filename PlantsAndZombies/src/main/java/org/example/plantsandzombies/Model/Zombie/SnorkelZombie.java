@@ -6,13 +6,13 @@ public class SnorkelZombie extends Zombie {
     private boolean isUnderwater = true;
 
     public SnorkelZombie(Image image) {
-        super(image, 200, 0.5);
+        super(image, 200, 0.4);
         setNormalImage(image);
         Image eatingImage = new Image(getClass().getResourceAsStream(
                 "/org/example/plantsandzombies/zombies/snorkel.gif"));
         setEatingImage(eatingImage);
-        setFitWidth(250);
-        setFitHeight(270);
+        setFitWidth(260);
+        setFitHeight(300);
     }
 
     @Override

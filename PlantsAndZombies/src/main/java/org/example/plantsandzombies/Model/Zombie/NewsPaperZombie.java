@@ -8,7 +8,7 @@ import javafx.util.Duration;
 public class NewsPaperZombie extends Zombie {
     private boolean isAngry = false;
     public NewsPaperZombie(Image image) {
-        super(image, 400, 0.1);
+        super(image, 400, 0.07);
         setNormalImage(image);
         Image eatingImage = new Image(getClass().getResourceAsStream(
                 "/org/example/plantsandzombies/zombies/HeadAttack1.gif"));

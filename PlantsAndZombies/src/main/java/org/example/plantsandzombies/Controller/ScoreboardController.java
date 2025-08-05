@@ -102,5 +102,14 @@ public class ScoreboardController {
             this.stagesCompleted = stagesCompleted;
             this.isCurrentUser = isCurrentUser;
         }
+
+        public int getRank() { return rank; }
+        public String getUsername() { return username; }
+        public int getScore() { return score; }
+        public int getWins() { return wins; }
+        public int getLosses() { return losses; }
+        public int getUnlockedPlantsCount() { return unlockedPlantsCount; }
+        public int getStagesCompleted() { return stagesCompleted; }
+        public boolean isCurrentUser() { return isCurrentUser; }
     }
 }

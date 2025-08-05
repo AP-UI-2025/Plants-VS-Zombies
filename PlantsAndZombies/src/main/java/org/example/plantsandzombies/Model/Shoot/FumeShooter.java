@@ -10,8 +10,8 @@ public class FumeShooter extends ImageView {
 
     public FumeShooter() {
         super(new Image(Bullet.class.getResourceAsStream("/org/example/plantsandzombies/images/FumeShroomBullet.gif")));
-        setFitWidth(55);
-        setFitHeight(55);
+        setFitWidth(70);
+        setFitHeight(70);
     }
 
     public void shoot(double fromX, double fromY, Runnable onHit) {

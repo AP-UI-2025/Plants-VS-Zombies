@@ -4,7 +4,7 @@ import javafx.scene.image.Image;
 
 public class ScreenDoorZombie extends Zombie {
     public ScreenDoorZombie(Image image) {
-        super(image, 400, 0.2);
+        super(image, 400, 0.1);
         setNormalImage(image);
         Image eatingImage = new Image(getClass().getResourceAsStream(
                 "/org/example/plantsandzombies/zombies/ScreenDoorZombieAttack.gif"));

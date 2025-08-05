@@ -5,7 +5,7 @@ import javafx.scene.image.Image;
 public class SimpleZombie extends Zombie {
 
     public SimpleZombie(Image image) {
-        super(image, 100, 0.2);
+        super(image, 100, 0.1);
         setNormalImage(image);
         Image eatingImage = new Image(getClass().getResourceAsStream(
                 "/org/example/plantsandzombies/zombies/ZombieAttack.gif"));
