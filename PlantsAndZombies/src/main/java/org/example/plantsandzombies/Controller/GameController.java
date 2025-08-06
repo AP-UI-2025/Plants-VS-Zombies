@@ -1326,7 +1326,7 @@ public class GameController {
     }
 
     private boolean isNear(double a, double b) {
-        return Math.abs(a - b) < (double) 120;
+        return Math.abs(a - b) < (double) 60;
     }
 
 
@@ -1468,21 +1468,17 @@ public class GameController {
                 bullet.setLayoutX(bullet.getLayoutX() + 3);
 
                 for (Zombie z : new ArrayList<>(zombies)) {
-                    if (!bullet.hasHit() && z.getBoundsInParent().intersects(bullet.getBoundsInParent())) {
+                    if (!bullet.hasHit() && isNear(bullet.getLayoutX(), z.getLayoutX())) {
                         playPengShoot();
                         bullet.markHit();
-                        z.takeDamage(10);
+                        z.takeDamage(selectedPlant.getAttackPower());
                         gamePane.getChildren().remove(bullet);
 
                         if (z.isDead()) {
                             showZombieDeath(z);
                         }
-
-
-                        return;
                     }
                 }
-
 
                 if (bullet.getLayoutX() > 1400) {
                     gamePane.getChildren().remove(bullet);
@@ -1523,18 +1519,15 @@ public class GameController {
                 bullet.setLayoutX(bullet.getLayoutX() + 3);
 
                 for (Zombie z : new ArrayList<>(zombies)) {
-                    if (!bullet.hasHit() && z.getBoundsInParent().intersects(bullet.getBoundsInParent())) {
-                        playFumeShoot();
+                    if (!bullet.hasHit() && isNear(bullet.getLayoutX(), z.getLayoutX())) {
+                        playPengShoot();
                         bullet.markHit();
-                        z.takeDamage(5);
+                        z.takeDamage(selectedPlant.getAttackPower());
                         gamePane.getChildren().remove(bullet);
 
                         if (z.isDead()) {
                             showZombieDeath(z);
                         }
-
-
-                        return;
                     }
                 }
 
@@ -1589,18 +1582,15 @@ public class GameController {
                         bullet.setLayoutX(bullet.getLayoutX() + 3);
 
                         for (Zombie z : new ArrayList<>(zombies)) {
-                            if (!bullet.hasHit() && z.getBoundsInParent().intersects(bullet.getBoundsInParent())) {
-                                playFumeShoot();
+                            if (!bullet.hasHit() && isNear(bullet.getLayoutX(), z.getLayoutX())) {
+                                playPengShoot();
                                 bullet.markHit();
-                                z.takeDamage(15);
+                                z.takeDamage(selectedPlant.getAttackPower());
                                 gamePane.getChildren().remove(bullet);
 
                                 if (z.isDead()) {
                                     showZombieDeath(z);
                                 }
-
-
-                                return;
                             }
                         }
 
@@ -1686,18 +1676,15 @@ public class GameController {
                 bullet.setLayoutX(bullet.getLayoutX() + 3);
 
                 for (Zombie z : new ArrayList<>(zombies)) {
-                    if (!bullet.hasHit() && z.getBoundsInParent().intersects(bullet.getBoundsInParent())) {
-                        playFumeShoot();
+                    if (!bullet.hasHit() && isNear(bullet.getLayoutX(), z.getLayoutX())) {
+                        playPengShoot();
                         bullet.markHit();
-                        z.takeDamage(15);
+                        z.takeDamage(selectedPlant.getAttackPower());
                         gamePane.getChildren().remove(bullet);
 
                         if (z.isDead()) {
                             showZombieDeath(z);
                         }
-
-
-                        return;
                     }
                 }
 
@@ -1738,8 +1725,9 @@ public class GameController {
             Timeline move = new Timeline(new KeyFrame(Duration.millis(20), _ -> {
                 bullet.setLayoutX(bullet.getLayoutX() + 3);
 
+
                 for (Zombie z : new ArrayList<>(zombies)) {
-                    if (!bullet.hasHit() && z.getBoundsInParent().intersects(bullet.getBoundsInParent())) {
+                    if (!bullet.hasHit() && isNear(bullet.getLayoutX(), z.getLayoutX())) {
                         playPengShoot();
                         bullet.markHit();
 
@@ -1809,18 +1797,15 @@ public class GameController {
                 bullet.setLayoutX(bullet.getLayoutX() + 3);
 
                 for (Zombie z : new ArrayList<>(zombies)) {
-                    if (!bullet.hasHit() && z.getBoundsInParent().intersects(bullet.getBoundsInParent())) {
+                    if (!bullet.hasHit() && isNear(bullet.getLayoutX(), z.getLayoutX())) {
                         playPengShoot();
                         bullet.markHit();
-                        z.takeDamage(10);
+                        z.takeDamage(selectedPlant.getAttackPower());
                         gamePane.getChildren().remove(bullet);
 
                         if (z.isDead()) {
                             showZombieDeath(z);
                         }
-
-
-                        return;
                     }
                 }
 
@@ -1861,16 +1846,15 @@ public class GameController {
             Timeline moveFirstBullet = new Timeline(new KeyFrame(Duration.millis(20), _ -> {
                 firstBullet.setLayoutX(firstBullet.getLayoutX() + 3);
                 for (Zombie z : new ArrayList<>(zombies)) {
-                    if (!firstBullet.hasHit() && z.getBoundsInParent().intersects(firstBullet.getBoundsInParent())) {
+                    if (!firstBullet.hasHit() && isNear(firstBullet.getLayoutX(), z.getLayoutX())) {
                         playPengShoot();
                         firstBullet.markHit();
-                        z.takeDamage(20);
+                        z.takeDamage(selectedPlant.getAttackPower());
                         gamePane.getChildren().remove(firstBullet);
+
                         if (z.isDead()) {
                             showZombieDeath(z);
                         }
-
-                        return;
                     }
                 }
 
@@ -1890,15 +1874,15 @@ public class GameController {
                 Timeline moveSecondBullet = new Timeline(new KeyFrame(Duration.millis(20), _ -> {
                     secondBullet.setLayoutX(secondBullet.getLayoutX() + 3);
                     for (Zombie z : new ArrayList<>(zombies)) {
-                        if (!secondBullet.hasHit() && z.getBoundsInParent().intersects(secondBullet.getBoundsInParent())) {
+                        if (!secondBullet.hasHit() && isNear(secondBullet.getLayoutX(), z.getLayoutX())) {
                             playPengShoot();
                             secondBullet.markHit();
-                            z.takeDamage(20);
+                            z.takeDamage(selectedPlant.getAttackPower());
                             gamePane.getChildren().remove(secondBullet);
+
                             if (z.isDead()) {
                                 showZombieDeath(z);
                             }
-                            return;
                         }
                     }
 
@@ -1919,6 +1903,7 @@ public class GameController {
         plantTimelines.computeIfAbsent(cell, k -> new ArrayList<>()).add(shooter);
         cell.getProperties().put("shootingTimeline", shooter);
     }
+
 
     private void showZombieDeath(Zombie z) {
         Image deadZombieGif = new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/zombies/Dienormal1.gif"));
