@@ -103,7 +103,6 @@ public class GameController {
         if (gameMode == null) {
             gameMode = "Day";
         }
-        System.out.println(stageNumber);
         if (stageNumber == 3 && gameMode.equals("Day")) {
             currentUser.unlockPlant("PuffShroom");
             currentUser.unlockPlant("SunShroom");
@@ -240,7 +239,6 @@ public class GameController {
 
     public void setMode(String mode) {
         this.gameMode = mode;
-        System.out.println("Setting game mode to: " + mode);
         setBackgroundBasedOnMode();
         initGrid();
         if (zombieSpawner == null) {
@@ -257,8 +255,6 @@ public class GameController {
         for (int wave = 1; wave <= waveCount; wave++) {
             this.totalZombiesToSpawn += 7 + wave * 3;
         }
-
-        System.out.println("Total zombies to spawn: " + totalZombiesToSpawn);
     }
 
     public void setUser(Player player) {
@@ -897,7 +893,6 @@ public class GameController {
     }
 
     private void startZombieSpawner() {
-        System.out.println("Starting zombie spawner");
         zombieSpawner = new Timeline(new KeyFrame(Duration.seconds(10), _ -> {
             if (spawnedZombies < totalZombiesToSpawn) {
                 spawnZombie();
@@ -930,9 +925,7 @@ public class GameController {
             return;
         }
 
-        System.out.println("Attempting to spawn zombie " + (spawnedZombies + 1) + "/" + totalZombiesToSpawn);
         if (spawnedZombies >= totalZombiesToSpawn) {
-            System.out.println("Max zombies reached, not spawning more");
             return;
         }
         if (sum == 0) {
@@ -1948,7 +1941,6 @@ public class GameController {
     private void levelWon() {
         if (levelWonCalled) return;
         levelWonCalled = true;
-        System.out.println("Level won - Game Mode: " + gameMode + ", Stage: " + stageNumber); // دیباگ
 
         if (zombieSpawner != null) zombieSpawner.stop();
         currentUser.incrementWins();
@@ -1967,7 +1959,6 @@ public class GameController {
             currentUser.unlockPlant("CherryBomb");
         }
 
-        System.out.println("Current game mode: " + gameMode + "Stage: " + stageNumber);
         if (gameMode.equals("Night") && stageNumber == 1) {
             currentUser.unlockPlant("FumeShroom");
             currentUser.unlockPlant("IceShroom");
@@ -2054,7 +2045,6 @@ public class GameController {
     }
 
     private void loadUnlockedPlants() {
-        System.out.println("Unlocked plants: " + currentUser.getUnlockedPlants());
         plantBar.getChildren().clear();
 
         if (currentUser.getUnlockedPlants().contains("Peashooter")) {

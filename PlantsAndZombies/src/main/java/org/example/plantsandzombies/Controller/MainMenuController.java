@@ -18,20 +18,6 @@ public class MainMenuController {
     @FXML
     private Label messageLabel;
 
-    @FXML
-    private ImageView logoImage;
-
-    @FXML
-    private VBox mainVBox;
-
-    public void initialize(URL url, ResourceBundle resourceBundle) {
-        logoImage.setImage(new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/logo1.jpg")));
-        logoImage.fitWidthProperty().bind(mainVBox.widthProperty());
-        logoImage.fitHeightProperty().bind(mainVBox.heightProperty());
-        logoImage.setPreserveRatio(false);
-    }
-
-
     public void handleSignUp(ActionEvent event) {
         try {
             Parent root = FXMLLoader.load(getClass().getResource("/org/example/plantsandzombies/signup.fxml"));

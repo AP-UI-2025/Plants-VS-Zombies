@@ -68,8 +68,6 @@ public class HomeController {
     @FXML
     public void handlePoolMode() {
         int unlockedNightLevel = currentUser.getHighestLevel("Night");
-        System.out.println("Night Level: " + unlockedNightLevel);
-        System.out.println("Pool Level: " + currentUser.getHighestLevel("Pool"));
         if (unlockedNightLevel <= 3) {
             javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
             alert.setTitle("Pool Mode Locked 💧");

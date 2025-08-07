@@ -86,7 +86,7 @@ public class SignUpController {
             if (generatedKeys.next()) {
                 int generatedId = generatedKeys.getInt(1);
                 user.setId(generatedId);
-                System.out.println("User created with ID: " + generatedId);
+
             }
 
             messageLabel.setText("Sign up successful!");
