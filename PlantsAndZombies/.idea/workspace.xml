@@ -7,12 +7,13 @@
     <list default="true" id="a1a4694d-fff7-40cc-b446-2b07e0dbd327" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Controller/GameController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Controller/GameController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Shoot/Bullet.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Shoot/Bullet.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Shoot/FumeShooter.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Shoot/FumeShooter.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Shoot/PuffShooter.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Shoot/PuffShooter.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Shoot/RepeaterBullet.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Shoot/RepeaterBullet.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Shoot/SnowBullet.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Shoot/SnowBullet.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Shoot/StarFruit.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Shoot/StarFruit.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Zombie/ConeheadZombie.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Zombie/ConeheadZombie.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Zombie/DolphinRiderZombie.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Zombie/DolphinRiderZombie.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Zombie/FlagZombie.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Zombie/FlagZombie.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Zombie/ScreenDoorZombie.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Zombie/ScreenDoorZombie.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Zombie/SimpleZombie.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Zombie/SimpleZombie.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Zombie/SnorkelZombie.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/plantsandzombies/Model/Zombie/SnorkelZombie.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -211,7 +212,8 @@
       <workItem from="1754323148137" duration="243000" />
       <workItem from="1754332108462" duration="4901000" />
       <workItem from="1754385005879" duration="8323000" />
-      <workItem from="1754489627617" duration="2295000" />
+      <workItem from="1754489627617" duration="2908000" />
+      <workItem from="1754587809026" duration="2226000" />
     </task>
     <servers />
   </component>

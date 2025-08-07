@@ -1,23 +1,27 @@
+
 package org.example.plantsandzombies.Model.Shoot;
 
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 
 public class FumeShooter extends ImageView {
-    private boolean alreadyHit = false;
+    private int penetrationCount = 0;
 
     public FumeShooter() {
-        super(new Image(Bullet.class.getResourceAsStream("/org/example/plantsandzombies/images/FumeShroomBullet.gif")));
+        super(new Image(FumeShooter.class.getResourceAsStream("/org/example/plantsandzombies/images/FumeShroomBullet.gif")));
         setFitWidth(70);
         setFitHeight(70);
     }
 
-    public boolean hasHit() {
-        return alreadyHit;
+    public boolean canHitAgain() {
+        // حداکثر تعداد زامبی‌هایی که می‌تواند از آنها عبور کند
+        int maxPenetration = 3;
+        return penetrationCount < maxPenetration;
     }
 
-    public void markHit() {
-        this.alreadyHit = true;
+    public void incrementPenetration() {
+        penetrationCount++;
     }
+
 }
 

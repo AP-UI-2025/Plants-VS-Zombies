@@ -9,7 +9,7 @@ import javafx.util.Duration;
 
 public class FlagZombie extends Zombie {
     public FlagZombie(Image image) {
-        super(image, 200, 0.3);
+        super(image, 300, 0.3);
         setNormalImage(image);
         Image eatingImage = new Image(getClass().getResourceAsStream(
                 "/org/example/plantsandzombies/zombies/FlagZombieAttack.gif"));

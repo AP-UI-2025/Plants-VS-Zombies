@@ -6,7 +6,7 @@ public class SnorkelZombie extends Zombie {
     private boolean isUnderwater = true;
 
     public SnorkelZombie(Image image) {
-        super(image, 200, 0.4);
+        super(image, 250, 0.4);
         setNormalImage(image);
         Image eatingImage = new Image(getClass().getResourceAsStream(
                 "/org/example/plantsandzombies/zombies/snorkel.gif"));

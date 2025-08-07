@@ -9,7 +9,7 @@ public class DolphinRiderZombie extends Zombie {
     private boolean hasDolphin = true;
 
     public DolphinRiderZombie(Image image) {
-        super(image, 150, 0.4);
+        super(image, 250, 0.4);
         setNormalImage(image);
         Image eatingImage = new Image(getClass().getResourceAsStream(
                 "/org/example/plantsandzombies/zombies/Walk2dolphin.gif"));

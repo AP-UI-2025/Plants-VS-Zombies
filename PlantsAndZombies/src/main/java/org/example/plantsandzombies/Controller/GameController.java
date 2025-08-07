@@ -1520,7 +1520,7 @@ public class GameController {
 
                 for (Zombie z : new ArrayList<>(zombies)) {
                     if (!bullet.hasHit() && isNear(bullet.getLayoutX(), z.getLayoutX())) {
-                        playPengShoot();
+                        playFumeShoot();
                         bullet.markHit();
                         z.takeDamage(selectedPlant.getAttackPower());
                         gamePane.getChildren().remove(bullet);
@@ -1583,7 +1583,7 @@ public class GameController {
 
                         for (Zombie z : new ArrayList<>(zombies)) {
                             if (!bullet.hasHit() && isNear(bullet.getLayoutX(), z.getLayoutX())) {
-                                playPengShoot();
+                                playFumeShoot();
                                 bullet.markHit();
                                 z.takeDamage(selectedPlant.getAttackPower());
                                 gamePane.getChildren().remove(bullet);
@@ -1675,23 +1675,34 @@ public class GameController {
             Timeline move = new Timeline(new KeyFrame(Duration.millis(20), _ -> {
                 bullet.setLayoutX(bullet.getLayoutX() + 3);
 
+                // لیست زامبی‌هایی که با این تیر برخورد کرده‌اند
+                List<Zombie> hitZombies = new ArrayList<>();
+
                 for (Zombie z : new ArrayList<>(zombies)) {
-                    if (!bullet.hasHit() && isNear(bullet.getLayoutX(), z.getLayoutX())) {
-                        playPengShoot();
-                        bullet.markHit();
-                        z.takeDamage(selectedPlant.getAttackPower());
-                        gamePane.getChildren().remove(bullet);
+                    if (isNear(bullet.getLayoutX(), z.getLayoutX()) && !hitZombies.contains(z)) {
+
+                        int damage = selectedPlant.getAttackPower();
+                        if (z instanceof ScreenDoorZombie) {
+                            damage *= 2;
+                        }
+
+                        z.takeDamage(damage);
+                        hitZombies.add(z);
+                        bullet.incrementPenetration();
 
                         if (z.isDead()) {
                             showZombieDeath(z);
                         }
+
+                        if (!bullet.canHitAgain()) {
+                            gamePane.getChildren().remove(bullet);
+                            break;
+                        }
                     }
                 }
 
-
                 if (bullet.getLayoutX() > 1400) {
                     gamePane.getChildren().remove(bullet);
-
                 }
             }));
             move.setCycleCount(Timeline.INDEFINITE);
@@ -2081,7 +2092,7 @@ public class GameController {
                 addPlantToBar("DoomShroom", doomShroomImg, 125, 0, 200, 1);
             }
             if (currentUser.getUnlockedPlants().contains("ScaredyShroom")) {
-                addPlantToBar("ScaredyShroom", scaredyShroomImg, 125, 1, 30, 120);
+                addPlantToBar("ScaredyShroom", scaredyShroomImg, 125, 1, 35, 120);
             }
             if (currentUser.getUnlockedPlants().contains("HypnoShroom")) {
                 addPlantToBar("HypnoShroom", hypnoShroomImg, 75, 0, 0, 100);
