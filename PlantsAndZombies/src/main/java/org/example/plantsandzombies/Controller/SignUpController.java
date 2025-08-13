@@ -100,8 +100,11 @@ public class SignUpController {
                 Stage stage = new Stage();
                 stage.initModality(Modality.APPLICATION_MODAL);
                 stage.setTitle("Home");
-                stage.setScene(new Scene(root));
+                Scene scene = new Scene(root);
+                stage.setScene(scene);
+                org.example.plantsandzombies.Util.StageUtil.makeFullScreen(stage, scene);
                 stage.show();
+
 
                 ((Stage) messageLabel.getScene().getWindow()).close();
             } catch (IOException e) {

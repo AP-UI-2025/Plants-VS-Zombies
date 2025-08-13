@@ -16,7 +16,6 @@ import javafx.stage.Stage;
 import org.example.plantsandzombies.Model.Player;
 
 import java.io.IOException;
-
 public class HomeController {
     @FXML
     private Label welcomeLabel;
@@ -38,6 +37,13 @@ public class HomeController {
                 System.err.println("Error loading music: " + e.getMessage());
             }
         }
+
+        try {
+            javafx.scene.text.Font.loadFont(
+                    getClass().getResourceAsStream("/fonts/CooperBlack.ttf"), 28
+            );
+        } catch (Exception ignored) {}
+        welcomeLabel.setText("Welcome to Plants & Zombies");
     }
 
     public void setUser(Player player) {
@@ -156,7 +162,9 @@ public class HomeController {
             controller.manualInitialize();
 
             Stage stage = (Stage) welcomeLabel.getScene().getWindow();
-            stage.setScene(new Scene(root));
+            Scene scene = new Scene(root);
+            stage.setScene(scene);
+            org.example.plantsandzombies.Util.StageUtil.makeFullScreen(stage, scene);
             stage.show();
         } catch (IOException e) {
             e.printStackTrace();

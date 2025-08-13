@@ -1,84 +1,130 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
-<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane prefHeight="725.0" prefWidth="1164.0" style="-fx-background-color: #3a3a3a;" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.plantsandzombies.Controller.HomeController">
-    <children>
-        <ImageView fitHeight="193.0" fitWidth="158.0" layoutX="992.0" layoutY="68.0">
-            <image>
-                <Image url="@images/grave.jpg" />
-            </image>
-        </ImageView>
-        <ImageView fitHeight="193.0" fitWidth="158.0" layoutX="609.0" layoutY="68.0">
-            <image>
-                <Image url="@images/grave.jpg" />
-            </image>
-        </ImageView>
-        <ImageView fitHeight="193.0" fitWidth="158.0" layoutX="30.0" layoutY="68.0">
-            <image>
-                <Image url="@images/grave.jpg" />
-            </image>
-        </ImageView>
-        <ImageView fitHeight="193.0" fitWidth="158.0" layoutX="423.0" layoutY="68.0">
-            <image>
-                <Image url="@images/grave.jpg" />
-            </image>
-        </ImageView>
-        <ImageView fitHeight="193.0" fitWidth="158.0" layoutX="222.0" layoutY="68.0">
-            <image>
-                <Image url="@images/grave.jpg" />
-            </image>
-        </ImageView>
-        <ImageView fitHeight="193.0" fitWidth="158.0" layoutX="804.0" layoutY="68.0">
-            <image>
-                <Image url="@images/grave.jpg" />
-            </image>
-        </ImageView>
+<StackPane stylesheets="@Homee.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.plantsandzombies.Controller.HomeController">
 
-        <Label fx:id="welcomeLabel" layoutX="20" layoutY="20" style="-fx-font-size: 18; -fx-text-fill: #f8d485; -fx-font-weight: bold; -fx-effect: dropshadow(gaussian, #5a3d1e, 5, 0.5, 0, 1);" />
+    <!-- پس‌زمینه علفزار -->
+    <ImageView fx:id="bgImage" fitHeight="150" fitWidth="500" mouseTransparent="true" preserveRatio="false" StackPane.alignment="TOP_CENTER">
+        <image>
+            <Image url="@images/logo1.png" />
+        </image>
+    </ImageView>
 
-        <HBox fx:id="levelsBox" alignment="CENTER" layoutX="250" layoutY="345" spacing="40" visible="false" />
+    <!-- لایهٔ نیم‌شفاف برای عمق -->
+    <Region styleClass="bg-overlay" />
 
-        <Button fx:id="btnDayMode" layoutX="54.0" layoutY="54.0" onAction="#handleDayMode" prefHeight="35.0" prefWidth="110.0" style="-fx-background-color: #f8d485; -fx-background-radius: 15; -fx-border-color: #5a3d1e; -fx-border-width: 3; -fx-border-radius: 15; -fx-text-fill: #5a3d1e; -fx-font-weight: bold; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 5, 0.5, 0, 1);" text="Day Mode 🌞">
-            <font>
-                <Font name="Cooper Black" size="14.0" />
-            </font>
-        </Button>
+    <!-- محتوای اصلی -->
+    <BorderPane maxHeight="750" maxWidth="1200" prefHeight="750" prefWidth="1200" styleClass="root-pane">
 
-        <Button fx:id="btnNightMode" layoutX="236.0" layoutY="56.0" onAction="#handleNightMode" prefHeight="35.0" prefWidth="130.0" style="-fx-background-color: #7a9cc6; -fx-background-radius: 15; -fx-border-color: #2a3d5a; -fx-border-width: 3; -fx-border-radius: 15; -fx-text-fill: #e6e6fa; -fx-font-weight: bold; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 5, 0.5, 0, 1);" text="Night Mode 🌙">
-            <font>
-                <Font name="Cooper Black" size="14.0" />
-            </font>
-        </Button>
+        <!-- نوار بالایی: تابلو چوبی و عنوان -->
+        <top>
+            <HBox alignment="CENTER_LEFT" spacing="12" styleClass="top-bar" BorderPane.alignment="CENTER">
+                <ImageView fitHeight="72" preserveRatio="true">
+                    <image><Image url="@images/brain.png" /></image>
+                </ImageView>
 
-        <Button fx:id="Poolmade" layoutX="437.0" layoutY="56.0" onAction="#handlePoolMode" prefHeight="35.0" prefWidth="130.0" style="-fx-background-color: #6bb8d6; -fx-background-radius: 15; -fx-border-color: #1a4a6a; -fx-border-width: 3; -fx-border-radius: 15; -fx-text-fill: #e6f7ff; -fx-font-weight: bold; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 5, 0.5, 0, 1);" text="Pool Mode 💧">
-            <font>
-                <Font name="Cooper Black" size="14.0" />
-            </font>
-        </Button>
+                <Pane HBox.hgrow="ALWAYS" />
+                <!-- امتیازات/تنظیمات -->
+                <Button fx:id="btnScores" onAction="#handleScoreTable" styleClass="pvz-btn amber" text="Scoreboard 📊" />
+                <Button fx:id="btnSettings" onAction="#handleSettings" styleClass="pvz-btn green" text="Settings ⚙️" />
+                <ImageView fitHeight="72" preserveRatio="true">
+                    <image><Image url="@images/SmallLogo.png" /></image>
+                </ImageView>
+            </HBox>
+        </top>
 
-        <Button fx:id="Fogmade" layoutX="623.0" layoutY="54.0" onAction="#handleFogMode" prefHeight="35.0" prefWidth="130.0" style="-fx-background-color: #b8b8b8; -fx-background-radius: 15; -fx-border-color: #5a5a5a; -fx-border-width: 3; -fx-border-radius: 15; -fx-text-fill: #3a3a3a; -fx-font-weight: bold; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 5, 0.5, 0, 1);" text="Fog Mode ☁️">
-            <font>
-                <Font name="Cooper Black" size="14.0" />
-            </font>
-        </Button>
+        <!-- مرکز: آیکن‌های مدها + دکمه‌های شروع -->
+        <center>
+            <VBox alignment="CENTER" spacing="26">
+                <padding>
+                    <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+                </padding>
+                <!-- نوار آیکن‌های مرحله روی تخته چوبی -->
+                <StackPane>
+                    <HBox alignment="CENTER" spacing="36">
+                        <ImageView fitHeight="122.0" fitWidth="132.0">
+                            <image><Image url="@images/Day.png" /></image>
+                        </ImageView>
+                        <ImageView fitHeight="122.0" fitWidth="132.0">
+                            <image><Image url="@images/Night.png" /></image>
+                        </ImageView>
+                        <ImageView fitHeight="122.0" fitWidth="132.0">
+                            <image><Image url="@images/Pool.png" /></image>
+                        </ImageView>
+                        <ImageView fitHeight="122.0" fitWidth="132.0">
+                            <image><Image url="@images/Fog.png" /></image>
+                        </ImageView>
+                    </HBox>
+                </StackPane>
 
-        <Button fx:id="btnSettings" layoutX="1024.0" layoutY="56.0" onAction="#handleSettings" prefHeight="35.0" prefWidth="110.0" style="-fx-background-color: #a5d6a7; -fx-background-radius: 15; -fx-border-color: #2e7d32; -fx-border-width: 3; -fx-border-radius: 15; -fx-text-fill: #1b5e20; -fx-font-weight: bold; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 5, 0.5, 0, 1);" text="Settings ⚙️">
-            <font>
-                <Font name="Cooper Black" size="14.0" />
-            </font>
-        </Button>
+                <!-- دکمه‌های انتخاب حالت -->
+                <HBox alignment="CENTER" spacing="75.0">
+                    <Button fx:id="btnDayMode" onAction="#handleDayMode" styleClass="pvz-btn yellow" text="Day Mode 🌞" />
+                    <Button fx:id="btnNightMode" onAction="#handleNightMode" styleClass="pvz-btn indigo" text="Night Mode 🌙" />
+                    <Button fx:id="Poolmade" onAction="#handlePoolMode" styleClass="pvz-btn blue" text="Pool Mode 💧" />
+                    <Button fx:id="Fogmade" onAction="#handleFogMode" styleClass="pvz-btn gray" text="Fog Mode ☁️" />
+                </HBox>
 
-        <Button fx:id="btnScores" layoutX="822.0" layoutY="56.0" onAction="#handleScoreTable" prefHeight="35.0" prefWidth="130.0" style="-fx-background-color: #ffcc80; -fx-background-radius: 15; -fx-border-color: #e65100; -fx-border-width: 3; -fx-border-radius: 15; -fx-text-fill: #bf360c; -fx-font-weight: bold; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 5, 0.5, 0, 1);" text="Scoreboard 📊">
-            <font>
-                <Font name="Cooper Black" size="14.0" />
-            </font>
-        </Button>
-    </children>
-</AnchorPane>
+                <!-- جعبهٔ مراحل (در صورت نیاز) -->
+                <HBox fx:id="levelsBox" alignment="CENTER" spacing="22" visible="false" />
+            </VBox>
+        </center>
+        <!-- تزئینات: سنگ‌قبرها در پس‌زمینه -->
+        <left>
+            <VBox alignment="CENTER" spacing="18">
+                <padding>
+                    <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+                </padding>
+                <ImageView fitHeight="150" fitWidth="120" opacity="0.92" rotate="-6" styleClass="grave">
+                    <image><Image url="@images/waveZombie.png" /></image>
+                </ImageView>
+                <ImageView fitHeight="150" fitWidth="120" opacity="0.9" rotate="4" styleClass="grave">
+                    <image><Image url="@images/pufff.png" /></image>
+                </ImageView>
+            </VBox>
+        </left>
+
+        <right>
+            <VBox alignment="CENTER" spacing="18">
+                <padding>
+                    <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+                </padding>
+                <ImageView fitHeight="150" fitWidth="120" opacity="0.92" rotate="5" styleClass="grave">
+                    <image><Image url="@images/grave.jpg" /></image>
+                </ImageView>
+                <ImageView fitHeight="150" fitWidth="120" opacity="0.9" rotate="-8" styleClass="grave">
+                    <image><Image url="@images/Shovel.png" /></image>
+                </ImageView>
+            </VBox>
+        </right>
+
+        <!-- پایین: نوار چمن و حق‌کپی -->
+        <bottom>
+            <HBox alignment="CENTER" spacing="8" styleClass="footer">
+                <padding>
+                    <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                </padding>
+                <ImageView fitHeight="36" preserveRatio="true">
+                    <image><Image url="@images/waveZombie.png" /></image>
+                </ImageView>
+
+                <Label fx:id="welcomeLabel" styleClass="title" text="Welcome to Plants And Zombies">
+                    <font><Font name="Cooper Black" size="28" /></font>
+                </Label>
+                <Label styleClass="footer-text" text="© 2025 PvZ-Inspired Fan Project" />
+            </HBox>
+        </bottom>
+    </BorderPane>
+</StackPane>

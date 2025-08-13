@@ -43,8 +43,6 @@ public class GameController {
     private AnchorPane gamePane;
     @FXML
     private Pane waveBarFill;
-    @FXML
-    private ImageView zombieIcon;
 
     @FXML
     private Label waveAnnouncementLabel;
@@ -94,6 +92,10 @@ public class GameController {
     private final List<MediaPlayer> activeMediaPlayers = new ArrayList<>();
     private final Map<Node, List<Timeline>> plantTimelines = new HashMap<>();
     private final Map<String, Boolean> plantCooldownMap = new HashMap<>();
+
+    private final double DESIGN_W = 1470;
+    private final double DESIGN_H = 790 ;
+
 
     Pane fogPane = new Pane();
 
@@ -217,7 +219,34 @@ public class GameController {
     }
 
     public void manualInitialize() {
+        backgroundImage.setPreserveRatio(true);
+        backgroundImage.fitWidthProperty().bind(gameRoot.widthProperty());
+        backgroundImage.fitHeightProperty().bind(gameRoot.heightProperty());
+
+        // 2) اسکیل‌کردن کل بازی با حفظ نسبت:
+        gameRoot.sceneProperty().addListener((obs, oldScene, newScene) -> {
+            if (newScene != null) {
+                newScene.widthProperty().addListener((o, ov, nv) -> rescale());
+                newScene.heightProperty().addListener((o, ov, nv) -> rescale());
+                rescale();
+            }
+        });
         initialize();
+    }
+    private void rescale() {
+        if (gameRoot.getScene() == null) return;
+        double sw = gameRoot.getScene().getWidth();
+        double sh = gameRoot.getScene().getHeight();
+
+        double scale = Math.min(sw / DESIGN_W, sh / DESIGN_H);
+        gameRoot.setScaleX(scale);
+        gameRoot.setScaleY(scale);
+
+        // مرکز کردن محتوا
+        double extraW = sw - (DESIGN_W * scale);
+        double extraH = sh - (DESIGN_H * scale);
+        gameRoot.setTranslateX(extraW / 2.0);
+        gameRoot.setTranslateY(extraH / 2.0);
     }
 
     private void setBackgroundBasedOnMode() {
@@ -342,8 +371,6 @@ public class GameController {
         };
     }
 
-
-
     private void initGrid() {
         int rows = 5;
         int cols = 9;
@@ -359,18 +386,11 @@ public class GameController {
                     ImageView water = new ImageView(
                             new Image(getClass().getResourceAsStream("/org/example/plantsandzombies/images/water.gif"))
                     );
-                    water.setFitWidth(120);
-                    water.setFitHeight(120);
+                    water.setFitWidth(130);
+                    water.setFitHeight(130);
                     cell.getChildren().add(water);
                     water.toBack();
                     gameGrid.toBack();
-                } else {
-                    if (isNightMode || isPoolMode) {
-                        color = (i + j) % 2 == 0 ? "#2d4a2d" : "green";
-                    } else {
-                        color = (i + j) % 2 == 0 ? "green" : "#006400";
-                    }
-                    cell.setStyle("-fx-background-color: " + color + "; -fx-border-color: #567d46;");
                 }
 
                 cell.setPrefSize(120, 120);
@@ -735,7 +755,11 @@ public class GameController {
 
             stopAllSounds();
 
-            stage.setScene(new Scene(root));
+            Scene scene = new Scene(root);
+            stage.setScene(scene);
+            org.example.plantsandzombies.Util.StageUtil.makeFullScreen(stage, scene);
+            stage.show();
+
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -1438,30 +1462,25 @@ public class GameController {
         player.setOnEndOfMedia(() -> activeMediaPlayers.remove(player));
     }
 
-
     private void startShooting(Pane cell) {
         double shootingInterval = selectedPlant.getAttackSpeed();
         Timeline shooter = new Timeline(new KeyFrame(Duration.seconds(shootingInterval), _ -> {
             Integer rowIndex = GridPane.getRowIndex(cell);
             final int rowIndexFinal = (rowIndex == null) ? 0 : rowIndex;
 
-            boolean hasZombieInRow = zombies.stream().anyMatch(z -> {
-                int zombieRow = (int) ((z.getLayoutY() - 60) / 120);
-                return zombieRow == rowIndexFinal && !z.isDead();
-            });
-
-            if (!hasZombieInRow) return;
+            if (!isZombieInRow(rowIndexFinal)) return;
 
             Bullet bullet = new Bullet();
-            bullet.setLayoutX(cell.getLayoutX() + gameGrid.getLayoutX() + 5);
+            bullet.setLayoutX(cell.getLayoutX() + gameGrid.getLayoutX() + 9);
             bullet.setLayoutY(cell.getLayoutY() + gameGrid.getLayoutY());
             gamePane.getChildren().add(bullet);
 
             Timeline move = new Timeline(new KeyFrame(Duration.millis(20), _ -> {
-                bullet.setLayoutX(bullet.getLayoutX() + 3);
+                bullet.setLayoutX(bullet.getLayoutX() + 5);
 
                 for (Zombie z : new ArrayList<>(zombies)) {
-                    if (!bullet.hasHit() && isNear(bullet.getLayoutX(), z.getLayoutX())) {
+                    int zombieRow = (int) ((z.getLayoutY() - 60) / 120);
+                    if (!bullet.hasHit() && isNear(bullet.getLayoutX(), z.getLayoutX()) && zombieRow == rowIndexFinal) {
                         playPengShoot();
                         bullet.markHit();
                         z.takeDamage(selectedPlant.getAttackPower());
@@ -1470,12 +1489,12 @@ public class GameController {
                         if (z.isDead()) {
                             showZombieDeath(z);
                         }
+                        break;
                     }
                 }
 
                 if (bullet.getLayoutX() > 1400) {
                     gamePane.getChildren().remove(bullet);
-
                 }
             }));
             move.setCycleCount(Timeline.INDEFINITE);
@@ -1486,6 +1505,7 @@ public class GameController {
         plantTimelines.computeIfAbsent(cell, k -> new ArrayList<>()).add(shooter);
         cell.getProperties().put("shootingTimeline", shooter);
     }
+
 
     private void startPuffShooting(Pane cell) {
         double shootingInterval = selectedPlant.getAttackSpeed();
@@ -1504,7 +1524,7 @@ public class GameController {
             if (nearbyZombies.isEmpty()) return; // اگر زامبی نزدیک نبود، شلیک نکن
 
             PuffShooter bullet = new PuffShooter();
-            bullet.setLayoutX(cell.getLayoutX() + gameGrid.getLayoutX() + 5);
+            bullet.setLayoutX(cell.getLayoutX() + gameGrid.getLayoutX() + 9);
             bullet.setLayoutY(cell.getLayoutY() + gameGrid.getLayoutY() + 50);
             gamePane.getChildren().add(bullet);
 
@@ -1537,6 +1557,12 @@ public class GameController {
         plantTimelines.computeIfAbsent(cell, k -> new ArrayList<>()).add(shooter);
         cell.getProperties().put("shootingTimeline", shooter);
     }
+    private boolean isZombieInRow(int row) {
+        return zombies.stream().anyMatch(z -> {
+            int zombieRow = (int) ((z.getLayoutY() - 60) / 120);
+            return zombieRow == row && !z.isDead();
+        });
+    }
 
     private boolean isZombieNear(Pane cell, Zombie zombie) {
         Bounds cellBounds = cell.localToScene(cell.getBoundsInLocal());
@@ -1567,7 +1593,7 @@ public class GameController {
                     if (!hasZombieInRow) return;
 
                     PuffShooter bullet = new PuffShooter();
-                    bullet.setLayoutX(cell.getLayoutX() + gameGrid.getLayoutX() + 5);
+                    bullet.setLayoutX(cell.getLayoutX() + gameGrid.getLayoutX() + 9);
                     bullet.setLayoutY(cell.getLayoutY() + gameGrid.getLayoutY() + 30);
                     gamePane.getChildren().add(bullet);
 
@@ -1661,7 +1687,7 @@ public class GameController {
             if (!hasZombieInRow) return;
 
             FumeShooter bullet = new FumeShooter();
-            bullet.setLayoutX(cell.getLayoutX() + gameGrid.getLayoutX() + 5);
+            bullet.setLayoutX(cell.getLayoutX() + gameGrid.getLayoutX() + 9);
             bullet.setLayoutY(cell.getLayoutY() + gameGrid.getLayoutY() + 10);
             gamePane.getChildren().add(bullet);
 
@@ -1707,19 +1733,15 @@ public class GameController {
         cell.getProperties().put("shootingTimeline", shooter);
     }
 
+
+
     private void startShootingSnow(Pane cell) {
         double shootingInterval = selectedPlant.getAttackSpeed();
-
         Timeline shooter = new Timeline(new KeyFrame(Duration.seconds(shootingInterval), _ -> {
             Integer rowIndex = GridPane.getRowIndex(cell);
             final int rowIndexFinal = (rowIndex == null) ? 0 : rowIndex;
 
-            boolean hasZombieInRow = zombies.stream().anyMatch(z -> {
-                int zombieRow = (int) ((z.getLayoutY() - 60) / 120);
-                return zombieRow == rowIndexFinal && !z.isDead();
-            });
-
-            if (!hasZombieInRow) return;
+            if (!isZombieInRow(rowIndexFinal)) return;
 
             SnowBullet bullet = new SnowBullet();
             bullet.setLayoutX(cell.getLayoutX() + gameGrid.getLayoutX() + 5);
@@ -1729,12 +1751,11 @@ public class GameController {
             Timeline move = new Timeline(new KeyFrame(Duration.millis(20), _ -> {
                 bullet.setLayoutX(bullet.getLayoutX() + 3);
 
-
                 for (Zombie z : new ArrayList<>(zombies)) {
-                    if (!bullet.hasHit() && isNear(bullet.getLayoutX(), z.getLayoutX())) {
+                    int zombieRow = (int) ((z.getLayoutY() - 60) / 120);
+                    if (!bullet.hasHit() && isNear(bullet.getLayoutX(), z.getLayoutX()) && zombieRow == rowIndexFinal) {
                         playPengShoot();
                         bullet.markHit();
-
                         z.takeDamage(selectedPlant.getAttackPower());
 
                         double originalSpeed = z.getOriginalSpeed();
@@ -1759,15 +1780,12 @@ public class GameController {
                         if (z.isDead()) {
                             showZombieDeath(z);
                         }
-
-
-                        return;
+                        break;
                     }
                 }
 
                 if (bullet.getLayoutX() > 1400) {
                     gamePane.getChildren().remove(bullet);
-
                 }
             }));
             move.setCycleCount(Timeline.INDEFINITE);
@@ -1843,7 +1861,7 @@ public class GameController {
             if (!hasZombieInRow) return;
 
             RepeaterBullet firstBullet = new RepeaterBullet();
-            firstBullet.setLayoutX(cell.getLayoutX() + gameGrid.getLayoutX() + 5);
+            firstBullet.setLayoutX(cell.getLayoutX() + gameGrid.getLayoutX() + 9);
             firstBullet.setLayoutY(cell.getLayoutY() + gameGrid.getLayoutY());
             gamePane.getChildren().add(firstBullet);
 
@@ -2668,7 +2686,5 @@ public class GameController {
         player.setOnEndOfMedia(() -> activeMediaPlayers.remove(player));
 
     }
-
-
 }
 
